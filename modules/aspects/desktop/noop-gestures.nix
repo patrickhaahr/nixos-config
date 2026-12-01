@@ -5,7 +5,6 @@
     let
       system = pkgs.stdenv.hostPlatform.system;
       noopGestures = inputs.noop-gestures.packages.${system}.noop-gestures;
-      openhome = inputs.openhome.packages.${system}.openhome;
       toggleNoopGestures = pkgs.writeShellApplication {
         name = "toggle-noop-gestures";
         runtimeInputs = [
@@ -46,7 +45,7 @@
         partOf = [ "graphical-session.target" ];
         path = [
           pkgs.ydotool
-          openhome
+          pkgs.playerctl
         ];
         serviceConfig = {
           ExecStart = "${lib.getExe noopGestures} run";
