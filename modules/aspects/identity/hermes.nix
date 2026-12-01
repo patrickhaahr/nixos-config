@@ -23,6 +23,7 @@
     home-manager.users.hermes = {
       imports = [
         self.modules.homeManager.agent-hermes
+        self.modules.homeManager.alpaca
         self.modules.homeManager.browser-use
         self.modules.homeManager.agent-specialists
         self.modules.homeManager.agent-tools

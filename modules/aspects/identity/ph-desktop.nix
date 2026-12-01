@@ -16,6 +16,7 @@ in
     home-manager.users.${userName} = {
       imports = [
         self.modules.homeManager.identity-ph-desktop
+        self.modules.homeManager.alpaca
         self.modules.homeManager.agent-browser
         self.modules.homeManager.openhome
 
