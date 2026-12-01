@@ -10,12 +10,12 @@
     }:
     let
 
-      version = "4.14.10";
+      version = "4.14.11";
       upstream = pkgs.fetchFromGitHub {
         owner = "wazuh";
         repo = "wazuh-docker";
         rev = "v${version}";
-        hash = "sha256-dC65ldz6N5AQgrcyKq/ujhlb+t3LjvyJdZoWeqhuF1Y=";
+        hash = "sha256-5Eb5ZU487BuP0oiENndKpMEI25rIENVk9LNMkTrNDOk=";
       };
       single = "${upstream}/single-node/config";
 
@@ -49,7 +49,7 @@
 
       containers = {
         wazuh-indexer = {
-          image = "docker.io/wazuh/wazuh-indexer:4.14.10@sha256:1d2aeadb9de88c6d17ce12030606425deca5a210cdf5c87008843da38eb629ea";
+          image = "docker.io/wazuh/wazuh-indexer:4.14.11@sha256:6855bea0a883fda201cba1b9969a744d01559bb4ee05aa4703b937edee0c11e5";
           environment.OPENSEARCH_JAVA_OPTS = "-Xms1g -Xmx1g";
           volumes =
             let
@@ -72,7 +72,7 @@
         };
 
         wazuh-manager = common // {
-          image = "docker.io/wazuh/wazuh-manager:4.14.10@sha256:eabfa7ee4e63acb51c2130fa0583e30f843d030b091cf45a4fbd93d78fa21517";
+          image = "docker.io/wazuh/wazuh-manager:4.14.11@sha256:3d0e5752ea98cb3b036530074cd9851dce6ab1fa01122e0d939226b766389a6d";
           ports = [
             "1514:1514"
             "1515:1515"
@@ -113,7 +113,7 @@
         };
 
         wazuh-dashboard = common // {
-          image = "docker.io/wazuh/wazuh-dashboard:4.14.10@sha256:4d48be7210a291c00a2bd148cbd8bd61a25876e947b81790fd03f7d2aabda95a";
+          image = "docker.io/wazuh/wazuh-dashboard:4.14.11@sha256:38ad3289540e4c5d42a4e434c82299f092ae8aeb1e10bc28a472fdc268ffb752";
           dependsOn = [
             "wazuh-indexer"
             "wazuh-manager"

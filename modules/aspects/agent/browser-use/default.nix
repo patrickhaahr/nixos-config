@@ -2,13 +2,13 @@
   flake.modules.homeManager.browser-use =
     { pkgs, lib, ... }:
     let
-      version = "1.0.8";
+      version = "1.0.10";
 
       src = pkgs.fetchFromGitHub {
         owner = "browser-use";
         repo = "browser-use";
         rev = version;
-        hash = "sha256-YEzy2zwokUVd2Uop62RB4Ibnp43Qo0oCriiCGmMCkc4=";
+        hash = "sha256-QWNI2+IxKcQqiJOCkZ3HXZGJqqEGK9VwEVp69D9d4MQ=";
       };
 
       projectRoot = pkgs.runCommand "browser-use-src-${version}" { } ''

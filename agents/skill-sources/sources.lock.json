@@ -7,11 +7,11 @@
     "rev": "feaa79493a6fbcb89435729a4ce298523d95233a"
   },
   "apollographql/skills": {
-    "hash": "sha256-BG9jAjCdPFHhhtJaul1HDN0vjsldDGGjWDoIG42DV6Y=",
+    "hash": "sha256-EySmlOoq8mdzPLP4wF7oApk54pOPVP3w5kcvrLEsRF0=",
     "paths": [
       "skills/rust-best-practices"
     ],
-    "rev": "9dda1397730370aeb8df4ff8f2015c34c86b5003"
+    "rev": "f2cb3f798b42e63b17e0c97be3b70f83a2a46e0d"
   },
   "arjun988/blender-skills": {
     "hash": "sha256-SxWTGvrxo6+YqCIcQhyR01+n1m7BCAwCzzZMSS6jl7M=",
@@ -21,11 +21,11 @@
     "rev": "904f095d8f36a6e72adaebb08d07f884a074743d"
   },
   "cathrynlavery/diagram-design": {
-    "hash": "sha256-FZs7pvfafSl477laEWbe3SE+yE5+tZY8qFq0djyff2U=",
+    "hash": "sha256-vkkSKmw+kRZtDnztKTschz29ERJBnKlvBpP1eOi3fw8=",
     "paths": [
       "skills/diagram-design"
     ],
-    "rev": "0eeda75a708f419560d5e032693618bb9954f17b"
+    "rev": "8007a1d6b5c758f6c7eeb41e2aa0950e969bc0f9"
   },
   "cloudflare/security-audit-skill": {
     "hash": "sha256-oVVACjotkHvllQGxEP8yWaEt4c3GxT0d909TUM5P3NM=",
@@ -35,19 +35,19 @@
     "rev": "c1c8a8c1471069fb0e188eeaff69b8e8db6564a8"
   },
   "cloudflare/skills": {
-    "hash": "sha256-8C8xt0325F/cFSYR3JyfyqJEDmjupGlE/v0wQfYL3lg=",
+    "hash": "sha256-ETHiX9nfRtNSN6vePW5rWCFowcHPJUGrbYpCvFmqA1s=",
     "paths": [
       "skills"
     ],
-    "rev": "5108325ecceabc899c761e07aa617b09c02445ee"
+    "rev": "ff191de7d903788eceaf516a514ae7d3b56b924a"
   },
   "coreyhaines31/marketingskills": {
-    "hash": "sha256-/p2EZrLE08uDmTfAZHi/bdnKj932Z6RBn462Yxz6s1U=",
+    "hash": "sha256-IZjYek+aSSsmNCPoK+z1rZtM6JP2C+gYSTi2xl8S1R0=",
     "paths": [
       "skills/ai-seo",
       "skills/seo-audit"
     ],
-    "rev": "5b2b400eec1e7e1cec76245a715d0b0d4fd2a9c1"
+    "rev": "2bf95edb4ebd37198ab7fd18b99ba95c2145ec64"
   },
   "dmmulroy/anti-slop": {
     "hash": "sha256-BCkC5XfJqfTaKocH3tQitxDH+jWYx210wNLCSH7LilA=",
@@ -57,18 +57,18 @@
     "rev": "63dbb09f73438e550a6991dc6d778f979ffbf183"
   },
   "e2e-inc/e2e": {
-    "hash": "sha256-h0pMveIR0/ZcyBjnm891RVOAb2lA2awvK3ksICywaxo=",
+    "hash": "sha256-ZKlYypvRLOt4iDw6LA/EamBAxFZsdaEE3IkAzwT5CZQ=",
     "paths": [
       "skills"
     ],
-    "rev": "7afe2ea34aba17153c9b968b9fe5ad5b7cf9097b"
+    "rev": "6f81a32a8c1f216df0201fcd2d21f170ee8867be"
   },
   "emilkowalski/skills": {
-    "hash": "sha256-zZnblPcn3vvekGH4YIHMOZ2XMA3sBngwhwLBnNFpD/E=",
+    "hash": "sha256-ORURnaJ9C6CKIjhwH0gb0ISH8lHBTRLkHZfeug6GvJ4=",
     "paths": [
       "skills"
     ],
-    "rev": "64eb3deb9a5fbfa041faf783e0bc3fd635872e9c"
+    "rev": "cdc447ac47ade70daa931b5134a56f9ba0b26e95"
   },
   "jakubkrehel/skills": {
     "hash": "sha256-k4gzDawZw1ovkRJIGlDRKuBM09sZI7BpoksEZjrp0y0=",
@@ -85,7 +85,7 @@
     "rev": "71195e36024ebd2e66c5beac946e81eafd5abc43"
   },
   "mattpocock/skills": {
-    "hash": "sha256-K4I+/ag/aVFfk1DI6RJiSQtybw4CEsSApsiD9K4x76I=",
+    "hash": "sha256-9OCy3tmGSp4IMtOmp0cthVnUfKXPrLqWLrPLOG1oU0I=",
     "paths": [
       "skills/engineering/code-review",
       "skills/engineering/codebase-design",
@@ -103,14 +103,14 @@
       "skills/engineering/to-tickets",
       "skills/productivity/writing-for-agents"
     ],
-    "rev": "abeeaf95660ba9e8b7c753eb38f441ca707a8823"
+    "rev": "fe3b143d813e0d9f0b22531e4e4c5f239745d643"
   },
   "openclaw/openclaw": {
-    "hash": "sha256-ypGrIw1CA1B1FPl8G59T9YsZmqS4wLg1b/cQOewMQs0=",
+    "hash": "sha256-GvMGtimtOTg36peP8yX1ZnfMzWl5fY5QuTPNyfeaX9k=",
     "paths": [
       ".agents/skills/test-audit"
     ],
-    "rev": "380031e8604f7ed9c978e39b1911be01e9652010"
+    "rev": "b255bb6af930e02d34a104bacf6e8738467319a4"
   },
   "shadcn/improve": {
     "hash": "sha256-PfAUpLXXRyRlxsvdeGjUFUoDD8wTarE4gtmDPslrr60=",
@@ -120,11 +120,11 @@
     "rev": "cac56e1ebd3c279aa9153616cfeac7b174ab90f9"
   },
   "vercel-labs/ui": {
-    "hash": "sha256-f+ca37N9aOgwFHB5DtxUVHa3c3RC0mS5MRcoUl8XjwQ=",
+    "hash": "sha256-vzZzhKRXAzKDIpaG8QIVP330Q8bHW/y4FXnFbUPzNvs=",
     "paths": [
       "packages/core/skills"
     ],
-    "rev": "5609b9606cf8f1928e255243eae9cc50272905cd"
+    "rev": "b5468c6018aa8c22279adfc3f29b443525686c6a"
   },
   "zarazhangrui/frontend-slides": {
     "hash": "sha256-qp2oCn5+YbMZrWCnN7zt/ee1nm/vBGsdb+AIUjIldyY=",

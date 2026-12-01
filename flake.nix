@@ -101,7 +101,7 @@
       };
     };
 
-    hermes-agent.url = "github:NousResearch/hermes-agent/v0.23.3";
+    hermes-agent.url = "github:NousResearch/hermes-agent/v0.23.5";
 
     llm-agents.url = "github:numtide/llm-agents.nix";
 

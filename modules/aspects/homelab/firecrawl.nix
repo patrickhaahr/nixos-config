@@ -5,7 +5,7 @@
     { config, ... }:
     let
       apiPort = 3002;
-      firecrawlImage = "ghcr.io/firecrawl/firecrawl:latest@sha256:060a247438227b419bfdc8d2afc4980c2fd34e53fcc248a117f0d3e0264dd193";
+      firecrawlImage = "ghcr.io/firecrawl/firecrawl:latest@sha256:4f1c7b47c0fdbe15278e2350648994a7c1cc63d3ac760c477fb8739b9dc05c72";
 
       common.environmentFiles = [ config.sops.templates."firecrawl.env".path ];
 
@@ -64,7 +64,7 @@
         };
 
         firecrawl-redis = {
-          image = "docker.io/library/redis:alpine@sha256:7958cfbb9d152f87dadfbc89f1b0b15938f0b81ff8982feb327476f4911935c3";
+          image = "docker.io/library/redis:alpine@sha256:5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483";
           extraOptions = [ "--network-alias=redis" ];
         };
       };
