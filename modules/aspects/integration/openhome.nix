@@ -1,6 +1,5 @@
 { self, inputs, ... }:
 let
-  userName = "ph";
   openhomeModule =
     {
       lib,
@@ -16,7 +15,7 @@ let
         command:
         pkgs.writeShellScript "openhome-ir-${command}-retry" ''
           for _ in $(seq 1 30); do
-            if ${openhome} ir edifier ${lib.escapeShellArg command} >/dev/null 2>&1; then
+            if ${openhome} ir edifier ${lib.escapeShellArg command} >/dev/null; then
               exit 0
             fi
 
@@ -25,9 +24,18 @@ let
 
           exit 1
         '';
+      automationUser = "openhome";
+      automationServiceConfig = {
+        Type = "oneshot";
+        User = automationUser;
+        Environment = "OPENHOME_API_KEY_FILE=${config.sops.secrets.openhome_api_key.path}";
+      };
     in
     {
-      imports = [ self.modules.nixos.desktop-session ];
+      imports = [
+        self.modules.nixos.desktop-session
+        self.modules.nixos.sops
+      ];
 
       options.services.openhome = {
         enable = lib.mkEnableOption "OpenHome integration";
@@ -79,15 +87,25 @@ let
           ];
         };
 
+        sops.secrets = lib.mkIf cfg.automations.enable {
+          openhome_api_key.owner = automationUser;
+        };
+
+        users = lib.mkIf cfg.automations.enable {
+          users.${automationUser} = {
+            isSystemUser = true;
+            group = automationUser;
+          };
+          groups.${automationUser} = { };
+        };
+
         systemd.services = lib.mkIf cfg.automations.enable {
           openhome-bluetooth-at-boot = {
             description = "Send OpenHome bluetooth request at boot";
             wantedBy = [ "multi-user.target" ];
             wants = [ "network-online.target" ];
             after = [ "network-online.target" ];
-            serviceConfig = {
-              Type = "oneshot";
-              User = userName;
+            serviceConfig = automationServiceConfig // {
               ExecStart = mkOpenhomeIrRetryScript "bluetooth";
               TimeoutStartSec = 35;
             };
@@ -97,13 +115,14 @@ let
             description = "Send OpenHome optical request at shutdown";
 
             wantedBy = [ "multi-user.target" ];
-            after = [ "network.target" ];
+            after = [
+              "network.target"
+              "tailscaled.service"
+            ];
             conflicts = [ "shutdown.target" ];
             before = [ "shutdown.target" ];
             unitConfig.DefaultDependencies = false;
-            serviceConfig = {
-              Type = "oneshot";
-              User = userName;
+            serviceConfig = automationServiceConfig // {
               RemainAfterExit = true;
               ExecStart = "${pkgs.coreutils}/bin/true";
               ExecStop = mkOpenhomeIrRetryScript "optical";
@@ -142,6 +161,7 @@ in
           {
             services.openhome.enable = true;
             services.openhome.automations.enable = true;
+            networking.hostName = "nika";
             system.stateVersion = "25.11";
           }
         ];
@@ -180,12 +200,14 @@ in
 
         openhome-optical-shutdown-wiring = pkgs.runCommand "openhome-optical-shutdown-wiring" { } ''
           test '${builtins.toJSON opticalShutdownService.wantedBy}' = '["multi-user.target"]'
-          test '${builtins.toJSON opticalShutdownService.after}' = '["network.target"]'
+          test '${builtins.toJSON opticalShutdownService.after}' = '["network.target","tailscaled.service"]'
           test '${builtins.toJSON opticalShutdownService.conflicts}' = '["shutdown.target"]'
           test '${builtins.toJSON opticalShutdownService.before}' = '["shutdown.target"]'
           test '${builtins.toJSON opticalShutdownService.unitConfig.DefaultDependencies}' = 'false'
           test '${builtins.toJSON opticalShutdownService.serviceConfig.RemainAfterExit}' = 'true'
           test '${builtins.toJSON opticalShutdownService.serviceConfig.TimeoutStopSec}' = '35'
+          test '${builtins.toJSON opticalShutdownService.serviceConfig.User}' = '"openhome"'
+          test '${builtins.toJSON opticalShutdownService.serviceConfig.Environment}' = '"OPENHOME_API_KEY_FILE=/run/secrets/openhome_api_key"'
           grep -F 'openhome ir edifier optical' '${opticalShutdownService.serviceConfig.ExecStop}'
           grep -F 'seq 1 30' '${opticalShutdownService.serviceConfig.ExecStop}'
 
