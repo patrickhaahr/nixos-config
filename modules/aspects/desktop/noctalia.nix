@@ -48,6 +48,7 @@ in
         imports = [ self.modules.nixos.desktop-session ];
 
         hardware.i2c.enable = true;
+        security.polkit.enablePkexecWrapper = true;
 
         desktop = {
           startup = [
@@ -77,6 +78,7 @@ in
           shell = {
             avatar_path = "${../../../assets/nika.jpeg}";
             clipboard_enabled = false;
+            polkit_agent = true;
             panel = {
               launcher_position = "center";
               control_center_placement = "attached";

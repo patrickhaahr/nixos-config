@@ -137,6 +137,7 @@ update *inputs:
     just update-e2e
     just update-hermes
     just update-osu
+    just update-eac
     just update-kaigen
     just update-learnharness
     just update-wazuh
@@ -343,6 +344,34 @@ update-kaigen:
       -e "s|^([[:space:]]*iconSha512 = )\"[^\"]*\";|\1\"$icon_sha\";|" \
       "$aspect"
     echo "refreshed kaigen $cli_latest and kaigen-studio $latest release pins"
+
+# Bump the CachyOS-signed Easy Anti-Cheat boot chain to what the CachyOS repo
+# serves now: rewrites easy-anti-cheat/sources.json from the repo database.
+[group('dev')]
+[no-exit-message]
+update-eac:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    sources="{{ justfile_directory() }}/modules/aspects/integration/easy-anti-cheat/sources.json"
+    db="$(mktemp)"
+    trap 'rm -f "$db"' EXIT
+    curl -fsSL -o "$db" https://mirror.cachyos.org/repo/x86_64/cachyos/cachyos.db
+    updated="$(cat "$sources")"
+    for name in $(jq -r 'keys[]' "$sources"); do
+      desc="$(tar --zstd -tf "$db" | grep -E "^$name-[^-]+-[^-]+/desc$")"
+      field() { tar --zstd -xOf "$db" "$desc" | sed -n "/^%$1%$/{n;p}"; }
+      version="$(field VERSION)"
+      file="$(field FILENAME)"
+      hash="sha256-$(field SHA256SUM | xxd -r -p | base64)"
+      updated="$(jq --arg n "$name" --arg v "$version" --arg f "$file" --arg h "$hash" \
+        '.[$n] = {version: $v, file: $f, hash: $h}' <<<"$updated")"
+    done
+    if [[ "$updated" == "$(jq . "$sources")" ]]; then
+      echo "CachyOS EAC boot chain already latest"
+      exit 0
+    fi
+    printf '%s\n' "$updated" > "$sources"
+    jq -r 'to_entries[] | "\(.key) \(.value.version)"' "$sources"
 
 # Bump osu-tachyon to the latest tachyon stream tag: rewrites version, tag URL
 # and AppImage hash in desktop/osu-lazer.nix. (Stable osu-lazer tracks nixpkgs.)

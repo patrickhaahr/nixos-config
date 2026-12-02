@@ -14,6 +14,8 @@
       self.modules.nixos.computer-use-linux
       self.modules.nixos.fritzing
       self.modules.nixos.doas
+      self.modules.nixos.easy-anti-cheat
+      self.modules.nixos.epic-games-launcher
 
       self.modules.nixos.screenshot-ocr
       self.modules.nixos.home-manager
