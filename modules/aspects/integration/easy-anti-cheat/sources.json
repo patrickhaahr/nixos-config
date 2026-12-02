@@ -1,0 +1,17 @@
+{
+  "linux-cachyos-eac": {
+    "version": "7.3.5-2",
+    "file": "linux-cachyos-eac-7.3.5-2-x86_64.pkg.tar.zst",
+    "hash": "sha256-i5PoJSXsbmdX1rHY+yLGG0cJ+7YjmuqZEX6d+ZIHi/k="
+  },
+  "systemd-boot-cachyos-signed": {
+    "version": "262.2_1-1",
+    "file": "systemd-boot-cachyos-signed-262.2_1-1-x86_64.pkg.tar.zst",
+    "hash": "sha256-VVOov5qZydkkFEFOmRT7A1YIrr8AnDea8NNnJXqt/KY="
+  },
+  "cachyos-eac-signing-key": {
+    "version": "1-2",
+    "file": "cachyos-eac-signing-key-1-2-any.pkg.tar.zst",
+    "hash": "sha256-qnr47+0KwggYoPxCMiFQckI3arqzJJusQVJN3ztLxI0="
+  }
+}
