@@ -93,11 +93,7 @@ _: {
         runtimeInputs = with pkgs; [
           coreutils
           diffutils
-          efibootmgr
-          gnugrep
-          gnused
           sbsigntool
-          util-linux
           config.systemd.package
         ];
         runtimeEnv = {
