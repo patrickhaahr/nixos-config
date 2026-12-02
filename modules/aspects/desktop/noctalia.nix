@@ -164,7 +164,10 @@ in
           osd = {
             position = "bottom_center";
             hide_delay_ms = 3000;
-            kinds.privacy = false;
+            kinds = {
+              privacy = false;
+              lock_keys = false;
+            };
           };
           lockscreen.lock_before_suspend = true;
           wallpaper = {
