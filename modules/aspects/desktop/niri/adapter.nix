@@ -10,6 +10,22 @@
     let
       session = config.desktop;
       homeWorkspace = "1";
+      kanataPort = 5829;
+
+      capsLayer = pkgs.writeShellApplication {
+        name = "niri-caps-layer";
+        runtimeInputs = [
+          pkgs.jq
+          config.programs.niri.package
+        ];
+        runtimeEnv = {
+          CAPS_LOCK_WINDOWS = pkgs.writeText "caps-lock-windows.json" (
+            builtins.toJSON session.capsLockWindows
+          );
+          KANATA_PORT = toString kanataPort;
+        };
+        text = builtins.readFile ./caps-layer.sh;
+      };
 
       focusWorkspace = pkgs.writeShellScriptBin "niri-focus-workspace" ''
         for _ in $(seq 1 10); do
@@ -126,8 +142,8 @@
           keyboard.xkb = {
             layout = "dk";
             variant = "nodeadkeys";
-            options = "caps:escape";
-          };
+          }
+          // lib.optionalAttrs (session.capsLockWindows == [ ]) { options = "caps:escape"; };
 
           mouse = {
             accel-profile = "flat";
@@ -151,5 +167,33 @@
       };
 
       desktop.sessionCommand = lib.getExe' config.programs.niri.package "niri-session";
+
+      services.kanata = lib.mkIf (session.capsLockWindows != [ ]) {
+        enable = true;
+        keyboards.caps = {
+          port = kanataPort;
+          config = ''
+            (defsrc caps)
+            (deflayer escape esc)
+            (deflayer caps caps)
+            (defvirtualkeys caps-off caps)
+          '';
+        };
+      };
+
+      systemd.user.services.niri-caps-layer = lib.mkIf (session.capsLockWindows != [ ]) {
+        description = "Give Caps Lock to the focused window when it matches desktop.capsLockWindows";
+        wantedBy = [ "graphical-session.target" ];
+        partOf = [ "graphical-session.target" ];
+        after = [ "graphical-session.target" ];
+        serviceConfig = {
+          ExecStart = lib.getExe capsLayer;
+          ExecStopPost = pkgs.writeShellScript "niri-caps-layer-reset" ''
+            printf '%s\n' '{"ChangeLayer":{"new":"escape"}}' >/dev/tcp/127.0.0.1/${toString kanataPort}
+          '';
+          Restart = "always";
+          RestartSec = 1;
+        };
+      };
     };
 }

@@ -70,6 +70,19 @@ _: {
           );
         };
 
+        capsLockWindows = mkOption {
+          default = [ ];
+          description = "Windows, matched by app id and title regexes, that get the physical Caps Lock key while focused; every other window gets Escape.";
+          type = types.listOf (
+            types.submodule {
+              options = {
+                appId = nullable types.str;
+                title = nullable types.str;
+              };
+            }
+          );
+        };
+
         outputs = mkOption {
           default = { };
           description = "Monitor settings by connector name, such as `DP-1`.";
