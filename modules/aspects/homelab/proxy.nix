@@ -19,11 +19,30 @@
     {
       imports = [ self.modules.nixos.sops ];
 
-      options.homelab.domain = lib.mkOption {
-        type = lib.types.str;
-        default = "${config.networking.hostName}.haahr.me";
-        readOnly = true;
-        description = "Domain under which this host's homelab services are named, covered by its wildcard certificate.";
+      options.homelab = {
+        domain = lib.mkOption {
+          type = lib.types.str;
+          default = "${config.networking.hostName}.haahr.me";
+          readOnly = true;
+          description = "Domain under which this host's homelab services are named, covered by its wildcard certificate.";
+        };
+
+        privateClientsOnly = lib.mkOption {
+          type = lib.types.lines;
+          default = ''
+            allow 10.0.0.0/8;
+            allow 172.16.0.0/12;
+            allow 192.168.0.0/16;
+            allow 100.64.0.0/10;
+            allow 127.0.0.0/8;
+            allow fc00::/7;
+            allow fe80::/10;
+            allow ::1;
+            deny all;
+          '';
+          readOnly = true;
+          description = "nginx access rules that admit only LAN, tailnet and loopback clients.";
+        };
       };
 
       options.services.nginx.virtualHosts = lib.mkOption {
