@@ -10,6 +10,7 @@ let
       DISABLE_ERROR_REPORTING = "1";
       CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY = "1";
       CLAUDE_CODE_GB_DISK_CACHE_WHEN_TELEMETRY_OFF = "1";
+      CLAUDE_CODE_EXPERIMENTAL_CODE_MODE = "1";
     };
     disableClaudeAiConnectors = true;
     disableBundledSkills = true;
