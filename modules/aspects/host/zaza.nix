@@ -43,7 +43,7 @@
     ];
     users.users.ph.extraGroups = [ "networkmanager" ];
 
-    services.openhome.enable = true;
+    programs.openhome.enable = true;
 
     canary = {
       user = "hermes";

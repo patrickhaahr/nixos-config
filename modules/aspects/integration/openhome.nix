@@ -8,7 +8,7 @@ let
       ...
     }:
     let
-      cfg = config.services.openhome;
+      cfg = config.programs.openhome;
       openhomePackage = inputs.openhome.packages.${pkgs.stdenv.hostPlatform.system}.openhome;
       openhome = lib.getExe' openhomePackage "openhome";
       mkOpenhomeIrRetryScript =
@@ -37,7 +37,7 @@ let
         self.modules.nixos.sops
       ];
 
-      options.services.openhome = {
+      options.programs.openhome = {
         enable = lib.mkEnableOption "OpenHome integration";
 
         automations.enable = lib.mkEnableOption "speaker boot and shutdown automations";
@@ -159,8 +159,8 @@ in
         modules = [
           openhomeModule
           {
-            services.openhome.enable = true;
-            services.openhome.automations.enable = true;
+            programs.openhome.enable = true;
+            programs.openhome.automations.enable = true;
             networking.hostName = "nika";
             system.stateVersion = "25.11";
           }
@@ -225,9 +225,9 @@ in
           # Nika renders the API Key as a user-owned key file via SOPS. These
           # assertions inspect configuration only; the key value is never
           # decrypted, read, or printed here.
-          test 'true' = '${builtins.toJSON nika.services.openhome.enable}'
+          test 'true' = '${builtins.toJSON nika.programs.openhome.enable}'
           # The speaker lifecycle automations must stay wired on nika.
-          test 'true' = '${builtins.toJSON nika.services.openhome.automations.enable}'
+          test 'true' = '${builtins.toJSON nika.programs.openhome.automations.enable}'
           test 'true' = '${builtins.toJSON (nika.systemd.services ? "openhome-bluetooth-at-boot")}'
           test 'true' = '${builtins.toJSON (nika.systemd.services ? "openhome-optical-at-shutdown")}'
           test '.config/openhome/api-key' = '${toString phSops.secrets.openhome_api_key.path}'
@@ -250,8 +250,8 @@ in
               builtins.elem inputs.openhome.packages.${system}.openhome zaza.environment.systemPackages
             )
           }'
-          test 'true' = '${builtins.toJSON zaza.services.openhome.enable}'
-          test 'false' = '${builtins.toJSON zaza.services.openhome.automations.enable}'
+          test 'true' = '${builtins.toJSON zaza.programs.openhome.enable}'
+          test 'false' = '${builtins.toJSON zaza.programs.openhome.automations.enable}'
           test 'true' = '${builtins.toJSON (!(zaza.systemd.services ? "openhome-bluetooth-at-boot"))}'
           test 'true' = '${builtins.toJSON (!(zaza.systemd.services ? "openhome-optical-at-shutdown"))}'
 
