@@ -53,6 +53,7 @@ _: {
           size = 8192;
         }
       ];
+      systemd.services.systemd-vconsole-setup.restartIfChanged = false;
       networking.interfaces.enp2s0.wakeOnLan = {
         enable = true;
         policy = [ "magic" ];
