@@ -20,6 +20,7 @@
       self.modules.nixos.screenshot-ocr
       self.modules.nixos.home-manager
       self.modules.nixos.helium
+      self.modules.nixos.homelab-media
       self.modules.nixos.hex
       self.modules.nixos.lanzaboote
       self.modules.nixos.kdenlive
@@ -76,6 +77,7 @@
     };
 
     networking.hostName = "nika";
+    homelab.media.mode = "automount";
     canary = {
       user = "ph";
       sopsFile = ../../../secrets/nika.yaml;

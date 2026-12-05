@@ -15,6 +15,7 @@
       self.modules.nixos.homelab-firecrawl
       self.modules.nixos.homelab-grafana
       self.modules.nixos.homelab-librespeed
+      self.modules.nixos.homelab-media
       self.modules.nixos.homelab-prometheus
       self.modules.nixos.homelab-searxng
       self.modules.nixos.homelab-proxy
@@ -44,6 +45,8 @@
     users.users.ph.extraGroups = [ "networkmanager" ];
 
     programs.openhome.enable = true;
+
+    homelab.media.mode = "hard";
 
     canary = {
       user = "hermes";
