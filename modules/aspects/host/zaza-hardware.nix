@@ -8,39 +8,20 @@
       modulesPath,
       ...
     }:
-    let
-      dataDisks = {
-        backup = "zaza-backup";
-        dev = "zaza-dev";
-      };
-      dataMounts = lib.mapAttrs' (
-        name: _:
-        lib.nameValuePair "/mnt/${name}" {
-          device = "/dev/mapper/${name}";
-          fsType = "btrfs";
-          options = [
-            "noatime"
-            "nofail"
-            "x-systemd.device-timeout=15s"
-          ]
-          ++ lib.optional (name == "dev") "compress=zstd";
-        }
-      ) dataDisks;
-    in
     {
       imports = [
         (modulesPath + "/installer/scan/not-detected.nix")
-        self.modules.nixos.sops
+        self.modules.nixos.data-disks
       ];
-      sops.secrets = lib.mapAttrs' (name: _: lib.nameValuePair "${name}_disk_key" { }) dataDisks;
-      environment.etc.crypttab.text = lib.concatLines (
-        lib.mapAttrsToList (
-          name: partlabel:
-          "${name} /dev/disk/by-partlabel/${partlabel} ${
-            config.sops.secrets."${name}_disk_key".path
-          } luks,nofail,tries=1,x-systemd.device-timeout=15s"
-        ) dataDisks
-      );
+      dataDisks.partitions = {
+        backup.mountPoint = "/mnt/backup";
+        dev = {
+          mountPoint = "${config.users.users.hermes.home}/dev";
+          owner = "hermes";
+          mount = false;
+          options = [ "compress=zstd" ];
+        };
+      };
       boot = {
         initrd = {
           availableKernelModules = [
@@ -64,7 +45,7 @@
         kernelModules = [ "kvm-intel" ];
         extraModulePackages = [ ];
       };
-      fileSystems = dataMounts // {
+      fileSystems = {
         "/" = {
           device = "/dev/mapper/luks-4b887d46-af7b-4153-9105-3f9286df520d";
           fsType = "ext4";
