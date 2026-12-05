@@ -106,7 +106,7 @@
             name: p:
             lib.nameValuePair "data-disks-own-${name}" {
               description = "Give ${p.owner} the ${name} filesystem";
-              wantedBy = [ "multi-user.target" ];
+              wantedBy = [ (mountUnit p) ];
               requires = [ (mountUnit p) ];
               after = [ (mountUnit p) ];
               serviceConfig = {
