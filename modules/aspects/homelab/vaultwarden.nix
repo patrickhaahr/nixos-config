@@ -1,13 +1,11 @@
 _: {
-  flake.modules.nixos.homelab-vaultwarden =
-    { config, ... }:
-    {
-      services.vaultwarden = {
-        enable = true;
-        domain = "vault.${config.homelab.domain}";
-        configureNginx = true;
-        backupDir = "/var/backup/vaultwarden";
-        config.SIGNUPS_ALLOWED = false;
-      };
+  flake.modules.nixos.homelab-vaultwarden = {
+    services.vaultwarden = {
+      enable = true;
+      domain = "vault.haahr.me";
+      configureNginx = true;
+      backupDir = "/var/backup/vaultwarden";
+      config.SIGNUPS_ALLOWED = false;
     };
+  };
 }
