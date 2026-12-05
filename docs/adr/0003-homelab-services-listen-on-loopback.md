@@ -11,3 +11,4 @@ zaza's web services bind to loopback and nginx terminates TLS for `*.zaza.haahr.
 - SearXNG drops the default extra uwsgi `http = ":8080"` listener, which collides with Hermes' signal-cli; nginx talks to the uwsgi socket.
 - Loki's frontend address and ring instance address are pinned to `127.0.0.1`: the querier dials the frontend at its advertised address, which defaults to the LAN IP and misses the loopback gRPC listener.
 - Hermes' dashboard backend accepts only its bound host or `public_url`, so `public_url` names the nginx vhost.
+- OpenHome's MCP adapter answers only the Host names in `allowedHosts`, so `homelab-openhome` lists the vhost name; the adapter then rejects its own loopback name, and every client goes through nginx. The Dashboard has no login, so its location admits only LAN, tailnet and loopback clients through `homelab.privateClientsOnly`. `/api/` and `/mcp` stay open to any client that holds the API key, as the mobile app and Hermes need.

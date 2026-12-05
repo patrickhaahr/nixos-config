@@ -70,11 +70,9 @@
       LC_TELEPHONE = "da_DK.UTF-8";
       LC_TIME = "da_DK.UTF-8";
     };
-    services = {
-      openhome = {
-        enable = true;
-        automations.enable = true;
-      };
+    programs.openhome = {
+      enable = true;
+      automations.enable = true;
     };
 
     networking.hostName = "nika";
