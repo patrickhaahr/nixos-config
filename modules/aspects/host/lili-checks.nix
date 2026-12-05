@@ -1,4 +1,4 @@
-{ self, ... }:
+{ self, inputs, ... }:
 {
   perSystem =
     {
@@ -10,11 +10,21 @@
     let
       config = self.nixosConfigurations.lili.config;
       hermes = config.users.users.hermes;
+      liliPkgs = self.nixosConfigurations.lili.pkgs;
+      mainPkgs = inputs.nixpkgs.legacyPackages.aarch64-linux;
+      latestNames = lib.attrNames (self.overlays.lili-latest-packages mainPkgs mainPkgs);
+      behindMain = lib.filter (
+        name: lib.getVersion liliPkgs.${name} != lib.getVersion mainPkgs.${name}
+      ) latestNames;
       hermesKey = lib.removeSuffix "\n" (builtins.readFile ../../../secrets/hermes/hosts.pub);
       failures = lib.filter (failure: failure != "") [
         (lib.optionalString config.sops.useSystemdActivation "sops decrypts in a systemd unit, not the activation script")
         (lib.optionalString (lib.elem "wheel" hermes.extraGroups) "hermes is in wheel")
         (lib.optionalString (lib.elem "hermes" config.users.groups.wheel.members) "hermes is a wheel member")
+        (lib.optionalString (behindMain != [ ]) "packages behind the main pin: ${toString behindMain}")
+        (lib.optionalString (
+          lib.getVersion config.services.postgresql.package != lib.getVersion mainPkgs.postgresql_18
+        ) "services.postgresql.package is not the main pin's postgresql_18")
         (lib.optionalString (
           hermes.openssh.authorizedKeys.keys != [ hermesKey ]
         ) "hermes does not trust exactly Hermes's hosts key")

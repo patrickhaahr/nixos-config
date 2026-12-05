@@ -7,6 +7,7 @@
   flake.modules.nixos.lili = {
     imports = with self.modules.nixos; [
       lili-hardware
+      lili-latest-packages
       binary-cache
       homelab-proxy
       identity-hermes-unprivileged
