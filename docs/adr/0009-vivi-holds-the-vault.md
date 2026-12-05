@@ -4,5 +4,6 @@ vivi, the Raspberry Pi 4, runs Vaultwarden and the DNS-over-HTTPS front for AdGu
 
 - vivi trusts only ph's key; the Hermes host key is not authorized there and Hermes has no `Host vivi` entry, because passwordless sudo on vivi would hand an agent the vault.
 - Vaultwarden serves its kept URL `vault.haahr.me` (ADR 0003), because passkeys and WebAuthn are bound to the domain they were enrolled under. The vault moved from the old Raspberry Pi OS box by copying its data directory (`db.sqlite3`, `rsa_key.pem`), not by export, so two-factor settings and device sessions survived.
+- The DoH front serves its kept URL `dns.haahr.me` (ADR 0003) next to `dns.vivi.haahr.me`, with an explicit Cloudflare record pointing at vivi because the `*.haahr.me` wildcard answers with the old box.
 - The DoH front logs nothing, because GET requests carry the DNS query in the URL, and accepts only private and tailnet addresses.
 - vivi runs from an SD card, so Vaultwarden writes its consistent SQLite copy to `/var/backup/vaultwarden` and that directory, not the live database, is what gets backed up off the host.
