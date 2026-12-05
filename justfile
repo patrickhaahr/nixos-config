@@ -6,7 +6,6 @@ rebuild := "nixos-rebuild"
 # WSL has no polkit agent to prompt for run0, so nixos-rebuild asks for the password itself.
 system-args := "--elevate run0 --no-reexec" + if env('WSL_DISTRO_NAME', '') != '' { " --ask-elevate-password" } else { "" }
 elevate := env('ELEVATE', 'doas')
-deploy-elevate := env('DEPLOY_ELEVATE', 'run0')
 cache-host := env('CACHE_HOST', 'zaza')
 
 [private]
@@ -61,13 +60,15 @@ deploy host target=host action="switch" *args:
       export NIX_SSHOPTS="-i $HOME/.ssh/id_ed25519_{{ target }} -o IdentitiesOnly=yes"
     fi
     before="$(ssh -nq "${ssh_args[@]}" {{ target }} "bash -lc 'readlink -e /run/current-system || true'")"
+    elevate="${DEPLOY_ELEVATE:-$(nix eval --raw {{ flake }}#nixosConfigurations.{{ host }}.config.system.tools.nixos-rebuild --apply 'tools: if tools.enableRun0Elevation or false then "run0" else "sudo"')}"
 
     nixos-rebuild "{{ action }}" \
       --flake {{ flake }}#{{ host }} \
       --target-host {{ target }} \
       "${build_args[@]}" \
       --use-substitutes \
-      --elevate {{ deploy-elevate }} \
+      --no-reexec \
+      --elevate "$elevate" \
       --ask-elevate-password \
       {{ args }}
 
