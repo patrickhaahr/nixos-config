@@ -1,4 +1,4 @@
-{ self, ... }:
+{ self, lib, ... }:
 {
   flake.modules.nixos.identity-hermes = { pkgs, ... }: {
     users.users.hermes = {
@@ -49,5 +49,17 @@
       "d /home/hermes/.local/share 0700 hermes users -"
       "d /home/hermes/.cache 0700 hermes users -"
     ];
+  };
+
+  flake.modules.nixos.identity-hermes-unprivileged = { pkgs, ... }: {
+    users.users.hermes = {
+      isNormalUser = true;
+      description = "Hermes Agent";
+      shell = pkgs.bashInteractive;
+      openssh.authorizedKeys.keys = [
+        (lib.removeSuffix "\n" (builtins.readFile ../../../secrets/hermes/hosts.pub))
+      ];
+      extraGroups = [ "systemd-journal" ];
+    };
   };
 }

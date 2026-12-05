@@ -1,0 +1,51 @@
+{ self, ... }:
+{
+  perSystem =
+    {
+      lib,
+      pkgs,
+      system,
+      ...
+    }:
+    let
+      config = self.nixosConfigurations.lili.config;
+      hermes = config.users.users.hermes;
+      hermesKey = lib.removeSuffix "\n" (builtins.readFile ../../../secrets/hermes/hosts.pub);
+      failures = lib.filter (failure: failure != "") [
+        (lib.optionalString config.sops.useSystemdActivation "sops decrypts in a systemd unit, not the activation script")
+        (lib.optionalString (lib.elem "wheel" hermes.extraGroups) "hermes is in wheel")
+        (lib.optionalString (lib.elem "hermes" config.users.groups.wheel.members) "hermes is a wheel member")
+        (lib.optionalString (
+          hermes.openssh.authorizedKeys.keys != [ hermesKey ]
+        ) "hermes does not trust exactly Hermes's hosts key")
+      ];
+      secretsRule = pkgs.writeText "lili-secrets-rule.py" ''
+        import re
+        import sys
+
+        import yaml
+
+        text = open(sys.argv[1]).read()
+        zaza = re.search(r"&zaza (age1\w+)", text).group(1)
+        rule = next(r for r in yaml.safe_load(text)["creation_rules"] if re.search(r["path_regex"], "secrets/lili.yaml"))
+        recipients = [key for group in rule["key_groups"] for key in group["age"]]
+        actual = [entry["recipient"] for entry in yaml.safe_load(open(sys.argv[2]))["sops"]["age"]]
+        assert zaza not in recipients, "the lili rule includes zaza"
+        assert zaza not in actual, "secrets/lili.yaml is encrypted to zaza"
+      '';
+    in
+    {
+      checks = lib.optionalAttrs (system == "x86_64-linux") {
+        lili-wiring =
+          if failures == [ ] then
+            pkgs.runCommand "lili-wiring"
+              { nativeBuildInputs = [ (pkgs.python3.withPackages (ps: [ ps.pyyaml ])) ]; }
+              ''
+                python3 -I ${secretsRule} ${../../../.sops.yaml} ${../../../secrets/lili.yaml}
+                touch $out
+              ''
+          else
+            throw "lili wiring failures: ${builtins.toJSON failures}";
+      };
+    };
+}
