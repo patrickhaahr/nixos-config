@@ -18,7 +18,6 @@
         dev = {
           mountPoint = "${config.users.users.hermes.home}/dev";
           owner = "hermes";
-          mount = false;
           options = [ "compress=zstd" ];
         };
       };
