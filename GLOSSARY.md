@@ -15,3 +15,18 @@ _Avoid_: WM module
 **Background startup**:
 An app started at login on a non-home workspace without taking focus.
 _Avoid_: autostart workspace
+
+## Homelab
+
+**Kept URL**:
+A name a service had before it moved to NixOS and still serves, because apps, git remotes and passkeys are bound to it.
+_Avoid_: legacy URL, vanity domain
+
+**Disposable boot drive**:
+A host's boot stick, holding only NixOS, so reinstalling it never loses anything.
+_Avoid_: system disk
+
+**State**:
+Data a service cannot rebuild, kept off the boot drive and backed up.
+_Avoid_: data, config
+
