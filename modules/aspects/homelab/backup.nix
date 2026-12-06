@@ -65,6 +65,40 @@ in
       };
     };
 
+  flake.modules.nixos.homelab-backup-client =
+    { config, lib, ... }:
+    let
+      server = self.nixosConfigurations.zaza.config.homelab.domain;
+    in
+    {
+      imports = [ self.modules.nixos.sops ];
+
+      options.homelab.backup.paths = lib.mkOption {
+        type = lib.types.listOf lib.types.path;
+        description = "Paths this host backs up nightly into its own repository on zaza's rest-server.";
+      };
+
+      config = {
+        sops.secrets = {
+          restic_password = { };
+          restic_rest_env = { };
+        };
+
+        services.restic.backups.${config.networking.hostName} = {
+          repository = "rest:https://backup.${server}/${config.networking.hostName}/";
+          passwordFile = config.sops.secrets.restic_password.path;
+          environmentFile = config.sops.secrets.restic_rest_env.path;
+          initialize = true;
+          inherit (config.homelab.backup) paths;
+          timerConfig = {
+            OnCalendar = "03:30";
+            Persistent = true;
+            RandomizedDelaySec = "30m";
+          };
+        };
+      };
+    };
+
   perSystem =
     { lib, pkgs, ... }:
     let
