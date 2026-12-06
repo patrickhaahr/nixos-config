@@ -15,7 +15,17 @@
         inputs.nixos-raspberrypi.nixosModules.trusted-nix-caches
         self.modules.nixos.desktop-session
         self.modules.nixos.audio-output
+        self.modules.nixos.data-disks
       ];
+      dataDisks.partitions = {
+        backup.mountPoint = "/mnt/backup";
+        dev = {
+          mountPoint = "${config.users.users.ph.home}/dev";
+          owner = "ph";
+          mount = false;
+          options = [ "compress=zstd" ];
+        };
+      };
       desktop.outputs = {
         "DP-1".mode = "1920x1080";
         "HDMI-A-1".position = {
@@ -44,6 +54,7 @@
         kernelPackages = pkgs.linuxPackages_latest;
         kernelModules = [
           "cp210x"
+          "dm_crypt"
           "hid_playstation"
           "hidp"
           "ip_tables"
