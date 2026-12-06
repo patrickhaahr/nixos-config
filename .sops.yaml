@@ -42,6 +42,11 @@ creation_rules:
       - age:
           - *nika
           - *lili
+  # lili's HDD LUKS header backup, ph only, never a host key.
+  - path_regex: secrets/lili-hdd-luks-header\.img$
+    key_groups:
+      - age:
+          - *nika
   # Offline recovery material (LUKS recovery passphrases, restic
   # passwords): ph only, never a host key.
   - path_regex: secrets/recovery\.yaml$

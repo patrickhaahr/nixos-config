@@ -1,1 +1,2 @@
 tools/comment-baseline -file-size-guard
+secrets/lili-hdd-luks-header.img -file-size-guard
