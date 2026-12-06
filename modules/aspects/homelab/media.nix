@@ -136,7 +136,7 @@ in
       options.homelab.media = {
         host = lib.mkOption {
           type = lib.types.str;
-          default = "pi";
+          default = "lili";
           description = "MagicDNS name of the host that exports the media tree.";
         };
 
