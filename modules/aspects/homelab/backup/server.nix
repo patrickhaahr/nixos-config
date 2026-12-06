@@ -80,6 +80,7 @@ in
                   title = "Backup stale";
                   expr = "(time() - homelab_backup_newest_snapshot_seconds) / 3600";
                   threshold = staleHours;
+                  for = "5m";
                   summary = "Newest snapshot of {{ $labels.repository }} is over ${toString staleHours} hours old, or unknown.";
                 })
                 (rule {
@@ -87,6 +88,7 @@ in
                   title = "Backup partition full";
                   expr = "100 * (1 - node_filesystem_avail_bytes{mountpoint=\"${mountPoint}\"} / node_filesystem_size_bytes{mountpoint=\"${mountPoint}\"})";
                   threshold = fullPercent;
+                  for = "5m";
                   summary = "zaza's ${mountPoint} is over ${toString fullPercent}% full, or not mounted.";
                 })
               ]
