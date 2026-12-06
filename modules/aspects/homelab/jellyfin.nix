@@ -52,6 +52,7 @@ in
 
       systemd.services = {
         jellyfin = {
+          wantedBy = [ mediaMount ];
           bindsTo = [ mediaMount ];
           after = [ mediaMount ];
           path = [ pkgs.xmlstarlet ];
@@ -158,6 +159,9 @@ in
         lib.optional (
           !lib.elem "${lib.replaceStrings [ "/" ] [ "-" ] (lib.removePrefix "/" media.mountPoint)}.mount" unit.bindsTo
         ) "${at} does not bind to the media mount"
+        ++ lib.optional (
+          !lib.elem "${lib.replaceStrings [ "/" ] [ "-" ] (lib.removePrefix "/" media.mountPoint)}.mount" unit.wantedBy
+        ) "${at} does not start with the media mount"
         ++ lib.optional (!lib.elem "nofail" mount.options) "${at}: the media mount is not nofail"
         ++ lib.optional (
           map (name: "${media.mountPoint}/${name}:/${name}") libraries != binds
