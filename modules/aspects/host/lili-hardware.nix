@@ -14,5 +14,14 @@
       fsType = "ext4";
       owner = "ph";
     };
+
+    dataDisks.state.openhome = {
+      disk = "hdd";
+      units = [
+        "openhome-api"
+        "openhome-mcp"
+        "openhome-dashboard"
+      ];
+    };
   };
 }

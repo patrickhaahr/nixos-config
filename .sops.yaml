@@ -36,8 +36,9 @@ creation_rules:
       - age:
           - *nika
           - *vivi
-  # lili's secrets: decryptable by ph and lili's host key only, never zaza's.
-  - path_regex: secrets/lili\.yaml$
+  # lili's secrets (one file per service allowed): decryptable by ph and
+  # lili's host key only, never zaza's.
+  - path_regex: secrets/lili(-[a-z]+)?\.yaml$
     key_groups:
       - age:
           - *nika

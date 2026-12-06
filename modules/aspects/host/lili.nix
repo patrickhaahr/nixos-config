@@ -9,7 +9,10 @@
       lili-hardware
       lili-latest-packages
       binary-cache
+      homelab-excalidraw
+      homelab-homepage
       homelab-node-exporter
+      homelab-openhome
       homelab-proxy
       identity-hermes-unprivileged
       identity-ph-lili
