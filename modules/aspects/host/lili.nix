@@ -11,9 +11,11 @@
       binary-cache
       homelab-excalidraw
       homelab-homepage
+      homelab-media-host
       homelab-node-exporter
       homelab-openhome
       homelab-proxy
+      homelab-qbittorrent
       identity-hermes-unprivileged
       identity-ph-lili
       nix-features

@@ -17,7 +17,7 @@ lili's boot stick is a disposable boot drive: every piece of state lives on the 
   | 274, 275 | sonarr, radarr | their state (nixpkgs' reserved ids) |
   | 900 | forgejo | `/var/lib/forgejo` |
   | 901 | immich | `/var/lib/immich` |
-  | 902 | qbittorrent | `/var/lib/qbittorrent` |
+  | 902 | qbittorrent | `/var/lib/qBittorrent`, bound from `state/qbittorrent` |
   | 903 | prowlarr | `/var/lib/prowlarr` |
   | 904 | bazarr | `/var/lib/bazarr` |
   | 905 | seerr | `/var/lib/seerr` |
@@ -28,3 +28,5 @@ lili's boot stick is a disposable boot drive: every piece of state lives on the 
   The 900 block sits below NixOS's dynamic system ids, which count down from 999. Each service ticket sets its row; a service that needs a new user takes the next free id here.
 - **Exporter:** `homelab-node-exporter` runs node exporter on loopback behind the `node-exporter.<domain>` vhost with `homelab.privateClientsOnly`; zaza's `homelab-prometheus` imports the same aspect.
 - **Checks:** `data-disks` asserts that each state bind is a `nofail` bind requiring its disk's mount; that each listed unit exists, requires its mount and marker, and runs with fixed ids; and that no other service keeps a `StateDirectory` under a state path without the marker. `lili-wiring` asserts that `hermes` is not uid 1000, that uid and gid 1000 map to `ph` alone and that `ph:ph` owns the HDD's root. The `data-disks-vm` NixOS test boots a dummy stateful service without the disk (it stays down and writes nothing), with the disk but no marker (still down), and with both (it starts and writes onto the disk).
+- **Media tree:** `/mnt/hdd/media` is not state and has no marker: it is the pi's tree, already on the HDD. `homelab-media-host` makes it and its library directories setgid `media` (2775) without changing their owner, and re-applies that whenever the HDD mounts. qBittorrent runs as `qbittorrent:media` with `UMask=0002`, so what it writes is group-writable for the ARR services and world-readable for Jellyfin over NFS. #60 gives the existing files to the group once (`chgrp -R media`, `chmod -R g+w`, setgid on directories); their owner stays `ph`.
+- **qBittorrent's settings** are not state either: `qBittorrent.conf` is rewritten from `serverConfig` at every start, so a change made in the web UI lasts until the next restart. The web UI login comes from `secrets/lili-qbittorrent.yaml` as systemd credentials and is substituted into the rewritten file, which sits in a `0700` profile directory.

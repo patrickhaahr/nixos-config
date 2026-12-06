@@ -34,3 +34,11 @@ _Avoid_: data, config
 The `.migrated` file in a service's state directory on lili; the service starts only once it exists, which is after its state has moved onto the HDD.
 _Avoid_: init flag, ready file
 
+**Media host**:
+The host whose disk holds the media tree and exports it read-only: the pi until cutover, then lili.
+_Avoid_: NFS server, media server
+
+**Media tree**:
+The directory on the media host that holds the libraries Jellyfin serves and qBittorrent's downloads, written through the `media` group.
+_Avoid_: media share, downloads folder
+
