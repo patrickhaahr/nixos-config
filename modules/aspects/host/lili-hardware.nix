@@ -14,5 +14,15 @@
       fsType = "ext4";
       owner = "ph";
     };
+
+    dataDisks.state.forgejo = {
+      disk = "hdd";
+      units = [
+        "forgejo"
+        "forgejo-secrets"
+      ];
+    };
+    users.users.git.uid = 900;
+    users.groups.git.gid = 900;
   };
 }

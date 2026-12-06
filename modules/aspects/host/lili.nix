@@ -9,6 +9,7 @@
       lili-hardware
       lili-latest-packages
       binary-cache
+      homelab-forgejo
       homelab-node-exporter
       homelab-proxy
       identity-hermes-unprivileged

@@ -15,7 +15,7 @@ lili's boot stick is a disposable boot drive: every piece of state lives on the 
   | 1001 | hermes | nothing on the HDD; it must never be 1000, or the agent would own every private photo |
   | 71 | postgres | `/var/lib/postgresql` (nixpkgs' reserved id) |
   | 274, 275 | sonarr, radarr | their state (nixpkgs' reserved ids) |
-  | 900 | forgejo | `/var/lib/forgejo` |
+  | 900 | git (Forgejo) | `/var/lib/forgejo` |
   | 901 | immich | `/var/lib/immich` |
   | 902 | qbittorrent | `/var/lib/qbittorrent` |
   | 903 | prowlarr | `/var/lib/prowlarr` |
@@ -26,5 +26,6 @@ lili's boot stick is a disposable boot drive: every piece of state lives on the 
   | 910 (gid) | media | shared group of qBittorrent and the ARR services |
 
   The 900 block sits below NixOS's dynamic system ids, which count down from 999. Each service ticket sets its row; a service that needs a new user takes the next free id here.
+- **Forgejo's layout:** `homelab-forgejo` keeps the rootless container's layout under `/var/lib/forgejo`, so #60 copies the pi's `forgejo_forgejo-data` volume as it is and chowns it to `git` (900:900): `APP_DATA_PATH` is the state root (`jwt/`, `ssh/`, `indexers/`, `queues/`, `packages/`, `home/`), repositories and LFS sit under `git/`, the SQLite database, sessions, avatars and attachments under `data/`, and the generated `app.ini` under `custom/conf/`. The units are `forgejo` and `forgejo-secrets`. Before the final copy run `forgejo manager flush-queues` on the pi; after the first start on lili run `forgejo doctor check --all`.
 - **Exporter:** `homelab-node-exporter` runs node exporter on loopback behind the `node-exporter.<domain>` vhost with `homelab.privateClientsOnly`; zaza's `homelab-prometheus` imports the same aspect.
 - **Checks:** `data-disks` asserts that each state bind is a `nofail` bind requiring its disk's mount; that each listed unit exists, requires its mount and marker, and runs with fixed ids; and that no other service keeps a `StateDirectory` under a state path without the marker. `lili-wiring` asserts that `hermes` is not uid 1000, that uid and gid 1000 map to `ph` alone and that `ph:ph` owns the HDD's root. The `data-disks-vm` NixOS test boots a dummy stateful service without the disk (it stays down and writes nothing), with the disk but no marker (still down), and with both (it starts and writes onto the disk).
