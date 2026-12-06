@@ -10,6 +10,7 @@
       lili-latest-packages
       binary-cache
       homelab-excalidraw
+      homelab-forgejo
       homelab-homepage
       homelab-media-host
       homelab-node-exporter

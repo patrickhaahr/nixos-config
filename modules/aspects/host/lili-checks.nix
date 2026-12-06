@@ -21,6 +21,17 @@
       behindMain = lib.filter (
         name: lib.getVersion liliPkgs.${name} != lib.getVersion mainPkgs.${name}
       ) latestNames;
+      forgejoDomain = config.services.forgejo.settings.server.DOMAIN;
+      forgejoSsh = config.services.forgejo.settings.server.SSH_LISTEN_PORT;
+      opensForgejoSsh =
+        firewall:
+        lib.elem forgejoSsh firewall.allowedTCPPorts
+        || lib.any (
+          range: range.from <= forgejoSsh && forgejoSsh <= range.to
+        ) firewall.allowedTCPPortRanges;
+      forgejoSshOpenOn =
+        lib.optional (opensForgejoSsh config.networking.firewall) "every interface"
+        ++ lib.attrNames (lib.filterAttrs (_: opensForgejoSsh) config.networking.firewall.interfaces);
       hermesKey = lib.removeSuffix "\n" (builtins.readFile ../../../secrets/hermes/hosts.pub);
       failures = lib.filter (failure: failure != "") [
         (lib.optionalString config.sops.useSystemdActivation "sops decrypts in a systemd unit, not the activation script")
@@ -43,8 +54,21 @@
           lib.getVersion config.services.postgresql.package != lib.getVersion mainPkgs.postgresql_18
         ) "services.postgresql.package is not the main pin's postgresql_18")
         (lib.optionalString (
+          lib.getVersion config.services.forgejo.package != lib.getVersion mainPkgs.forgejo
+        ) "services.forgejo.package is not the main pin's rolling forgejo")
+        (lib.optionalString (
           hermes.openssh.authorizedKeys.keys != [ hermesKey ]
         ) "hermes does not trust exactly Hermes's hosts key")
+        (lib.optionalString (
+          !lib.elem forgejoDomain config.security.acme.certs.${config.homelab.domain}.extraDomainNames
+        ) "${forgejoDomain} is not in lili's certificate")
+        (lib.optionalString
+          (
+            forgejoSshOpenOn != [ "tailscale0" ]
+            || lib.elem "tailscale0" config.networking.firewall.trustedInterfaces
+          )
+          "Forgejo's SSH port ${toString forgejoSsh} is open on ${builtins.toJSON forgejoSshOpenOn}, not tailscale0 alone"
+        )
       ];
       secretsRule = pkgs.writeText "lili-secrets-rule.py" ''
         import re

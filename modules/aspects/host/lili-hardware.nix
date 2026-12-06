@@ -16,6 +16,13 @@
         owner = "ph";
       };
       state = {
+        forgejo = {
+          disk = "hdd";
+          units = [
+            "forgejo"
+            "forgejo-secrets"
+          ];
+        };
         openhome = {
           disk = "hdd";
           units = [
@@ -30,5 +37,7 @@
         };
       };
     };
+    users.users.git.uid = 900;
+    users.groups.git.gid = 900;
   };
 }
