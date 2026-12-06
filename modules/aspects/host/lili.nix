@@ -9,6 +9,7 @@
       lili-hardware
       lili-latest-packages
       binary-cache
+      homelab-media-host
       homelab-node-exporter
       homelab-proxy
       identity-hermes-unprivileged
