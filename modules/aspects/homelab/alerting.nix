@@ -35,6 +35,9 @@ in
           extraConfig = ''
             ${tailnetOnly}
             proxy_buffering off;
+            proxy_request_buffering off;
+            proxy_connect_timeout 3m;
+            proxy_send_timeout 3m;
             proxy_read_timeout 3m;
           '';
         };
