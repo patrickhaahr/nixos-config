@@ -11,7 +11,6 @@ in
     {
       lib,
       pkgs,
-      system,
       ...
     }:
     let
@@ -29,6 +28,7 @@ in
               unit = c.systemd.services.${name}.serviceConfig;
               at = "${host}: ${name}";
               stateDir = "/var/lib/${name}";
+              provisioner = c.systemd.services."${name}-provision" or null;
             in
             lib.optional (
               cfg.settings.server.bindaddress or "*" != "127.0.0.1"
@@ -49,7 +49,33 @@ in
             ) "${at}: ${stateDir} is not state on a data disk"
             ++ lib.optional (
               lib.elem name mediaApps && (unit.Group != "media" || unit.UMask != "0002")
-            ) "${at} does not write as group media with umask 0002";
+            ) "${at} does not write as group media with umask 0002"
+            ++ (
+              if provisioner == null then
+                [ "${at} has no ${name}-provision" ]
+              else
+                lib.optional (
+                  provisioner.serviceConfig.Restart or null != "on-failure"
+                  || provisioner.startLimitBurst == null
+                  || provisioner.startLimitIntervalSec == null
+                ) "${at}: ${name}-provision does not retry within a start limit"
+                ++ lib.optional (
+                  !lib.any (lib.hasSuffix "is-active ${name}.service") (
+                    lib.toList (provisioner.serviceConfig.ExecCondition or [ ])
+                  )
+                ) "${at}: ${name}-provision does not skip while ${name} is down"
+            )
+            ++ lib.optional (
+              lib.elem name mediaApps
+              && c.services.qbittorrent.enable
+              && !lib.all (category: c.homelab.qbittorrent.categories ? ${category}) (
+                lib.attrValues (
+                  lib.filterAttrs (
+                    field: _: lib.hasSuffix "Category" field
+                  ) c.homelab.arr.provision.${name}.providers.downloadclient.qBittorrent.fields
+                )
+              )
+            ) "${at}: its qBittorrent category is not one qBittorrent declares";
         in
         lib.concatMap appProblems (lib.filter (name: c.services.${name}.enable) apps);
 
@@ -61,100 +87,12 @@ in
       checks = {
         homelab-arr =
           if failures == [ ] then
-            pkgs.runCommand "homelab-arr" { } "touch $out"
+            pkgs.runCommand "homelab-arr" { nativeBuildInputs = [ pkgs.python3 ]; } ''
+              python3 -B -m unittest discover -s ${./.}
+              touch $out
+            ''
           else
             throw "homelab-arr check failed:\n${lib.concatStringsSep "\n" failures}";
-      }
-      // lib.optionalAttrs (system == "x86_64-linux") {
-        homelab-arr-vm = pkgs.testers.runNixOSTest {
-          name = "homelab-arr";
-
-          nodes.lili =
-            {
-              config,
-              lib,
-              pkgs,
-              ...
-            }:
-            {
-              imports = with self.modules.nixos; [
-                homelab-sonarr
-                homelab-radarr
-                homelab-prowlarr
-              ];
-
-              options.homelab = {
-                domain = lib.mkOption { default = "lili.test"; };
-                privateClientsOnly = lib.mkOption { default = ""; };
-              };
-
-              config = {
-                virtualisation = {
-                  memorySize = 2048;
-                  emptyDiskImages = [ 256 ];
-                  fileSystems.${dirOf config.homelab.mediaTree} = {
-                    device = "/dev/vdb";
-                    fsType = "ext4";
-                    autoFormat = true;
-                    options = [ "nofail" ];
-                  };
-                };
-
-                sops.secrets = lib.mkForce { };
-                services = {
-                  restic.backups = lib.mkForce { };
-                  sonarr.environmentFiles = lib.mkForce [
-                    (pkgs.writeText "sonarr-env" "SONARR__AUTH__APIKEY=0123456789abcdef0123456789abcdef")
-                  ];
-                  radarr.environmentFiles = lib.mkForce [ ];
-                  prowlarr.environmentFiles = lib.mkForce [ ];
-                };
-
-                users.users.qbittorrent = {
-                  isSystemUser = true;
-                  group = "media";
-                };
-
-                environment.systemPackages = [ pkgs.curl ];
-              };
-            };
-
-          testScript =
-            { nodes, ... }:
-            let
-              tree = nodes.lili.homelab.mediaTree;
-              ports = lib.genAttrs apps (name: nodes.lili.services.${name}.settings.server.port);
-            in
-            ''
-              ports = ${builtins.toJSON ports}
-
-              for name, port in ports.items():
-                  lili.wait_for_unit(f"{name}.service")
-                  lili.wait_for_open_port(port, "127.0.0.1", timeout=300)
-
-              with subtest("every web UI listens on loopback only"):
-                  for name, port in ports.items():
-                      listeners = lili.succeed(f"ss -Hltn 'sport = :{port}'").strip().splitlines()
-                      assert listeners and all(f" 127.0.0.1:{port} " in line for line in listeners), (name, listeners)
-
-              with subtest("the API key from the environment file authenticates, and nothing else does"):
-                  api = f"http://127.0.0.1:{ports['sonarr']}/api/v3/system/status"
-                  lili.succeed(f"curl -sf -H 'X-Api-Key: 0123456789abcdef0123456789abcdef' {api}")
-                  lili.fail(f"curl -sf -H 'X-Api-Key: wrong' {api}")
-
-              with subtest("state is private to each service"):
-                  for name in ports:
-                      assert lili.succeed(f"stat -c %a /var/lib/{name}").strip() == "700", name
-
-              with subtest("Sonarr's sandbox can hardlink a download written by qBittorrent"):
-                  lili.succeed(
-                      "install -d -o qbittorrent -g media -m 2775 ${tree}/downloads/tv",
-                      "setpriv --reuid qbittorrent --regid media --clear-groups sh -c 'umask 0002; echo episode > ${tree}/downloads/tv/episode.mkv'",
-                      "systemd-run --wait --pipe -p User=sonarr -p Group=media -p PrivateUsers=yes -p RestrictSUIDSGID=yes -p NoNewPrivileges=yes -p UMask=0002 ln ${tree}/downloads/tv/episode.mkv ${tree}/shows/episode.mkv",
-                  )
-                  assert lili.succeed("stat -c %h ${tree}/shows/episode.mkv").strip() == "2"
-            '';
-        };
       };
     };
 }

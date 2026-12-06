@@ -4,15 +4,36 @@ let
 in
 {
   flake.modules.nixos.homelab-prowlarr =
-    { lib, ... }:
+    { config, lib, ... }:
+    let
+      apps = lib.removeAttrs config.homelab.arr.provision [ "prowlarr" ];
+      origin = app: "http://127.0.0.1:${toString config.services.${app}.settings.server.port}";
+      units = map (app: "${app}.service") (lib.attrNames apps);
+    in
     {
       imports = [
         ((import ./_shared.nix { inherit self; }).servarr {
           name = "prowlarr";
           database = "prowlarr.db";
-          writesMedia = false;
+          api = "v1";
         })
       ];
+
+      homelab.arr.provision.prowlarr = {
+        waitFor = lib.mapAttrs' (_: app: lib.nameValuePair app.url app.apiKey) apps;
+        providers.applications = lib.mapAttrs' (
+          app: desired:
+          lib.nameValuePair (lib.toSentenceCase app) {
+            implementation = lib.toSentenceCase app;
+            syncLevel = "fullSync";
+            fields = {
+              prowlarrUrl = origin "prowlarr";
+              baseUrl = origin app;
+              inherit (desired) apiKey;
+            };
+          }
+        ) apps;
+      };
 
       users = {
         users.prowlarr = {
@@ -23,40 +44,47 @@ in
         groups.prowlarr.gid = uid;
       };
 
-      systemd.services.prowlarr.serviceConfig = {
-        DynamicUser = lib.mkForce false;
-        User = "prowlarr";
-        Group = "prowlarr";
-        CapabilityBoundingSet = "";
-        NoNewPrivileges = true;
-        ProtectHome = true;
-        ProtectClock = true;
-        ProtectKernelLogs = true;
-        PrivateTmp = true;
-        PrivateDevices = true;
-        PrivateUsers = true;
-        ProtectKernelTunables = true;
-        ProtectKernelModules = true;
-        ProtectControlGroups = true;
-        RestrictSUIDSGID = true;
-        RemoveIPC = true;
-        ProtectHostname = true;
-        ProtectProc = "invisible";
-        RestrictAddressFamilies = [
-          "AF_INET"
-          "AF_INET6"
-          "AF_UNIX"
-        ];
-        RestrictNamespaces = true;
-        RestrictRealtime = true;
-        LockPersonality = true;
-        SystemCallArchitectures = "native";
-        SystemCallFilter = [
-          "@system-service"
-          "~@privileged"
-          "~@debug"
-          "~@mount"
-        ];
+      systemd.services = {
+        prowlarr-provision = {
+          wants = units;
+          after = units;
+        };
+
+        prowlarr.serviceConfig = {
+          DynamicUser = lib.mkForce false;
+          User = "prowlarr";
+          Group = "prowlarr";
+          CapabilityBoundingSet = "";
+          NoNewPrivileges = true;
+          ProtectHome = true;
+          ProtectClock = true;
+          ProtectKernelLogs = true;
+          PrivateTmp = true;
+          PrivateDevices = true;
+          PrivateUsers = true;
+          ProtectKernelTunables = true;
+          ProtectKernelModules = true;
+          ProtectControlGroups = true;
+          RestrictSUIDSGID = true;
+          RemoveIPC = true;
+          ProtectHostname = true;
+          ProtectProc = "invisible";
+          RestrictAddressFamilies = [
+            "AF_INET"
+            "AF_INET6"
+            "AF_UNIX"
+          ];
+          RestrictNamespaces = true;
+          RestrictRealtime = true;
+          LockPersonality = true;
+          SystemCallArchitectures = "native";
+          SystemCallFilter = [
+            "@system-service"
+            "~@privileged"
+            "~@debug"
+            "~@mount"
+          ];
+        };
       };
     };
 }
