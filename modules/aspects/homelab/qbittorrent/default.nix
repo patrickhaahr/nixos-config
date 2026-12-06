@@ -30,122 +30,133 @@ in
         sops
       ];
 
-      homelab.backup.paths = [ (lib.removeSuffix "/" cfg.profileDir) ];
+      options.homelab.qbittorrent.categories = lib.mkOption {
+        type = lib.types.attrsOf lib.types.str;
+        description = "Categories qBittorrent holds at every start besides those added in the web UI, by name, with the path each saves to.";
+      };
 
-      sops.secrets = lib.genAttrs (map secret credentials) (_: {
-        sopsFile = ../../../../secrets/${config.networking.hostName}-qbittorrent.yaml;
-        restartUnits = [ "qbittorrent.service" ];
-      });
+      config = {
+        homelab = {
+          qbittorrent.categories = lib.genAttrs [
+            "tv"
+            "movies"
+          ] (name: "${tree}/downloads/${name}");
+          backup.paths = [ (lib.removeSuffix "/" cfg.profileDir) ];
+        };
 
-      users.users.qbittorrent.uid = 902;
+        sops.secrets = lib.genAttrs (map secret credentials) (_: {
+          sopsFile = ../../../../secrets/${config.networking.hostName}-qbittorrent.yaml;
+          restartUnits = [ "qbittorrent.service" ];
+        });
 
-      services.qbittorrent = {
-        enable = true;
-        group = "media";
-        inherit webuiPort;
-        torrentingPort = torrentPort;
-        serverConfig = {
-          Meta.MigrationVersion = 12;
+        users.users.qbittorrent.uid = 902;
 
-          Application.FileLogger = {
-            Enabled = true;
-            Path = "${profile}/data/logs";
-            Backup = true;
-            DeleteOld = true;
-            MaxSizeBytes = 66560;
-            Age = 1;
-            AgeType = 1;
-          };
+        services.qbittorrent = {
+          enable = true;
+          group = "media";
+          inherit webuiPort;
+          torrentingPort = torrentPort;
+          serverConfig = {
+            Meta.MigrationVersion = 12;
 
-          BitTorrent = {
-            ExcludedFileNamesEnabled = true;
-            Session = {
-              DefaultSavePath = tree;
-              DisableAutoTMMByDefault = false;
-              TempPath = "${tree}/temp";
-              TempPathEnabled = true;
-              ExcludedFileNames = lib.concatStringsSep ", " (
-                lib.splitString "\n" (lib.removeSuffix "\n" (builtins.readFile ./excluded-file-names))
-              );
-              AddTorrentStopped = false;
-              QueueingSystemEnabled = true;
-              ShareLimitAction = "Stop";
+            Application.FileLogger = {
+              Enabled = true;
+              Path = "${profile}/data/logs";
+              Backup = true;
+              DeleteOld = true;
+              MaxSizeBytes = 66560;
+              Age = 1;
+              AgeType = 1;
             };
-          };
 
-          Core.AutoDeleteAddedTorrentFile = "Never";
-
-          Network = {
-            PortForwardingEnabled = false;
-            Proxy = {
-              HostnameLookupEnabled = false;
-              Profiles = {
-                BitTorrent = true;
-                Misc = true;
-                RSS = true;
+            BitTorrent = {
+              ExcludedFileNamesEnabled = true;
+              Session = {
+                DefaultSavePath = tree;
+                DisableAutoTMMByDefault = false;
+                TempPath = "${tree}/temp";
+                TempPathEnabled = true;
+                ExcludedFileNames = lib.concatStringsSep ", " (
+                  lib.splitString "\n" (lib.removeSuffix "\n" (builtins.readFile ./excluded-file-names))
+                );
+                AddTorrentStopped = false;
+                QueueingSystemEnabled = true;
+                ShareLimitAction = "Stop";
               };
             };
-          };
 
-          Preferences = {
-            General.Locale = "en";
-            Connection.ResolvePeerCountries = true;
-            MailNotification.req_auth = true;
-          };
+            Core.AutoDeleteAddedTorrentFile = "Never";
 
-          RSS.AutoDownloader = {
-            DownloadRepacks = true;
-            SmartEpisodeFilter = ''s(\\d+)e(\\d+), (\\d+)x(\\d+), "(\\d{4}[.\\-]\\d{1,2}[.\\-]\\d{1,2})", "(\\d{1,2}[.\\-]\\d{1,2}[.\\-]\\d{4})"'';
-          };
+            Network = {
+              PortForwardingEnabled = false;
+              Proxy = {
+                HostnameLookupEnabled = false;
+                Profiles = {
+                  BitTorrent = true;
+                  Misc = true;
+                  RSS = true;
+                };
+              };
+            };
 
-          WebUI = {
-            Address = "127.0.0.1";
-            Username = placeholder "username";
-            Password_PBKDF2 = placeholder "password";
-            LocalHostAuth = true;
-            ServerDomains = vhost;
-            HostHeaderValidation = true;
-            CSRFProtection = true;
-            ClickjackingProtection = true;
-            SecureCookie = true;
-            ReverseProxySupportEnabled = true;
-            TrustedReverseProxiesList = "127.0.0.1";
-            UseUPnP = false;
+            Preferences = {
+              General.Locale = "en";
+              Connection.ResolvePeerCountries = true;
+              MailNotification.req_auth = true;
+            };
+
+            RSS.AutoDownloader = {
+              DownloadRepacks = true;
+              SmartEpisodeFilter = ''s(\\d+)e(\\d+), (\\d+)x(\\d+), "(\\d{4}[.\\-]\\d{1,2}[.\\-]\\d{1,2})", "(\\d{1,2}[.\\-]\\d{1,2}[.\\-]\\d{4})"'';
+            };
+
+            WebUI = {
+              Address = "127.0.0.1";
+              Username = placeholder "username";
+              Password_PBKDF2 = placeholder "password";
+              LocalHostAuth = true;
+              ServerDomains = vhost;
+              HostHeaderValidation = true;
+              CSRFProtection = true;
+              ClickjackingProtection = true;
+              SecureCookie = true;
+              ReverseProxySupportEnabled = true;
+              TrustedReverseProxiesList = "127.0.0.1";
+              UseUPnP = false;
+            };
           };
         };
-      };
 
-      systemd.tmpfiles.settings.qbittorrent.${dirOf profile}.d = {
-        mode = "0700";
-        inherit (cfg) user group;
-      };
-
-      systemd.services.qbittorrent = {
-        requires = [ "media-tree.service" ];
-        after = [ "media-tree.service" ];
-        unitConfig.RequiresMountsFor = [ tree ];
-        serviceConfig = {
-          UMask = "0002";
-          LoadCredential = map (name: "webui-${name}:${config.sops.secrets.${secret name}.path}") credentials;
-          ExecStartPre = lib.mkAfter (
-            map (
-              name:
-              "${lib.getExe pkgs.replace-secret} ${placeholder name} %d/webui-${name} ${profile}/config/qBittorrent.conf"
-            ) credentials
-          );
+        systemd.tmpfiles.settings.qbittorrent.${dirOf profile}.d = {
+          mode = "0700";
+          inherit (cfg) user group;
         };
-      };
 
-      networking.firewall = {
-        allowedTCPPorts = [ torrentPort ];
-        allowedUDPPorts = [ torrentPort ];
-      };
+        systemd.services.qbittorrent = {
+          requires = [ "media-tree.service" ];
+          after = [ "media-tree.service" ];
+          unitConfig.RequiresMountsFor = [ tree ];
+          serviceConfig = {
+            UMask = "0002";
+            LoadCredential = map (name: "webui-${name}:${config.sops.secrets.${secret name}.path}") credentials;
+            ExecStartPre = lib.mkAfter [
+              "${lib.getExe pkgs.replace-secret} ${placeholder "username"} %d/webui-username ${profile}/config/qBittorrent.conf"
+              "${lib.getExe pkgs.python3} -I -B ${./prepare_profile.py} ${profile}/config --password-file=%d/webui-password --placeholder=${placeholder "password"} --categories=${pkgs.writeText "qbittorrent-categories.json" (builtins.toJSON config.homelab.qbittorrent.categories)}"
+            ];
+          };
+        };
 
-      services.nginx.virtualHosts.${vhost}.locations."/" = {
-        proxyPass = "http://127.0.0.1:${toString webuiPort}";
-        extraConfig = ''
-          client_max_body_size 100M;
-        '';
+        networking.firewall = {
+          allowedTCPPorts = [ torrentPort ];
+          allowedUDPPorts = [ torrentPort ];
+        };
+
+        services.nginx.virtualHosts.${vhost}.locations."/" = {
+          proxyPass = "http://127.0.0.1:${toString webuiPort}";
+          extraConfig = ''
+            client_max_body_size 100M;
+          '';
+        };
       };
     };
 
@@ -245,7 +256,7 @@ in
                 services.restic.backups = lib.mkForce { };
                 systemd.services.qbittorrent.serviceConfig.LoadCredential = lib.mkForce [
                   "webui-username:${pkgs.writeText "username" "tester"}"
-                  "webui-password:${pkgs.writeText "password" ''"@ByteArray(6DIf26VOpTCYbgNiO6DAFQ==:e6241eaAWGzRotQZvVA5/up9fj5wwSAThLgXI2lVMsYTu1StUgX9MgmElU3Sa/M8fs+zqwZv9URiUOObjqJGNw==)"''}"
+                  "webui-password:${pkgs.writeText "password" "adminadmin"}"
                 ];
 
                 environment.systemPackages = [ pkgs.curl ];
@@ -340,6 +351,11 @@ in
                   different = {name: running.get(name) for name, value in declared.items() if running.get(name) != value}
                   assert not different, different
 
+              with subtest("the declared categories save into the media tree's downloads"):
+                  categories = json.loads(lili.succeed(f"{curl} -f -b /tmp/jar {api}/torrents/categories"))
+                  saved = {name: category["savePath"] for name, category in categories.items()}
+                  assert saved == ${builtins.toJSON nodes.lili.homelab.qbittorrent.categories}, saved
+
               with subtest("qBittorrent writes group-writable files into the setgid media tree"):
                   lili.succeed(
                       "echo episode > ${tree}/shows/episode",
@@ -354,6 +370,16 @@ in
                   lili.fail(f"grep -q '@webui-' {conf}")
                   lili.succeed("test -d ${profile}/data/BT_backup")
                   lili.fail(f"setpriv --reuid nobody --regid media --clear-groups cat {conf}")
+
+              with subtest("a category added in the web UI survives a restart, and the login with a fresh salt"):
+                  lili.succeed(f"{curl} -f -b /tmp/jar -d category=music -d savePath=${tree}/music {api}/torrents/createCategory")
+                  salted = lili.succeed(f"grep '^Password_PBKDF2=' {conf}")
+                  lili.systemctl("restart qbittorrent.service")
+                  lili.wait_for_open_port(${toString webuiPort}, "127.0.0.1")
+                  assert lili.succeed(f"grep '^Password_PBKDF2=' {conf}") != salted
+                  expect(["200", "204"], "-c /tmp/jar " + login.format("adminadmin"))
+                  categories = json.loads(lili.succeed(f"{curl} -f -b /tmp/jar {api}/torrents/categories"))
+                  assert sorted(categories) == ["movies", "music", "tv"], categories
             '';
         };
       };
