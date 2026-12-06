@@ -95,10 +95,7 @@
 
           attachment.PATH = "${stateDir}/data/attachments";
 
-          log = {
-            ROOT_PATH = "${stateDir}/data/log";
-            MODE = "console";
-          };
+          log.MODE = "console";
 
           security = {
             PASSWORD_HASH_ALGO = "argon2";
