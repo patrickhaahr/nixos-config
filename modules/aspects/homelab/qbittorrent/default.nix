@@ -61,6 +61,7 @@ in
             ExcludedFileNamesEnabled = true;
             Session = {
               DefaultSavePath = tree;
+              DisableAutoTMMByDefault = false;
               TempPath = "${tree}/temp";
               TempPathEnabled = true;
               ExcludedFileNames = lib.concatStringsSep ", " (
@@ -304,6 +305,7 @@ in
                       "upnp": False,
                       "listen_port": ${toString torrentPort},
                       "save_path": "${tree}",
+                      "auto_tmm_enabled": True,
                       "temp_path": "${tree}/temp",
                       "temp_path_enabled": True,
                       "excluded_file_names_enabled": True,

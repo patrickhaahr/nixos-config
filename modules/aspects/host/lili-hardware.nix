@@ -56,6 +56,27 @@
             "restic-backups-lili"
           ];
         };
+        prowlarr = {
+          disk = "hdd";
+          units = [
+            "prowlarr"
+            "restic-backups-lili"
+          ];
+        };
+        radarr = {
+          disk = "hdd";
+          units = [
+            "radarr"
+            "restic-backups-lili"
+          ];
+        };
+        sonarr = {
+          disk = "hdd";
+          units = [
+            "sonarr"
+            "restic-backups-lili"
+          ];
+        };
         sqlite-backup = {
           disk = "hdd";
           path = "/var/backup/sqlite";

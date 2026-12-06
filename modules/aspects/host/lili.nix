@@ -16,8 +16,11 @@
       homelab-media-host
       homelab-node-exporter
       homelab-openhome
+      homelab-prowlarr
       homelab-proxy
       homelab-qbittorrent
+      homelab-radarr
+      homelab-sonarr
       identity-hermes-unprivileged
       identity-ph-lili
       nix-features

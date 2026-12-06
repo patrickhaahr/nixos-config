@@ -46,6 +46,7 @@ in
           "shows"
           "movies"
           "books"
+          "downloads"
           "temp"
         ]) (_: setgidDirectory);
 
