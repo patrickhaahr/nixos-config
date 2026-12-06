@@ -12,6 +12,7 @@
       homelab-excalidraw
       homelab-forgejo
       homelab-homepage
+      homelab-immich
       homelab-media-host
       homelab-node-exporter
       homelab-openhome
