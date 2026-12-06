@@ -20,7 +20,6 @@ in
       cfg = config.services.jellyfin;
       media = config.homelab.media;
       mediaMount = "${utils.escapeSystemdPath media.mountPoint}.mount";
-      dbSnapshotDir = "/var/backup/jellyfin";
     in
     {
       imports = [
@@ -31,22 +30,16 @@ in
       boot.kernelModules = [ "nvidia_uvm" ];
 
       homelab.backup = {
-        paths = [
-          cfg.dataDir
-          dbSnapshotDir
-        ];
+        paths = [ cfg.dataDir ];
         exclude = [
-          "${cfg.dataDir}/data/jellyfin.db*"
           "${cfg.dataDir}/data/library.db*"
           "${cfg.dataDir}/data/SQLiteBackups"
           cfg.logDir
         ];
-        prepare = ''
-          rm -f ${dbSnapshotDir}/jellyfin.db.tmp
-          ${pkgs.util-linux}/bin/runuser -u ${cfg.user} -- ${lib.getExe pkgs.sqlite} ${cfg.dataDir}/data/jellyfin.db \
-            ".timeout 30000" "VACUUM INTO '${dbSnapshotDir}/jellyfin.db.tmp'"
-          mv ${dbSnapshotDir}/jellyfin.db.tmp ${dbSnapshotDir}/jellyfin.db
-        '';
+        sqlite.jellyfin = {
+          path = "${cfg.dataDir}/data/jellyfin.db";
+          inherit (cfg) user;
+        };
       };
 
       services.jellyfin = {
@@ -74,8 +67,6 @@ in
       };
 
       systemd = {
-        tmpfiles.rules = [ "d ${dbSnapshotDir} 0700 ${cfg.user} ${cfg.group} -" ];
-
         services = {
           jellyfin = {
             wantedBy = [ mediaMount ];

@@ -26,8 +26,11 @@ in
     {
       imports = with self.modules.nixos; [
         homelab-media-host
+        homelab-backup-client
         sops
       ];
+
+      homelab.backup.paths = [ (lib.removeSuffix "/" cfg.profileDir) ];
 
       sops.secrets = lib.genAttrs (map secret credentials) (_: {
         sopsFile = ../../../../secrets/${config.networking.hostName}-qbittorrent.yaml;
@@ -238,6 +241,7 @@ in
                 };
 
                 sops.secrets = lib.mkForce { };
+                services.restic.backups = lib.mkForce { };
                 systemd.services.qbittorrent.serviceConfig.LoadCredential = lib.mkForce [
                   "webui-username:${pkgs.writeText "username" "tester"}"
                   "webui-password:${pkgs.writeText "password" ''"@ByteArray(6DIf26VOpTCYbgNiO6DAFQ==:e6241eaAWGzRotQZvVA5/up9fj5wwSAThLgXI2lVMsYTu1StUgX9MgmElU3Sa/M8fs+zqwZv9URiUOObjqJGNw==)"''}"

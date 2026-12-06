@@ -7,7 +7,15 @@
         raspberry-pi-5.bluetooth
         sd-image
       ])
-      ++ [ self.modules.nixos.data-disks ];
+      ++ (with self.modules.nixos; [
+        data-disks
+        homelab-backup-client
+      ]);
+
+    homelab.backup = {
+      paths = [ "/mnt/hdd/private" ];
+      healthcheck = true;
+    };
 
     dataDisks = {
       partitions.hdd = {
@@ -21,11 +29,15 @@
           units = [
             "forgejo"
             "forgejo-secrets"
+            "restic-backups-lili"
           ];
         };
         immich = {
           disk = "hdd";
-          units = [ "immich-server" ];
+          units = [
+            "immich-server"
+            "restic-backups-lili"
+          ];
         };
         openhome = {
           disk = "hdd";
@@ -33,11 +45,21 @@
             "openhome-api"
             "openhome-mcp"
             "openhome-dashboard"
+            "restic-backups-lili"
           ];
         };
         qbittorrent = {
           disk = "hdd";
           path = "/var/lib/qBittorrent";
+          units = [
+            "qbittorrent"
+            "restic-backups-lili"
+          ];
+        };
+        sqlite-backup = {
+          disk = "hdd";
+          path = "/var/backup/sqlite";
+          units = [ "restic-backups-lili" ];
         };
         postgresql = {
           disk = "hdd";
@@ -49,7 +71,10 @@
         postgresql-backup = {
           disk = "hdd";
           path = "/var/backup/postgresql";
-          units = [ "postgresqlBackup-immich" ];
+          units = [
+            "postgresqlBackup-immich"
+            "restic-backups-lili"
+          ];
         };
         redis-immich.disk = "hdd";
       };

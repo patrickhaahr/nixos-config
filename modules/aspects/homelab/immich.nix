@@ -4,6 +4,7 @@
     { config, lib, ... }:
     let
       cfg = config.services.immich;
+      dumps = config.services.postgresqlBackup.location;
       domains = [
         "immich.${config.homelab.domain}"
         "immich.haahr.me"
@@ -12,6 +13,26 @@
       machineLearningHost = self.nixosConfigurations.zaza.config.homelab.domain;
     in
     {
+      imports = [ self.modules.nixos.homelab-backup-client ];
+
+      homelab.backup = {
+        paths = [
+          cfg.mediaLocation
+          dumps
+        ];
+        exclude =
+          map (dir: "${cfg.mediaLocation}/${dir}") [
+            "thumbs"
+            "encoded-video"
+            "backups"
+          ]
+          ++ [
+            "${dumps}/*.prev.sql*"
+            "${dumps}/*.in-progress.sql*"
+          ];
+        prepare = "${config.systemd.package}/bin/systemctl start postgresqlBackup-${cfg.database.name}.service";
+      };
+
       users = {
         users = {
           immich.uid = 901;
@@ -39,6 +60,7 @@
           enable = true;
           databases = [ cfg.database.name ];
           compression = "zstd";
+          startAt = [ ];
         };
 
         nginx.virtualHosts = lib.genAttrs domains (_: {

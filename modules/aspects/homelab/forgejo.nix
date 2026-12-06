@@ -21,7 +21,24 @@
       };
     in
     {
-      imports = [ self.modules.nixos.sops ];
+      imports = [
+        self.modules.nixos.sops
+        self.modules.nixos.homelab-backup-client
+      ];
+
+      homelab.backup = {
+        paths = [ stateDir ];
+        exclude = map (dir: "${stateDir}/${dir}") [
+          "indexers"
+          "queues"
+          "data/sessions"
+          "data/tmp"
+        ];
+        sqlite.forgejo = {
+          inherit (cfg.database) path;
+          inherit user;
+        };
+      };
 
       sops.secrets = {
         forgejo_secret_key = secret "secret_key";

@@ -27,6 +27,8 @@
       tailscale-no-subnet-routes
     ];
 
+    homelab.monitored = false;
+
     networking = {
       hostName = "lili";
       useDHCP = true;

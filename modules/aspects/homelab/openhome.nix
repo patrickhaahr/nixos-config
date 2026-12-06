@@ -11,6 +11,7 @@
       zazaDomain = self.nixosConfigurations.zaza.config.homelab.domain;
       sopsFile = ../../../secrets/${config.networking.hostName}-openhome.yaml;
       upstream = address: port: "http://${address}:${toString port}";
+      stateDir = "/var/lib/openhome";
       locations = {
         "/api/".proxyPass = upstream cfg.api.listenAddress cfg.api.port;
         "/mcp" = {
@@ -27,7 +28,27 @@
       imports = [
         inputs.openhome.nixosModules.default
         self.modules.nixos.sops
+        self.modules.nixos.homelab-backup-client
       ];
+
+      homelab.backup = {
+        paths = [ stateDir ];
+        sqlite = lib.listToAttrs (
+          map
+            (db: {
+              name = "openhome-${db}";
+              value = {
+                path = "${stateDir}/${db}.db";
+                user = "openhome";
+              };
+            })
+            [
+              "app"
+              "food"
+              "noop"
+            ]
+        );
+      };
 
       users = {
         users.openhome.uid = 906;
