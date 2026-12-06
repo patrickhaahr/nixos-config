@@ -23,6 +23,10 @@
             "forgejo-secrets"
           ];
         };
+        immich = {
+          disk = "hdd";
+          units = [ "immich-server" ];
+        };
         openhome = {
           disk = "hdd";
           units = [
@@ -35,6 +39,19 @@
           disk = "hdd";
           path = "/var/lib/qBittorrent";
         };
+        postgresql = {
+          disk = "hdd";
+          units = [
+            "postgresql"
+            "postgresql-setup"
+          ];
+        };
+        postgresql-backup = {
+          disk = "hdd";
+          path = "/var/backup/postgresql";
+          units = [ "postgresqlBackup-immich" ];
+        };
+        redis-immich.disk = "hdd";
       };
     };
     users.users.git.uid = 900;
