@@ -8,10 +8,11 @@ in
     let
       apps = lib.removeAttrs config.homelab.arr.provision [ "prowlarr" ];
       origin = app: "http://127.0.0.1:${toString config.services.${app}.settings.server.port}";
-      units = map (app: "${app}.service") (lib.attrNames apps);
+      units = map (app: "${app}.service") (lib.attrNames apps) ++ [ "flaresolverr.service" ];
     in
     {
       imports = [
+        self.modules.nixos.homelab-flaresolverr
         ((import ./_shared.nix { inherit self; }).servarr {
           name = "prowlarr";
           database = "prowlarr.db";
@@ -21,18 +22,29 @@ in
 
       homelab.arr.provision.prowlarr = {
         waitFor = lib.mapAttrs' (_: app: lib.nameValuePair app.url app.apiKey) apps;
-        providers.applications = lib.mapAttrs' (
-          app: desired:
-          lib.nameValuePair (lib.toSentenceCase app) {
-            implementation = lib.toSentenceCase app;
-            syncLevel = "fullSync";
+        tags = [ "flaresolverr" ];
+        providers = {
+          indexerProxy.FlareSolverr = {
+            implementation = "FlareSolverr";
             fields = {
-              prowlarrUrl = origin "prowlarr";
-              baseUrl = origin app;
-              inherit (desired) apiKey;
+              host = "http://127.0.0.1:${toString config.services.flaresolverr.port}/";
+              requestTimeout = 60;
             };
-          }
-        ) apps;
+            tags = [ "flaresolverr" ];
+          };
+          applications = lib.mapAttrs' (
+            app: desired:
+            lib.nameValuePair (lib.toSentenceCase app) {
+              implementation = lib.toSentenceCase app;
+              syncLevel = "fullSync";
+              fields = {
+                prowlarrUrl = origin "prowlarr";
+                baseUrl = origin app;
+                inherit (desired) apiKey;
+              };
+            }
+          ) apps;
+        };
       };
 
       users = {

@@ -76,8 +76,19 @@ in
                 )
               )
             ) "${at}: its qBittorrent category is not one qBittorrent declares";
+          flaresolverr =
+            let
+              unit = c.systemd.services.flaresolverr;
+              at = "${host}: flaresolverr";
+            in
+            lib.optional (unit.environment.HOST or null != "127.0.0.1") "${at} does not listen on loopback"
+            ++ lib.optional (lib.elem c.services.flaresolverr.port openPorts) "${at}: its port is open in the firewall"
+            ++ lib.optional (
+              unit.serviceConfig.MemoryHigh or null == null || unit.serviceConfig.MemoryMax or null == null
+            ) "${at} has no memory limit";
         in
-        lib.concatMap appProblems (lib.filter (name: c.services.${name}.enable) apps);
+        lib.concatMap appProblems (lib.filter (name: c.services.${name}.enable) apps)
+        ++ lib.optionals c.services.flaresolverr.enable flaresolverr;
 
       failures = lib.concatLists (
         lib.mapAttrsToList (host: h: problems host h.config) self.nixosConfigurations

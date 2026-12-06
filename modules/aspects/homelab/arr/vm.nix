@@ -14,6 +14,7 @@ let
     port = 8096;
     key = "jellyfin-test-key";
   };
+  flaresolverrStubPort = 8192;
 in
 {
   perSystem =
@@ -51,6 +52,30 @@ in
 
         http.server.HTTPServer(("127.0.0.1", ${toString jellyfin.port}), Stub).serve_forever()
       '';
+      flaresolverrStub = pkgs.writeText "flaresolverr-stub.py" ''
+        import http.server
+        import json
+
+        class Stub(http.server.BaseHTTPRequestHandler):
+            def reply(self, content_type, body):
+                self.send_response(200)
+                self.send_header("Content-Type", content_type)
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def do_GET(self):
+                print("GET", self.path, flush=True)
+                self.reply("text/html", b"<html><body>stub page</body></html>")
+
+            def do_POST(self):
+                request = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                print("POST", self.path, request["cmd"], request["url"], flush=True)
+                solution = {"url": request["url"], "status": 200, "headers": {}, "response": "", "cookies": [], "userAgent": "Mozilla/5.0"}
+                self.reply("application/json", json.dumps({"status": "ok", "message": "", "startTimestamp": 0, "endTimestamp": 0, "version": "3.5.2", "solution": solution}).encode())
+
+        http.server.HTTPServer(("127.0.0.1", ${toString flaresolverrStubPort}), Stub).serve_forever()
+      '';
     in
     lib.optionalAttrs (system == "x86_64-linux") {
       checks.homelab-arr-vm = pkgs.testers.runNixOSTest {
@@ -78,7 +103,7 @@ in
 
             config = {
               virtualisation = {
-                memorySize = 3072;
+                memorySize = 4096;
                 cores = 2;
                 emptyDiskImages = [ 256 ];
                 fileSystems.${dirOf config.homelab.mediaTree} = {
@@ -91,13 +116,18 @@ in
 
               sops.secrets = lib.mkForce { };
 
-              homelab.arr.provision = lib.genAttrs [ "sonarr" "radarr" ] (_: {
-                providers.notification.Jellyfin.fields = {
-                  host = lib.mkForce "127.0.0.1";
-                  port = lib.mkForce jellyfin.port;
-                  useSsl = lib.mkForce false;
+              homelab.arr.provision =
+                lib.genAttrs [ "sonarr" "radarr" ] (_: {
+                  providers.notification.Jellyfin.fields = {
+                    host = lib.mkForce "127.0.0.1";
+                    port = lib.mkForce jellyfin.port;
+                    useSsl = lib.mkForce false;
+                  };
+                })
+                // {
+                  prowlarr.providers.indexerProxy.FlareSolverr.fields.host =
+                    lib.mkForce "http://127.0.0.1:${toString flaresolverrStubPort}/";
                 };
-              });
 
               services =
                 lib.genAttrs apps (app: {
@@ -125,6 +155,11 @@ in
                     ];
                     serviceConfig.ExecStart = "${lib.getExe pkgs.python3} -I -B ${jellyfinStub}";
                   };
+                  flaresolverr-stub = {
+                    wantedBy = [ "multi-user.target" ];
+                    before = [ "prowlarr-provision.service" ];
+                    serviceConfig.ExecStart = "${lib.getExe pkgs.python3} -I -B ${flaresolverrStub}";
+                  };
                 };
 
               environment.systemPackages = [ pkgs.curl ];
@@ -136,6 +171,7 @@ in
           let
             tree = nodes.lili.homelab.mediaTree;
             ports = lib.genAttrs apps (name: nodes.lili.services.${name}.settings.server.port);
+            flaresolverr = nodes.lili.services.flaresolverr.port;
           in
           ''
             import json
@@ -144,7 +180,7 @@ in
             ports = ${builtins.toJSON ports}
             keys = ${builtins.toJSON keys}
             versions = {"sonarr": "v3", "radarr": "v3", "prowlarr": "v1"}
-            kinds = {"sonarr": ["rootfolder", "downloadclient", "notification"], "radarr": ["rootfolder", "downloadclient", "notification"], "prowlarr": ["applications"]}
+            kinds = {"sonarr": ["rootfolder", "downloadclient", "notification"], "radarr": ["rootfolder", "downloadclient", "notification"], "prowlarr": ["applications", "indexerProxy", "tag"]}
             provisioners = " ".join(f"{name}-provision.service" for name in ports)
 
             def api(name, path, body=None):
@@ -154,7 +190,7 @@ in
                 return json.loads(answer) if answer.strip() else None
 
             def snapshot():
-                return {name: {kind: sorted((item["id"], item.get("name") or item.get("path")) for item in api(name, kind)) for kind in kinds[name]} for name in ports}
+                return {name: {kind: sorted((item["id"], item.get("name") or item.get("path") or item.get("label")) for item in api(name, kind)) for kind in kinds[name]} for name in ports}
 
             for name, port in ports.items():
                 lili.wait_for_unit(f"{name}.service")
@@ -203,6 +239,23 @@ in
                 assert sorted((item["name"], item["syncLevel"]) for item in applications) == [("Radarr", "fullSync"), ("Sonarr", "fullSync")], applications
                 for application in applications:
                     api("prowlarr", "applications/test", application)
+
+            with subtest("Prowlarr's FlareSolverr proxy carries the declared tag and passes its test"):
+                [proxy] = api("prowlarr", "indexerProxy")
+                [tag] = [item for item in api("prowlarr", "tag") if item["label"] == "flaresolverr"]
+                assert (proxy["name"], proxy["implementation"], proxy["tags"]) == ("FlareSolverr", "FlareSolverr", [tag["id"]]), (proxy, tag)
+                api("prowlarr", "indexerProxy/test", proxy)
+                lili.succeed("journalctl -u flaresolverr-stub | grep -q 'POST /v1 request.get'")
+
+            with subtest("FlareSolverr listens on loopback only and fetches a page through Chromium"):
+                lili.wait_for_unit("flaresolverr.service")
+                lili.wait_for_open_port(${toString flaresolverr}, "127.0.0.1", timeout=300)
+                listeners = lili.succeed("ss -Hltn 'sport = :${toString flaresolverr}'").strip().splitlines()
+                assert listeners and all(" 127.0.0.1:${toString flaresolverr} " in line for line in listeners), listeners
+                lili.succeed("curl -sf http://127.0.0.1:${toString flaresolverr}/")
+                request = json.dumps({"cmd": "request.get", "url": "http://127.0.0.1:${toString flaresolverrStubPort}/", "maxTimeout": 120000})
+                answer = json.loads(lili.succeed(f"curl -sf --max-time 180 -H 'Content-Type: application/json' --data-binary {shlex.quote(request)} http://127.0.0.1:${toString flaresolverr}/v1"))
+                assert answer["status"] == "ok" and answer["solution"]["status"] == 200 and "stub page" in answer["solution"]["response"], answer
 
             with subtest("qBittorrent holds the declared categories and answers on its loopback address"):
                 qbittorrent = "curl -sf -b /tmp/qbittorrent.jar -c /tmp/qbittorrent.jar http://127.0.0.1:8080/api/v2"
