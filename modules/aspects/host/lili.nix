@@ -12,6 +12,7 @@
       homelab-media-host
       homelab-node-exporter
       homelab-proxy
+      homelab-qbittorrent
       identity-hermes-unprivileged
       identity-ph-lili
       nix-features

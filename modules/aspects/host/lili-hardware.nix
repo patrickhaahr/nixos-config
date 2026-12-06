@@ -14,5 +14,10 @@
       fsType = "ext4";
       owner = "ph";
     };
+
+    dataDisks.state.qbittorrent = {
+      disk = "hdd";
+      path = "/var/lib/qBittorrent";
+    };
   };
 }
