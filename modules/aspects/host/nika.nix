@@ -21,6 +21,7 @@
       self.modules.nixos.home-manager
       self.modules.nixos.helium
       self.modules.nixos.homelab-media
+      self.modules.nixos.homelab-backup-maintenance
       self.modules.nixos.hex
       self.modules.nixos.lanzaboote
       self.modules.nixos.kdenlive
