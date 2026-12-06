@@ -46,8 +46,6 @@
 
     programs.openhome.enable = true;
 
-    homelab.media.mode = "hard";
-
     canary = {
       user = "hermes";
       sopsFile = ../../../secrets/zaza.yaml;

@@ -4,26 +4,11 @@ _: {
     { config, lib, ... }:
     let
       cfg = config.homelab.media;
-      modeOptions = {
-        hard = [ "hard" ];
-        automount = [
-          "soft"
-          "timeo=50"
-          "retrans=2"
-          "x-systemd.automount"
-          "x-systemd.idle-timeout=60"
-        ];
-      };
     in
     {
       key = "homelab-media";
 
       options.homelab.media = {
-        mode = lib.mkOption {
-          type = lib.types.enum (lib.attrNames modeOptions);
-          description = "hard keeps a stalled read blocked until the media host returns; automount mounts on first access and fails reads with an error once the media host stays silent.";
-        };
-
         host = lib.mkOption {
           type = lib.types.str;
           default = "pi";
@@ -57,12 +42,16 @@ _: {
         options = [
           "nfsvers=4.2"
           "ro"
+          "softerr"
+          "timeo=50"
+          "retrans=2"
+          "retry=0"
           "nofail"
-          "_netdev"
-          "x-systemd.mount-timeout=15s"
+          "x-systemd.automount"
+          "x-systemd.idle-timeout=60"
+          "x-systemd.mount-timeout=35s"
           "x-systemd.after=tailscaled.service"
-        ]
-        ++ modeOptions.${cfg.mode};
+        ];
       };
     };
 }

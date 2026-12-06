@@ -77,7 +77,6 @@
     };
 
     networking.hostName = "nika";
-    homelab.media.mode = "automount";
     canary = {
       user = "ph";
       sopsFile = ../../../secrets/nika.yaml;
