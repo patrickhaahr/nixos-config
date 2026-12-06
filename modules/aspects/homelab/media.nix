@@ -1,5 +1,5 @@
-_: {
-
+{ self, ... }:
+{
   flake.modules.nixos.homelab-media =
     { config, lib, ... }:
     let
@@ -36,6 +36,8 @@ _: {
         };
       };
 
+      config.boot.kernelModules = [ "nfsv4" ];
+
       config.fileSystems.${cfg.mountPoint} = {
         device = "${cfg.host}:${cfg.exportPath}";
         fsType = "nfs4";
@@ -53,5 +55,34 @@ _: {
           "x-systemd.after=tailscaled.service"
         ];
       };
+    };
+
+  perSystem =
+    { lib, pkgs, ... }:
+    let
+      clients = lib.filterAttrs (
+        _: host: host.config ? homelab && host.config.homelab ? media
+      ) self.nixosConfigurations;
+
+      problems =
+        host: hostConfig:
+        let
+          mount = hostConfig.fileSystems.${hostConfig.homelab.media.mountPoint};
+          lacks = option: !(lib.elem option mount.options);
+        in
+        lib.optional (lacks "ro") "${host}: media mount is not read-only"
+        ++ lib.optional (lacks "nofail") "${host}: media mount is not nofail"
+        ++ lib.optional (
+          hostConfig.security.lockKernelModules && !(lib.elem "nfsv4" hostConfig.boot.kernelModules)
+        ) "${host}: kernel modules lock before nfsv4 loads";
+
+      failures = lib.concatLists (lib.mapAttrsToList (host: h: problems host h.config) clients);
+    in
+    {
+      checks.homelab-media =
+        if failures == [ ] then
+          pkgs.runCommand "homelab-media" { } "touch $out"
+        else
+          throw "homelab-media check failed:\n${lib.concatStringsSep "\n" failures}";
     };
 }
