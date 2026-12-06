@@ -54,6 +54,7 @@
   flake.modules.nixos.identity-hermes-unprivileged = { pkgs, ... }: {
     users.users.hermes = {
       isNormalUser = true;
+      uid = 1001;
       description = "Hermes Agent";
       shell = pkgs.bashInteractive;
       openssh.authorizedKeys.keys = [

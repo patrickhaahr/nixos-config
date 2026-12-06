@@ -30,3 +30,7 @@ _Avoid_: system disk
 Data a service cannot rebuild, kept off the boot drive and backed up.
 _Avoid_: data, config
 
+**Migrated marker**:
+The `.migrated` file in a service's state directory on lili; the service starts only once it exists, which is after its state has moved onto the HDD.
+_Avoid_: init flag, ready file
+

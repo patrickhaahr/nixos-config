@@ -5,9 +5,12 @@
 
     users.users.ph = {
       isNormalUser = true;
+      uid = 1000;
+      group = "ph";
       extraGroups = [ "wheel" ];
       openssh.authorizedKeys.keyFiles = [ ./ph-vivi.pub ];
     };
+    users.groups.ph.gid = 1000;
     security.sudo.wheelNeedsPassword = false;
 
     home-manager.users.ph = {

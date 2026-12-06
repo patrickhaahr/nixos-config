@@ -10,6 +10,11 @@
     let
       config = self.nixosConfigurations.lili.config;
       hermes = config.users.users.hermes;
+      hddOwnerUid = 1000;
+      hddOwners = lib.attrNames (lib.filterAttrs (_: user: user.uid == hddOwnerUid) config.users.users);
+      hddGroups = lib.attrNames (
+        lib.filterAttrs (_: group: group.gid == hddOwnerUid) config.users.groups
+      );
       liliPkgs = self.nixosConfigurations.lili.pkgs;
       mainPkgs = inputs.nixpkgs.legacyPackages.aarch64-linux;
       latestNames = lib.attrNames (self.overlays.lili-latest-packages mainPkgs mainPkgs);
@@ -21,6 +26,18 @@
         (lib.optionalString config.sops.useSystemdActivation "sops decrypts in a systemd unit, not the activation script")
         (lib.optionalString (lib.elem "wheel" hermes.extraGroups) "hermes is in wheel")
         (lib.optionalString (lib.elem "hermes" config.users.groups.wheel.members) "hermes is a wheel member")
+        (lib.optionalString (
+          hermes.uid == hddOwnerUid
+        ) "hermes has uid ${toString hddOwnerUid}, which owns the HDD's data")
+        (lib.optionalString (hddOwners != [ "ph" ])
+          "uid ${toString hddOwnerUid}, which owns the HDD's data, belongs to ${builtins.toJSON hddOwners}, not ph alone"
+        )
+        (lib.optionalString (hddGroups != [ "ph" ])
+          "gid ${toString hddOwnerUid}, which owns the HDD's data, belongs to ${builtins.toJSON hddGroups}, not ph alone"
+        )
+        (lib.optionalString (
+          config.dataDisks.partitions.hdd.owner != "ph" || config.users.users.ph.group != "ph"
+        ) "the HDD's root is not owned by ph:ph")
         (lib.optionalString (behindMain != [ ]) "packages behind the main pin: ${toString behindMain}")
         (lib.optionalString (
           lib.getVersion config.services.postgresql.package != lib.getVersion mainPkgs.postgresql_18
