@@ -16,6 +16,7 @@
       self.modules.nixos.homelab-backup-server
       self.modules.nixos.homelab-firecrawl
       self.modules.nixos.homelab-grafana
+      self.modules.nixos.homelab-jellyfin
       self.modules.nixos.homelab-librespeed
       self.modules.nixos.homelab-media
       self.modules.nixos.homelab-prometheus
