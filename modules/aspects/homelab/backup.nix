@@ -217,16 +217,35 @@ in
     };
 
   flake.modules.nixos.homelab-backup-client =
-    { config, lib, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     let
       server = self.nixosConfigurations.zaza.config.homelab.domain;
+      cfg = config.homelab.backup;
+      job = config.networking.hostName;
     in
     {
       imports = [ self.modules.nixos.sops ];
 
-      options.homelab.backup.paths = lib.mkOption {
-        type = lib.types.listOf lib.types.path;
-        description = "Paths this host backs up nightly into its own repository on zaza's rest-server.";
+      options.homelab.backup = {
+        paths = lib.mkOption {
+          type = lib.types.listOf lib.types.path;
+          description = "Paths this host backs up nightly into its own repository on zaza's rest-server.";
+        };
+        exclude = lib.mkOption {
+          type = lib.types.listOf lib.types.str;
+          default = [ ];
+          description = "restic exclude patterns; anchor them to absolute paths.";
+        };
+        prepare = lib.mkOption {
+          type = lib.types.lines;
+          default = "";
+          description = "Shell run as root before every backup, e.g. to snapshot a database into a backed-up path.";
+        };
       };
 
       config = {
@@ -235,17 +254,33 @@ in
           restic_rest_env = { };
         };
 
-        services.restic.backups.${config.networking.hostName} = {
-          repository = "rest:https://backup.${server}/${config.networking.hostName}/";
+        services.restic.backups.${job} = {
+          repository = "rest:https://backup.${server}/${job}/";
           passwordFile = config.sops.secrets.restic_password.path;
           environmentFile = config.sops.secrets.restic_rest_env.path;
           initialize = true;
-          inherit (config.homelab.backup) paths;
+          inherit (cfg) paths exclude;
+          backupPrepareCommand = lib.mkIf (cfg.prepare != "") ''
+            #!${pkgs.runtimeShell}
+            set -euo pipefail
+            ${cfg.prepare}
+          '';
           timerConfig = {
             OnCalendar = "03:30";
             Persistent = true;
             RandomizedDelaySec = "30m";
           };
+        };
+
+        systemd.services."restic-backups-${job}" = lib.mkIf config.services.restic.server.enable {
+          wants = [
+            "nginx.service"
+            "restic-rest-server.service"
+          ];
+          after = [
+            "nginx.service"
+            "restic-rest-server.service"
+          ];
         };
       };
     };
