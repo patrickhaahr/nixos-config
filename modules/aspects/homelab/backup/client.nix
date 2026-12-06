@@ -72,9 +72,10 @@
           backup_ping_url = lib.mkIf cfg.healthcheck { };
         };
 
-        systemd.tmpfiles.rules = lib.mapAttrsToList (
-          name: db: "d ${sqliteRoot}/${name} 0700 ${db.user} ${db.user} -"
-        ) cfg.sqlite;
+        systemd.tmpfiles.rules = lib.mkIf (cfg.sqlite != { }) (
+          [ "d ${sqliteRoot} 0755 root root -" ]
+          ++ lib.mapAttrsToList (name: db: "d ${sqliteRoot}/${name} 0700 ${db.user} ${db.user} -") cfg.sqlite
+        );
 
         services.restic.backups.${job} = {
           repository = "rest:https://backup.${server}/${job}/";
