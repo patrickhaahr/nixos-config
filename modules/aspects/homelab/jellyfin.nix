@@ -61,11 +61,19 @@ in
               xmlstarlet ed -L \
                 -d '//LocalNetworkAddresses/*' -s '//LocalNetworkAddresses' -t elem -n string -v 127.0.0.1 \
                 -d '//KnownProxies/*' -s '//KnownProxies' -t elem -n string -v 127.0.0.1 \
+                -d '//LocalNetworkSubnets/*' \
+                -s '//LocalNetworkSubnets' -t elem -n string -v 100.64.0.0/10 \
+                -s '//LocalNetworkSubnets' -t elem -n string -v fd7a:115c:a1e0::/48 \
                 "$network"
             fi
             for options in ${lib.escapeShellArg cfg.dataDir}/root/default/*/options.xml; do
               if [[ -e $options ]]; then
-                xmlstarlet ed -L -u '//EnableRealtimeMonitor' -v false "$options"
+                xmlstarlet ed -L \
+                  -u '//EnableRealtimeMonitor' -v false \
+                  -u '//SaveLocalMetadata' -v false \
+                  -u '//SaveSubtitlesWithMedia' -v false \
+                  -u '//SaveLyricsWithMedia' -v false \
+                  "$options"
               fi
             done
           '';
