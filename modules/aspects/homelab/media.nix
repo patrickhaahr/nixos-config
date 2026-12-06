@@ -53,6 +53,10 @@
           "x-systemd.idle-timeout=60"
           "x-systemd.mount-timeout=35s"
           "x-systemd.after=tailscaled.service"
+        ]
+        ++ lib.optionals config.services.gvfs.enable [
+          "x-gvfs-show"
+          "x-gvfs-name=Media"
         ];
       };
     };
