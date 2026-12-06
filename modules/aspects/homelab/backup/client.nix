@@ -74,7 +74,9 @@
 
         systemd.tmpfiles.rules = lib.mkIf (cfg.sqlite != { }) (
           [ "d ${sqliteRoot} 0755 root root -" ]
-          ++ lib.mapAttrsToList (name: db: "d ${sqliteRoot}/${name} 0700 ${db.user} ${db.user} -") cfg.sqlite
+          ++ lib.mapAttrsToList (
+            name: db: "d ${sqliteRoot}/${name} 0700 ${db.user} ${config.users.users.${db.user}.group} -"
+          ) cfg.sqlite
         );
 
         services.restic.backups.${job} = {
