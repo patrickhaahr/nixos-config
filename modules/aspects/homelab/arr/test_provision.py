@@ -104,6 +104,53 @@ class Plan(unittest.TestCase):
             provision.plan(desired(providers={"downloadclient": {"Deluge": deluge}}), existing())
 
 
+def proxy(name, identifier=None, tags=()):
+    found = {"name": name, "implementation": "FlareSolverr", "tags": list(tags), "fields": [field("host")]}
+    if identifier is not None:
+        found["id"] = identifier
+    return found
+
+
+def tagged(tags, *labels, proxies=()):
+    state = {
+        "tags": list(labels),
+        "providers": {"indexerProxy": {"FlareSolverr": {"implementation": "FlareSolverr", "tags": ["flaresolverr"]}}},
+    }
+    found = {
+        "tag": [{"id": identifier, "label": label} for identifier, label in tags],
+        "indexerProxy": list(proxies),
+        "indexerProxy/schema": [proxy("")],
+    }
+    return state, found
+
+
+class Tags(unittest.TestCase):
+    def test_resolves_an_existing_tag_by_label_to_its_id(self):
+        state, found = tagged([(1, "other"), (4, "FlareSolverr")], "flaresolverr")
+        self.assertEqual(provision.missing_tags(state, found), [])
+        [(method, path, body)] = provision.plan(state, found)
+        self.assertEqual((method, path, body["tags"]), ("POST", "indexerProxy", [4]))
+
+    def test_creates_a_missing_tag_before_any_object_names_it(self):
+        state, found = tagged([], "flaresolverr")
+        self.assertEqual(provision.missing_tags(state, found), [("POST", "tag", {"label": "flaresolverr"})])
+        with self.assertRaisesRegex(provision.Invalid, "indexerProxy FlareSolverr: tags not created yet: flaresolverr"):
+            provision.plan(state, found)
+        found["tag"].append({"id": 2, "label": "flaresolverr"})
+        self.assertEqual(provision.plan(state, found)[0][2]["tags"], [2])
+
+    def test_creates_only_the_missing_tags_and_puts_the_declared_ones_on_an_existing_object(self):
+        state, found = tagged([(3, "flaresolverr")], "flaresolverr", "Private", "private", proxies=[proxy("FlareSolverr", 9, [5])])
+        self.assertEqual(provision.missing_tags(state, found), [("POST", "tag", {"label": "private"})])
+        [(method, path, body)] = provision.plan(state, found)
+        self.assertEqual((method, path, body["tags"]), ("PUT", "indexerProxy/9", [3]))
+
+    def test_fails_on_a_tag_label_that_is_not_declared(self):
+        state, found = tagged([(3, "flaresolverr")])
+        with self.assertRaisesRegex(provision.Invalid, "undeclared tags: flaresolverr"):
+            provision.plan(state, found)
+
+
 class Resolve(unittest.TestCase):
     secrets = {"password": "hunter2\n", "sonarr_env": "OTHER=1\nSONARR__AUTH__APIKEY=abc\n"}
 

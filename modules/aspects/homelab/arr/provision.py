@@ -72,6 +72,24 @@ def normalise(path):
     return path.rstrip("/") or "/"
 
 
+def missing_tags(desired, existing):
+    present = {tag["label"].casefold() for tag in existing.get("tag", [])}
+    labels = {label.casefold(): label for label in desired.get("tags", [])}
+    return [("POST", "tag", {"label": label}) for key, label in labels.items() if key not in present]
+
+
+def tag_ids(labels, desired, existing):
+    declared = {label.casefold() for label in desired.get("tags", [])}
+    undeclared = sorted(label for label in labels if label.casefold() not in declared)
+    if undeclared:
+        raise Invalid(f"undeclared tags: {', '.join(undeclared)}")
+    ids = {tag["label"].casefold(): tag["id"] for tag in existing.get("tag", [])}
+    absent = sorted(label for label in labels if label.casefold() not in ids)
+    if absent:
+        raise Invalid(f"tags not created yet: {', '.join(absent)}")
+    return [ids[label.casefold()] for label in labels]
+
+
 def plan(desired, existing):
     requests = []
     if "host" in desired:
@@ -86,6 +104,8 @@ def plan(desired, existing):
     for kind, declared in desired.get("providers", {}).items():
         for name, spec in declared.items():
             try:
+                if "tags" in spec:
+                    spec = {**spec, "tags": tag_ids(spec["tags"], desired, existing)}
                 current = match(name, spec["implementation"], existing[kind])
                 if current is None:
                     base = template(spec["implementation"], existing[f"{kind}/schema"])
@@ -99,6 +119,8 @@ def plan(desired, existing):
 
 def fetch(api, desired):
     existing = {}
+    if desired.get("tags"):
+        existing["tag"] = api("GET", "tag")
     if "host" in desired:
         existing["config/host"] = api("GET", "config/host")
     if desired.get("rootFolders"):
@@ -164,7 +186,11 @@ def main(arguments):
         for url, key in desired["waitFor"].items():
             wait(url, client(url, key), deadline)
         api = client(desired["url"], desired["apiKey"])
-        for method, path, body in plan(desired, fetch(api, desired)):
+        existing = fetch(api, desired)
+        for method, path, body in missing_tags(desired, existing):
+            print(f"{method} {path}", flush=True)
+            existing["tag"].append(api(method, path, body))
+        for method, path, body in plan(desired, existing):
             print(f"{method} {path}", flush=True)
             api(method, path, body)
     except (Invalid, Failed) as error:
