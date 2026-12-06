@@ -22,7 +22,6 @@
         dev = {
           mountPoint = "${config.users.users.ph.home}/dev";
           owner = "ph";
-          mount = false;
           options = [ "compress=zstd" ];
         };
       };
