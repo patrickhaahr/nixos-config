@@ -108,7 +108,13 @@
         };
 
         systemd.services."restic-backups-${job}" = lib.mkMerge [
-          { unitConfig.RequiresMountsFor = cfg.paths; }
+          {
+            unitConfig.RequiresMountsFor = cfg.paths;
+            serviceConfig = {
+              CPUSchedulingPolicy = "idle";
+              IOWeight = 10;
+            };
+          }
           (lib.mkIf config.services.restic.server.enable {
             wants = [
               "nginx.service"

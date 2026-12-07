@@ -12,6 +12,10 @@
         homelab-backup-client
       ]);
 
+    services.udev.extraRules = ''
+      ACTION=="add|change", SUBSYSTEM=="block", KERNEL=="sd[a-z]", ATTR{queue/rotational}=="1", ATTR{queue/scheduler}="bfq"
+    '';
+
     homelab.backup = {
       paths = [ "/mnt/hdd/private" ];
       healthcheck = true;
