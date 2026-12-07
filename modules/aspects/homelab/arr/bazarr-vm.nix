@@ -245,7 +245,7 @@ in
                     lili.succeed("rm /run/bazarr-provision-held")
                     provision()
                     [profile] = [item for item in api("system/languages/profiles") if item["name"] == "${profileName}"]
-                    assert [(item["language"], item["hi"], item["forced"]) for item in profile["items"]] == [("en", "False", "False"), ("da", "False", "False")], profile
+                    assert [(item["language"], item["hi"], item["forced"], item["audio_exclude"], item["audio_only_include"]) for item in profile["items"]] == [("en", "False", "False", "False", "False"), ("da", "False", "False", "False", "False")], profile
                     assert sorted(item["code2"] for item in api("system/languages") if item["enabled"]) == ["da", "en"]
                     settings = api("system/settings")
                     assert (settings["general"]["serie_default_profile"], settings["general"]["movie_default_profile"]) == (profile["profileId"],) * 2, settings["general"]

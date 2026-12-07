@@ -18,13 +18,13 @@ TITLES = {"series": ("sonarrSeriesId", "seriesid"), "movies": ("radarrId", "rada
 
 def profile_items(languages):
     return [
-        {"id": index, "language": language, "audioExclude": "False", "audioOnlyInclude": "False", "hi": "False", "forced": "False"}
+        {"id": index, "language": language, "audio_exclude": "False", "audio_only_include": "False", "hi": "False", "forced": "False"}
         for index, language in enumerate(languages, start=1)
     ]
 
 
 def comparable(items):
-    return [tuple(item.get(key) for key in ("language", "hi", "forced", "audioExclude", "audioOnlyInclude")) for item in items]
+    return [tuple(item.get(key) for key in ("language", "hi", "forced", "audio_exclude", "audio_only_include")) for item in items]
 
 
 def converge_profile(declared, profiles):

@@ -44,8 +44,8 @@ class Profile(unittest.TestCase):
             "name": "English and Danish",
             "cutoff": None,
             "items": [
-                {"id": 1, "language": "en", "audioExclude": "False", "audioOnlyInclude": "False", "hi": "False", "forced": "False"},
-                {"id": 2, "language": "da", "audioExclude": "False", "audioOnlyInclude": "False", "hi": "False", "forced": "False"},
+                {"id": 1, "language": "en", "audio_exclude": "False", "audio_only_include": "False", "hi": "False", "forced": "False"},
+                {"id": 2, "language": "da", "audio_exclude": "False", "audio_only_include": "False", "hi": "False", "forced": "False"},
             ],
             "mustContain": [],
             "mustNotContain": [],
