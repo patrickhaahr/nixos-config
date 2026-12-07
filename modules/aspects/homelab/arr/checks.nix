@@ -107,6 +107,28 @@ in
             ++ stateProblems at cfg.dataDir
             ++ mediaWriterProblems at "bazarr"
             ++ provisionerProblems at "bazarr";
+          seerr =
+            let
+              cfg = c.services.seerr;
+              unit = c.systemd.services.seerr;
+              user = unit.serviceConfig.User or null;
+              at = "${host}: seerr";
+            in
+            lib.optional (unit.environment.HOST or null != "127.0.0.1") "${at} does not listen on loopback"
+            ++ lib.optional (
+              cfg.openFirewall || lib.elem cfg.port openPorts
+            ) "${at}: its port is open in the firewall"
+            ++ lib.optional (
+              c.services.nginx.virtualHosts."seerr.${c.homelab.domain}".locations."/".extraConfig or null
+              != c.homelab.privateClientsOnly
+            ) "${at} has no vhost admitting only private clients"
+            ++ lib.optional (unit.serviceConfig.DynamicUser or false) "${at} runs as a dynamic user"
+            ++ lib.optional (user == null || c.users.users.${user}.uid == null) "${at} has no fixed uid"
+            ++ lib.optional (
+              unit.serviceConfig.StateDirectoryMode or null != "0700"
+            ) "${at}: its state is not private"
+            ++ stateProblems at cfg.configDir
+            ++ provisionerProblems at "seerr";
           flaresolverr =
             let
               unit = c.systemd.services.flaresolverr;
@@ -132,6 +154,7 @@ in
         in
         lib.concatMap appProblems (lib.filter (name: c.services.${name}.enable) apps)
         ++ lib.optionals c.services.bazarr.enable bazarr
+        ++ lib.optionals c.services.seerr.enable seerr
         ++ lib.optionals c.services.flaresolverr.enable flaresolverr;
 
       failures = lib.concatLists (

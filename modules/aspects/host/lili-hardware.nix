@@ -77,6 +77,13 @@
             "restic-backups-lili"
           ];
         };
+        seerr = {
+          disk = "hdd";
+          units = [
+            "seerr"
+            "restic-backups-lili"
+          ];
+        };
         sonarr = {
           disk = "hdd";
           units = [

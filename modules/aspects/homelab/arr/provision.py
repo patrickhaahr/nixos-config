@@ -210,10 +210,10 @@ def client(url, key, timeout=120):
     return api
 
 
-def wait(url, api, deadline):
+def wait(url, api, deadline, path="system/status"):
     while True:
         try:
-            return api("GET", "system/status")
+            return api("GET", path)
         except (OSError, Failed) as error:
             if time.monotonic() > deadline:
                 raise Failed(f"{url} is still not answering: {error}") from None

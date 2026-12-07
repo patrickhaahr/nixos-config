@@ -21,6 +21,7 @@
       homelab-proxy
       homelab-qbittorrent
       homelab-radarr
+      homelab-seerr
       homelab-sonarr
       identity-hermes-unprivileged
       identity-ph-lili
