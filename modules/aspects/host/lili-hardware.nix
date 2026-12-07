@@ -24,6 +24,13 @@
         owner = "ph";
       };
       state = {
+        bazarr = {
+          disk = "hdd";
+          units = [
+            "bazarr"
+            "restic-backups-lili"
+          ];
+        };
         forgejo = {
           disk = "hdd";
           units = [

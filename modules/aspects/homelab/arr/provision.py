@@ -1,4 +1,5 @@
 import argparse
+import hashlib
 import json
 import os
 import pathlib
@@ -22,7 +23,8 @@ def resolve(value, read):
     if isinstance(value, dict):
         if CREDENTIAL in value:
             text = read(value[CREDENTIAL])
-            return env_value(text, value["env"]) if "env" in value else text.rstrip("\r\n")
+            secret = env_value(text, value["env"]) if "env" in value else text.rstrip("\r\n")
+            return hashlib.new(value["digest"], secret.encode()).hexdigest() if "digest" in value else secret
         return {key: resolve(item, read) for key, item in value.items()}
     if isinstance(value, list):
         return [resolve(item, read) for item in value]

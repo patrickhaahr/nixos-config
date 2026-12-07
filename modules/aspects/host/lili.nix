@@ -9,6 +9,7 @@
       lili-hardware
       lili-latest-packages
       binary-cache
+      homelab-bazarr
       homelab-excalidraw
       homelab-forgejo
       homelab-homepage

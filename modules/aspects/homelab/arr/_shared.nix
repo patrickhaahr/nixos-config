@@ -15,6 +15,87 @@ rec {
 
   credential = id: { "$credential" = id; };
 
+  credentialIds =
+    lib: desired:
+    lib.unique (
+      map (placeholder: placeholder."$credential") (lib.collect (value: value ? "$credential") desired)
+    );
+
+  jellyfinHost = "jellyfin.haahr.me";
+
+  mediaWriter =
+    name:
+    { config, lib, ... }:
+    {
+      imports = [ self.modules.nixos.homelab-media-host ];
+
+      systemd.services.${name} = {
+        requires = [ "media-tree.service" ];
+        after = [ "media-tree.service" ];
+        unitConfig.RequiresMountsFor = [ config.homelab.mediaTree ];
+        serviceConfig.UMask = lib.mkForce "0002";
+      };
+    };
+
+  provisionerUnit =
+    { config, lib }:
+    {
+      description,
+      bound,
+      command,
+      credentials,
+    }:
+    {
+      inherit description;
+      wantedBy = bound;
+      bindsTo = bound;
+      after = bound;
+      startLimitIntervalSec = 600;
+      startLimitBurst = 8;
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+        ExecCondition = map (unit: "${config.systemd.package}/bin/systemctl -q is-active ${unit}") bound;
+        ExecStart = command;
+        Restart = "on-failure";
+        RestartSec = "30s";
+        TimeoutStartSec = "10min";
+        LoadCredential = map (id: "${id}:${config.sops.secrets.${id}.path}") credentials;
+        DynamicUser = true;
+        UMask = "0077";
+        IPAddressDeny = "any";
+        IPAddressAllow = "localhost";
+        RestrictAddressFamilies = [
+          "AF_INET"
+          "AF_INET6"
+          "AF_UNIX"
+        ];
+        CapabilityBoundingSet = "";
+        NoNewPrivileges = true;
+        PrivateDevices = true;
+        PrivateUsers = true;
+        ProtectHome = true;
+        ProtectClock = true;
+        ProtectHostname = true;
+        ProtectKernelLogs = true;
+        ProtectKernelModules = true;
+        ProtectKernelTunables = true;
+        ProtectControlGroups = true;
+        ProtectProc = "invisible";
+        ProcSubset = "pid";
+        RestrictNamespaces = true;
+        RestrictRealtime = true;
+        LockPersonality = true;
+        MemoryDenyWriteExecute = true;
+        SystemCallArchitectures = "native";
+        SystemCallFilter = [
+          "@system-service"
+          "~@privileged"
+          "~@resources"
+        ];
+      };
+    };
+
   languages = {
     original = -2;
     any = -1;
@@ -50,9 +131,7 @@ rec {
       downloads = writesMedia && qbittorrent.enable;
       provisioner = "${name}-provision";
       desired = config.homelab.arr.provision.${name};
-      credentials = lib.unique (
-        map (placeholder: placeholder."$credential") (lib.collect (value: value ? "$credential") desired)
-      );
+      credentials = credentialIds lib desired;
       bound = [ "${name}.service" ] ++ lib.optional downloads "qbittorrent.service";
     in
     {
@@ -62,7 +141,7 @@ rec {
           homelab-backup-client
           sops
         ]
-        ++ lib.optional writesMedia homelab-media-host;
+        ++ lib.optional writesMedia (mediaWriter name);
 
       options.homelab.arr.provision.${name} = lib.mkOption {
         inherit (json) type;
@@ -103,7 +182,7 @@ rec {
               providers.notification.Jellyfin = lib.genAttrs library.triggers (_: true) // {
                 implementation = "MediaBrowser";
                 fields = {
-                  host = "jellyfin.haahr.me";
+                  host = jellyfinHost;
                   port = 443;
                   useSsl = true;
                   apiKey = credential "jellyfin_api_key";
@@ -174,71 +253,18 @@ rec {
         };
 
         systemd.services = {
-          ${name} = lib.mkMerge [
-            {
-              environment.DOTNET_EnableDiagnostics = "0";
-              serviceConfig = {
-                StateDirectory = name;
-                StateDirectoryMode = "0700";
-              };
-            }
-            (lib.mkIf writesMedia {
-              requires = [ "media-tree.service" ];
-              after = [ "media-tree.service" ];
-              unitConfig.RequiresMountsFor = [ tree ];
-              serviceConfig.UMask = lib.mkForce "0002";
-            })
-          ];
-
-          ${provisioner} = {
-            description = "Converge ${name} onto the objects Nix declares for it";
-            wantedBy = bound;
-            bindsTo = bound;
-            after = bound;
-            startLimitIntervalSec = 600;
-            startLimitBurst = 8;
+          ${name} = {
+            environment.DOTNET_EnableDiagnostics = "0";
             serviceConfig = {
-              Type = "oneshot";
-              RemainAfterExit = true;
-              ExecCondition = map (unit: "${config.systemd.package}/bin/systemctl -q is-active ${unit}") bound;
-              ExecStart = "${lib.getExe pkgs.python3} -I -B ${./provision.py} ${json.generate "${provisioner}.json" desired}";
-              Restart = "on-failure";
-              RestartSec = "30s";
-              TimeoutStartSec = "10min";
-              LoadCredential = map (id: "${id}:${config.sops.secrets.${id}.path}") credentials;
-              DynamicUser = true;
-              UMask = "0077";
-              IPAddressDeny = "any";
-              IPAddressAllow = "localhost";
-              RestrictAddressFamilies = [
-                "AF_INET"
-                "AF_INET6"
-                "AF_UNIX"
-              ];
-              CapabilityBoundingSet = "";
-              NoNewPrivileges = true;
-              PrivateDevices = true;
-              PrivateUsers = true;
-              ProtectHome = true;
-              ProtectClock = true;
-              ProtectHostname = true;
-              ProtectKernelLogs = true;
-              ProtectKernelModules = true;
-              ProtectKernelTunables = true;
-              ProtectControlGroups = true;
-              ProtectProc = "invisible";
-              ProcSubset = "pid";
-              RestrictNamespaces = true;
-              RestrictRealtime = true;
-              LockPersonality = true;
-              MemoryDenyWriteExecute = true;
-              SystemCallArchitectures = "native";
-              SystemCallFilter = [
-                "@system-service"
-                "~@privileged"
-                "~@resources"
-              ];
+              StateDirectory = name;
+              StateDirectoryMode = "0700";
             };
+          };
+
+          ${provisioner} = provisionerUnit { inherit config lib; } {
+            description = "Converge ${name} onto the objects Nix declares for it";
+            inherit bound credentials;
+            command = "${lib.getExe pkgs.python3} -I -B ${./provision.py} ${json.generate "${provisioner}.json" desired}";
           };
         };
       };

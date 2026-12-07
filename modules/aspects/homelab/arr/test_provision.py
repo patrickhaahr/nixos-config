@@ -237,6 +237,12 @@ class Resolve(unittest.TestCase):
             "rootFolders": ["/media"],
         })
 
+    def test_stores_the_hex_digest_of_a_credential_that_asks_for_one(self):
+        self.assertEqual(
+            provision.resolve({"$credential": "password", "digest": "md5"}, self.secrets.__getitem__),
+            "2ab96390c7dbe3439de74d0c9b0b1767",
+        )
+
     def test_fails_when_the_environment_file_lacks_the_key(self):
         with self.assertRaisesRegex(provision.Invalid, "no RADARR__AUTH__APIKEY"):
             provision.resolve({"$credential": "sonarr_env", "env": "RADARR__AUTH__APIKEY"}, self.secrets.__getitem__)
