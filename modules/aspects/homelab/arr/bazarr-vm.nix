@@ -40,16 +40,22 @@ in
         import re
 
         LIBRARIES = [
-            {"Name": "Shows", "ItemId": "tv1", "CollectionType": "tvshows"},
-            {"Name": "Films", "ItemId": "mv1", "CollectionType": "movies"},
-            {"Name": "Music", "ItemId": "mu1", "CollectionType": "music"},
+            {"Name": "Shows", "CollectionType": "tvshows"},
+            {"Name": "Films", "CollectionType": "movies"},
+            {"Name": "Music", "CollectionType": "music"},
         ]
+        MEDIA_FOLDERS = {"Items": [
+            {"Name": "Shows", "Id": "tv1", "CollectionType": "tvshows", "Type": "CollectionFolder"},
+            {"Name": "Films", "Id": "mv1", "CollectionType": "movies", "Type": "CollectionFolder"},
+            {"Name": "Music", "Id": "mu1", "CollectionType": "music", "Type": "CollectionFolder"},
+            {"Name": "Playlists", "Id": "pl1", "CollectionType": "playlists", "Type": "ManualPlaylistsFolder"},
+        ]}
 
         class Stub(http.server.BaseHTTPRequestHandler):
             def answer(self):
                 token = re.search(r'Token="([^"]*)"', self.headers.get("Authorization", ""))
                 print(self.command, self.path.split("?")[0], token and token.group(1), flush=True)
-                body = {"/Library/VirtualFolders": LIBRARIES, "/Items": {"Items": []}}.get(self.path.split("?")[0], {})
+                body = {"/Library/VirtualFolders": LIBRARIES, "/Library/MediaFolders": MEDIA_FOLDERS, "/Items": {"Items": []}}.get(self.path.split("?")[0], {})
                 payload = json.dumps(body).encode()
                 self.send_response(200)
                 self.send_header("Content-Type", "application/json")

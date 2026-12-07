@@ -71,7 +71,7 @@ def library_form(libraries, stored):
     form, unresolved = [], []
     for kind, collection in LIBRARY_TYPES.items():
         matching = [library for library in libraries if library["type"] == collection]
-        if not matching:
+        if not matching or not all(library["id"] for library in matching):
             if not stored.get(f"{kind}_library_ids"):
                 unresolved.append(collection)
             continue

@@ -1,0 +1,41 @@
+diff -ru a/bazarr/jellyfin/client.py b/bazarr/jellyfin/client.py
+--- a/bazarr/jellyfin/client.py	2026-12-07 04:01:36.746329238 +0100
++++ b/bazarr/jellyfin/client.py	2026-12-07 04:01:56.390283930 +0100
+@@ -47,6 +47,10 @@
+         """GET /Library/VirtualFolders — returns all library folders."""
+         return self.get('/Library/VirtualFolders').json()
+ 
++    def get_media_folders(self) -> list:
++        """GET /Library/MediaFolders — returns the library collection folders with their ids."""
++        return self.get('/Library/MediaFolders').json().get('Items', [])
++
+     def get_items(self, params: dict) -> list:
+         """GET /Items — search/browse items with query parameters."""
+         data = self.get('/Items', params=params).json()
+diff -ru a/bazarr/jellyfin/operations.py b/bazarr/jellyfin/operations.py
+--- a/bazarr/jellyfin/operations.py	2026-12-07 04:01:36.746346518 +0100
++++ b/bazarr/jellyfin/operations.py	2026-12-07 04:01:56.390489402 +0100
+@@ -48,14 +48,21 @@
+         logger.debug(f"Jellyfin returned {len(libraries)} library folders: "
+                      f"{[(lib.get('Name'), lib.get('CollectionType')) for lib in libraries]}")
+ 
++        wanted = [lib for lib in libraries if (lib.get('CollectionType') or '').lower() in ('movies', 'tvshows')]
++        if any(not lib.get('ItemId') for lib in wanted):
++            logger.debug("Jellyfin library folders carry no ItemId; reading ids from /Library/MediaFolders")
++            folders = {folder.get('Name'): folder.get('Id', '') for folder in client.get_media_folders()
++                       if folder.get('Type') == 'CollectionFolder'}
++            for lib in wanted:
++                lib['ItemId'] = lib.get('ItemId') or folders.get(lib['Name'], '')
++
+         return [
+             {
+                 'id': lib.get('ItemId', ''),
+                 'name': lib['Name'],
+                 'type': (lib.get('CollectionType') or '').lower(),
+             }
+-            for lib in libraries
+-            if (lib.get('CollectionType') or '').lower() in ('movies', 'tvshows')
++            for lib in wanted
+         ]
+     except Exception as e:
+         logger.error(f"Failed to get Jellyfin libraries: {e}")

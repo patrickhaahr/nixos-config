@@ -128,6 +128,9 @@ in
           bazarr = {
             enable = true;
             group = "media";
+            package = pkgs.bazarr.overrideAttrs (old: {
+              patches = (old.patches or [ ]) ++ [ ./bazarr-jellyfin-media-folders.patch ];
+            });
           };
 
           nginx.virtualHosts.${vhost}.locations."/" = {

@@ -119,6 +119,12 @@ class Libraries(unittest.TestCase):
         stored = {"series_library_ids": ["a1"], "movie_library_ids": ["b2"]}
         self.assertEqual(bazarr_provision.library_form([], stored), ([], []))
 
+    def test_treats_a_type_with_an_id_less_library_as_unlisted(self):
+        idless = [{"id": "", "name": "Shows", "type": "tvshows"}, {"id": "", "name": "Films", "type": "movies"}]
+        self.assertEqual(bazarr_provision.library_form(idless, {"series_library_ids": ["a1"], "movie_library_ids": ["b2"]}), ([], []))
+        partly = [{"id": "a1", "name": "Shows", "type": "tvshows"}, {"id": "", "name": "Anime", "type": "tvshows"}]
+        self.assertEqual(bazarr_provision.library_form(partly, {}), ([], ["tvshows", "movies"]))
+
     def test_reports_a_type_with_neither_a_listed_nor_a_stored_library(self):
         form, unresolved = bazarr_provision.library_form([], {"series_library_ids": ["a1"], "movie_library_ids": []})
         self.assertEqual((form, unresolved), ([], ["movies"]))
