@@ -62,6 +62,11 @@ in
           after = units;
         };
 
+        prowlarr.preStart = ''
+          mkdir -p ${config.services.prowlarr.dataDir}/Definitions
+          ln -sfnT ${./prowlarr-definitions} ${config.services.prowlarr.dataDir}/Definitions/Custom
+        '';
+
         prowlarr.serviceConfig = {
           DynamicUser = lib.mkForce false;
           User = "prowlarr";

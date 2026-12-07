@@ -234,15 +234,15 @@ in
                     api(name, "notification/test", notification)
                 lili.succeed("journalctl -u jellyfin-stub | grep -q 'GET /System/Configuration ${jellyfin.key}'")
 
-            with subtest("every quality profile rejects releases without English"):
+            with subtest("every quality profile rejects releases in neither English nor the original language"):
                 for name in ["sonarr", "radarr"]:
                     [custom] = api(name, "customformat")
-                    [specification] = custom["specifications"]
-                    fields = {field["name"]: field.get("value") for field in specification["fields"]}
-                    assert (custom["name"], specification["implementation"], specification["negate"], fields["value"]) == ("Not English", "LanguageSpecification", True, 1), custom
+                    specifications = sorted((item["name"], item["implementation"], item["negate"], item["required"], {field["name"]: field.get("value") for field in item["fields"]}["value"]) for item in custom["specifications"])
+                    assert custom["name"] == "Not English or Original", custom
+                    assert specifications == [("Not English", "LanguageSpecification", True, True, 1), ("Not Original", "LanguageSpecification", True, True, -2)], custom
                     for profile in api(name, "qualityprofile"):
                         assert profile["minFormatScore"] == 0, profile
-                        assert [(item["name"], item["score"]) for item in profile["formatItems"]] == [("Not English", -10000)], profile
+                        assert [(item["name"], item["score"]) for item in profile["formatItems"]] == [("Not English or Original", -10000)], profile
                         assert name == "sonarr" or profile["language"]["id"] == -1, profile
 
             with subtest("Prowlarr syncs to Sonarr and Radarr, and its applications pass their tests"):
@@ -250,6 +250,10 @@ in
                 assert sorted((item["name"], item["syncLevel"]) for item in applications) == [("Radarr", "fullSync"), ("Sonarr", "fullSync")], applications
                 for application in applications:
                     api("prowlarr", "applications/test", application)
+
+            with subtest("Prowlarr offers the indexer definitions shipped from the repository"):
+                [definition] = [item for item in api("prowlarr", "indexer/schema") if item.get("definitionName") == "exttorrents-custom"]
+                assert definition["name"] == "EXT Torrents (custom)" and definition["indexerUrls"][0] == "https://ext.to/", definition
 
             with subtest("Prowlarr's FlareSolverr proxy carries the declared tag and passes its test"):
                 [proxy] = api("prowlarr", "indexerProxy")
