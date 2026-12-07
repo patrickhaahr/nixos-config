@@ -151,6 +151,77 @@ class Tags(unittest.TestCase):
             provision.plan(state, found)
 
 
+LANGUAGE = {
+    "implementation": "LanguageSpecification",
+    "implementationName": "Language",
+    "negate": False,
+    "required": False,
+    "fields": [field("value", 0), field("exceptLanguage", False)],
+}
+
+NOT_ENGLISH = {"specifications": [{"implementation": "LanguageSpecification", "negate": True, "fields": {"value": 1}}]}
+
+
+def formats(declared, found=()):
+    state = {"customFormats": declared}
+    return state, {"customformat": list(found), "customformat/schema": [LANGUAGE]}
+
+
+class CustomFormats(unittest.TestCase):
+    def test_creates_a_format_from_the_schema_of_each_specification(self):
+        [(method, path, body)] = provision.plan(*formats({"Not English": NOT_ENGLISH}))
+        self.assertEqual((method, path, body["name"], body["includeCustomFormatWhenRenaming"]), ("POST", "customformat", "Not English", False))
+        [specification] = body["specifications"]
+        self.assertEqual((specification["name"], specification["negate"], specification["required"]), ("Not English", True, False))
+        self.assertEqual(values(specification), {"value": 1, "exceptLanguage": False})
+
+    def test_replaces_the_specifications_of_the_format_of_that_name_and_keeps_the_rest(self):
+        found = {"id": 4, "name": "not english", "includeCustomFormatWhenRenaming": True, "specifications": [{"name": "old"}]}
+        [(method, path, body)] = provision.plan(*formats({"Not English": NOT_ENGLISH}, [found]))
+        self.assertEqual((method, path, body["id"], body["name"]), ("PUT", "customformat/4", 4, "Not English"))
+        self.assertTrue(body["includeCustomFormatWhenRenaming"])
+        self.assertEqual([item["name"] for item in body["specifications"]], ["Not English"])
+
+    def test_fails_on_unknown_keys_and_duplicate_specification_names(self):
+        with self.assertRaisesRegex(provision.Invalid, "customFormats Not English: unknown keys: score"):
+            provision.plan(*formats({"Not English": {**NOT_ENGLISH, "score": -1}}))
+        twice = {"specifications": NOT_ENGLISH["specifications"] * 2}
+        with self.assertRaisesRegex(provision.Invalid, "customFormats Not English: duplicate specification Not English"):
+            provision.plan(*formats({"Not English": twice}))
+
+
+def profile(identifier, *scores, **settings):
+    return {
+        "id": identifier,
+        "name": f"profile {identifier}",
+        "minFormatScore": 0,
+        "formatItems": [{"format": index, "name": name, "score": score} for index, (name, score) in enumerate(scores, 1)],
+        **settings,
+    }
+
+
+class QualityProfiles(unittest.TestCase):
+    declared = {"minFormatScore": 0, "formatScores": {"not english": -10000}}
+
+    def test_puts_every_profile_with_the_declared_scores_and_settings(self):
+        found = [profile(1, ("Not English", 0), ("Other", 5), minFormatScore=-20000), profile(2, ("Not English", -10000))]
+        requests = provision.quality_profiles(self.declared, found)
+        self.assertEqual([(method, path) for method, path, _ in requests], [("PUT", "qualityprofile/1"), ("PUT", "qualityprofile/2")])
+        body = requests[0][2]
+        self.assertEqual(body["minFormatScore"], 0)
+        self.assertEqual([(item["format"], item["score"]) for item in body["formatItems"]], [(1, -10000), (2, 5)])
+
+    def test_fails_on_a_profile_without_a_scored_format_or_an_unknown_setting(self):
+        with self.assertRaisesRegex(provision.Invalid, "quality profile profile 2: lacks formats: not english"):
+            provision.quality_profiles(self.declared, [profile(1, ("Not English", 0)), profile(2)])
+        with self.assertRaisesRegex(provision.Invalid, "quality profile profile 1: unknown keys: language"):
+            provision.quality_profiles({"language": {"id": -1}}, [profile(1)])
+
+    def test_fails_when_there_is_no_profile(self):
+        with self.assertRaisesRegex(provision.Invalid, "no quality profiles"):
+            provision.quality_profiles(self.declared, [])
+
+
 class Resolve(unittest.TestCase):
     secrets = {"password": "hunter2\n", "sonarr_env": "OTHER=1\nSONARR__AUTH__APIKEY=abc\n"}
 

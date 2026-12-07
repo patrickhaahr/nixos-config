@@ -90,6 +90,45 @@ def tag_ids(labels, desired, existing):
     return [ids[label.casefold()] for label in labels]
 
 
+def custom_format(name, declared, existing):
+    unknown = sorted(key for key in declared if key != "specifications")
+    if unknown:
+        raise Invalid(f"unknown keys: {', '.join(unknown)}")
+    specifications, seen = [], set()
+    for specification in declared["specifications"]:
+        label = specification.get("name", name)
+        if label.casefold() in seen:
+            raise Invalid(f"duplicate specification {label}")
+        seen.add(label.casefold())
+        base = template(specification["implementation"], existing["customformat/schema"])
+        body = {key: value for key, value in specification.items() if key != "name"}
+        specifications.append({**overlay(base, body), "name": label})
+    named = [item for item in existing["customformat"] if item["name"].casefold() == name.casefold()]
+    if named:
+        [current] = named
+        return ("PUT", f"customformat/{current['id']}", {**current, "name": name, "specifications": specifications})
+    return ("POST", "customformat", {"name": name, "includeCustomFormatWhenRenaming": False, "specifications": specifications})
+
+
+def quality_profiles(declared, profiles):
+    if not profiles:
+        raise Invalid("no quality profiles")
+    scores = {name.casefold(): score for name, score in declared.get("formatScores", {}).items()}
+    settings = {key: value for key, value in declared.items() if key != "formatScores"}
+    requests = []
+    for profile in profiles:
+        try:
+            carried = {item["name"].casefold() for item in profile["formatItems"]}
+            absent = sorted(name for name in scores if name not in carried)
+            if absent:
+                raise Invalid(f"lacks formats: {', '.join(absent)}")
+            items = [{**item, "score": scores.get(item["name"].casefold(), item["score"])} for item in profile["formatItems"]]
+            requests.append(("PUT", f"qualityprofile/{profile['id']}", {**overlay(profile, settings), "formatItems": items}))
+        except Invalid as error:
+            raise Invalid(f"quality profile {profile['name']}: {error}") from None
+    return requests
+
+
 def plan(desired, existing):
     requests = []
     if "host" in desired:
@@ -101,6 +140,11 @@ def plan(desired, existing):
         for path in desired.get("rootFolders", [])
         if normalise(path) not in present
     ]
+    for name, declared in desired.get("customFormats", {}).items():
+        try:
+            requests.append(custom_format(name, declared, existing))
+        except Invalid as error:
+            raise Invalid(f"customFormats {name}: {error}") from None
     for kind, declared in desired.get("providers", {}).items():
         for name, spec in declared.items():
             try:
@@ -125,6 +169,9 @@ def fetch(api, desired):
         existing["config/host"] = api("GET", "config/host")
     if desired.get("rootFolders"):
         existing["rootfolder"] = api("GET", "rootfolder")
+    if desired.get("customFormats"):
+        existing["customformat"] = api("GET", "customformat")
+        existing["customformat/schema"] = api("GET", "customformat/schema")
     for kind in desired.get("providers", {}):
         existing[kind] = api("GET", kind)
         existing[f"{kind}/schema"] = api("GET", f"{kind}/schema")
@@ -193,6 +240,10 @@ def main(arguments):
         for method, path, body in plan(desired, existing):
             print(f"{method} {path}", flush=True)
             api(method, path, body)
+        if "qualityProfiles" in desired:
+            for method, path, body in quality_profiles(desired["qualityProfiles"], api("GET", "qualityprofile")):
+                print(f"{method} {path}", flush=True)
+                api(method, path, body)
     except (Invalid, Failed) as error:
         print(error, file=sys.stderr)
         return 1

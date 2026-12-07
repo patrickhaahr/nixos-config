@@ -180,7 +180,7 @@ in
             ports = ${builtins.toJSON ports}
             keys = ${builtins.toJSON keys}
             versions = {"sonarr": "v3", "radarr": "v3", "prowlarr": "v1"}
-            kinds = {"sonarr": ["rootfolder", "downloadclient", "notification"], "radarr": ["rootfolder", "downloadclient", "notification"], "prowlarr": ["applications", "indexerProxy", "tag"]}
+            kinds = {"sonarr": ["rootfolder", "downloadclient", "notification", "customformat"], "radarr": ["rootfolder", "downloadclient", "notification", "customformat"], "prowlarr": ["applications", "indexerProxy", "tag"]}
             provisioners = " ".join(f"{name}-provision.service" for name in ports)
 
             def api(name, path, body=None):
@@ -233,6 +233,17 @@ in
                     assert (fields["mapFrom"], fields["mapTo"]) == (f"${tree}/{folder}", f"/{folder}"), fields
                     api(name, "notification/test", notification)
                 lili.succeed("journalctl -u jellyfin-stub | grep -q 'GET /System/Configuration ${jellyfin.key}'")
+
+            with subtest("every quality profile rejects releases without English"):
+                for name in ["sonarr", "radarr"]:
+                    [custom] = api(name, "customformat")
+                    [specification] = custom["specifications"]
+                    fields = {field["name"]: field.get("value") for field in specification["fields"]}
+                    assert (custom["name"], specification["implementation"], specification["negate"], fields["value"]) == ("Not English", "LanguageSpecification", True, 1), custom
+                    for profile in api(name, "qualityprofile"):
+                        assert profile["minFormatScore"] == 0, profile
+                        assert [(item["name"], item["score"]) for item in profile["formatItems"]] == [("Not English", -10000)], profile
+                        assert name == "sonarr" or profile["language"]["id"] == -1, profile
 
             with subtest("Prowlarr syncs to Sonarr and Radarr, and its applications pass their tests"):
                 applications = api("prowlarr", "applications")

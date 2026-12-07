@@ -15,6 +15,11 @@ rec {
 
   credential = id: { "$credential" = id; };
 
+  languages = {
+    any = -1;
+    english = 1;
+  };
+
   servarr =
     {
       name,
@@ -77,6 +82,17 @@ rec {
             }
             (lib.mkIf writesMedia {
               rootFolders = [ "${tree}/${library.folder}" ];
+              customFormats."Not English".specifications = [
+                {
+                  implementation = "LanguageSpecification";
+                  negate = true;
+                  fields.value = languages.english;
+                }
+              ];
+              qualityProfiles = {
+                minFormatScore = 0;
+                formatScores."Not English" = -10000;
+              };
               providers.notification.Jellyfin = lib.genAttrs library.triggers (_: true) // {
                 implementation = "MediaBrowser";
                 fields = {
