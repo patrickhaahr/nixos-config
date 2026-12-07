@@ -85,7 +85,19 @@ in
             ++ lib.optional (lib.elem c.services.flaresolverr.port openPorts) "${at}: its port is open in the firewall"
             ++ lib.optional (
               unit.serviceConfig.MemoryHigh or null == null || unit.serviceConfig.MemoryMax or null == null
-            ) "${at} has no memory limit";
+            ) "${at} has no memory limit"
+            ++ lib.optional (
+              let
+                filter = unit.serviceConfig.SystemCallFilter or [ ];
+                position = entry: lib.lists.findFirstIndex (e: e == entry) null filter;
+                denied = position "~@setuid";
+                allowed = position "@setuid";
+              in
+              filter == [ ]
+              || !lib.hasPrefix "~" (lib.head filter)
+              || allowed == null
+              || (denied != null && allowed < denied)
+            ) "${at}: its system-call filter is not a deny list that lets Chromium's sandbox call setuid";
         in
         lib.concatMap appProblems (lib.filter (name: c.services.${name}.enable) apps)
         ++ lib.optionals c.services.flaresolverr.enable flaresolverr;
