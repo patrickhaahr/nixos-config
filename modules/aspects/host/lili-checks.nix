@@ -33,6 +33,17 @@
         lib.optional (opensForgejoSsh config.networking.firewall) "every interface"
         ++ lib.attrNames (lib.filterAttrs (_: opensForgejoSsh) config.networking.firewall.interfaces);
       hermesKey = lib.removeSuffix "\n" (builtins.readFile ../../../secrets/hermes/hosts.pub);
+      zazaRecipient = lib.findFirst (match: match != null) null (
+        map (builtins.match " *- &zaza (age1[0-9a-z]+) *") (
+          lib.splitString "\n" (builtins.readFile ../../../.sops.yaml)
+        )
+      );
+      liliSecrets = lib.filter (name: lib.hasPrefix "lili" name && lib.hasSuffix ".yaml" name) (
+        lib.attrNames (builtins.readDir ../../../secrets)
+      );
+      secretsForZaza = lib.filter (
+        name: lib.hasInfix (lib.head zazaRecipient) (builtins.readFile ../../../secrets/${name})
+      ) liliSecrets;
       failures = lib.filter (failure: failure != "") [
         (lib.optionalString config.sops.useSystemdActivation "sops decrypts in a systemd unit, not the activation script")
         (lib.optionalString (lib.elem "wheel" hermes.extraGroups) "hermes is in wheel")
@@ -69,32 +80,17 @@
           )
           "Forgejo's SSH port ${toString forgejoSsh} is open on ${builtins.toJSON forgejoSshOpenOn}, not tailscale0 alone"
         )
+        (lib.optionalString (zazaRecipient == null) "zaza's age recipient is not found in .sops.yaml")
+        (lib.optionalString (
+          zazaRecipient != null && secretsForZaza != [ ]
+        ) "encrypted to zaza: ${builtins.toJSON secretsForZaza}")
       ];
-      secretsRule = pkgs.writeText "lili-secrets-rule.py" ''
-        import re
-        import sys
-
-        import yaml
-
-        text = open(sys.argv[1]).read()
-        zaza = re.search(r"&zaza (age1\w+)", text).group(1)
-        rule = next(r for r in yaml.safe_load(text)["creation_rules"] if re.search(r["path_regex"], "secrets/lili.yaml"))
-        recipients = [key for group in rule["key_groups"] for key in group["age"]]
-        actual = [entry["recipient"] for entry in yaml.safe_load(open(sys.argv[2]))["sops"]["age"]]
-        assert zaza not in recipients, "the lili rule includes zaza"
-        assert zaza not in actual, "secrets/lili.yaml is encrypted to zaza"
-      '';
     in
     {
       checks = lib.optionalAttrs (system == "x86_64-linux") {
         lili-wiring =
           if failures == [ ] then
-            pkgs.runCommand "lili-wiring"
-              { nativeBuildInputs = [ (pkgs.python3.withPackages (ps: [ ps.pyyaml ])) ]; }
-              ''
-                python3 -I ${secretsRule} ${../../../.sops.yaml} ${../../../secrets/lili.yaml}
-                touch $out
-              ''
+            pkgs.runCommand "lili-wiring" { } "touch $out"
           else
             throw "lili wiring failures: ${builtins.toJSON failures}";
       };

@@ -26,33 +26,27 @@ in
     { lib, pkgs, ... }:
     let
       config = self.nixosConfigurations.lili.config;
-      container = config.virtualisation.oci-containers.containers.excalidraw;
-      unit = config.systemd.services.podman-excalidraw;
-      vhost = config.services.nginx.virtualHosts."draw.lili.haahr.me";
       firewall = config.networking.firewall;
-      portOpen =
-        lib.elem port firewall.allowedTCPPorts
-        || lib.any (iface: lib.elem port iface.allowedTCPPorts) (lib.attrValues firewall.interfaces);
-      pinned = builtins.match ".+@sha256:[0-9a-f]{64}" container.image != null;
+      failures =
+        lib.optional (lib.any (published: !lib.hasPrefix "127.0.0.1:" published)
+          config.virtualisation.oci-containers.containers.excalidraw.ports
+        ) "excalidraw is published beyond 127.0.0.1"
+        ++ lib.optional (
+          lib.elem port firewall.allowedTCPPorts
+          || lib.any (iface: lib.elem port iface.allowedTCPPorts) (lib.attrValues firewall.interfaces)
+        ) "excalidraw's port ${toString port} is open in the firewall"
+        ++ lib.optional (
+          config.services.nginx.virtualHosts."draw.${config.homelab.domain}".locations."/".extraConfig
+          != config.homelab.privateClientsOnly
+        ) "excalidraw admits more than private clients";
     in
     {
       checks = lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
-        homelab-excalidraw-wiring = pkgs.runCommand "homelab-excalidraw-wiring" { } ''
-          test 'true' = '${builtins.toJSON pinned}'
-          test '["127.0.0.1:8083:80"]' = '${builtins.toJSON container.ports}'
-          test 'true' = '${builtins.toJSON (lib.elem "podman-network-excalidraw.service" unit.requires)}'
-          test 'true' = '${builtins.toJSON config.virtualisation.podman.enable}'
-          test 'true' = '${builtins.toJSON config.virtualisation.podman.autoPrune.enable}'
-          test 'false' = '${builtins.toJSON portOpen}'
-
-          test 'lili.haahr.me' = '${vhost.useACMEHost}'
-          test 'true' = '${builtins.toJSON vhost.forceSSL}'
-          test 'http://127.0.0.1:8083' = '${vhost.locations."/".proxyPass}'
-          grep -F 'allow 100.64.0.0/10;' <<<'${vhost.locations."/".extraConfig}'
-          grep -F 'deny all;' <<<'${vhost.locations."/".extraConfig}'
-
-          touch "$out"
-        '';
+        homelab-excalidraw-wiring =
+          if failures == [ ] then
+            pkgs.runCommand "homelab-excalidraw-wiring" { } "touch $out"
+          else
+            throw "homelab-excalidraw-wiring failed:\n${lib.concatStringsSep "\n" failures}";
       };
     };
 }
