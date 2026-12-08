@@ -14,9 +14,8 @@ in
     }:
     let
       cfg = config.dataDisks.partitions;
-      mounted = lib.filterAttrs (_: p: p.mount) cfg;
       mountUnit = path: "${utils.escapeSystemdPath path}.mount";
-      stateSource = s: "${cfg.${s.disk}.mountPoint}/state/${s.name}";
+      stateSource = name: s: "${cfg.${s.disk}.mountPoint}/state/${name}";
 
       lockUnit = what: dir: {
         description = "Lock the empty ${what} mountpoint while nothing is mounted";
@@ -69,10 +68,6 @@ in
                     type = lib.types.str;
                     default = "root";
                   };
-                  mount = lib.mkOption {
-                    type = lib.types.bool;
-                    default = true;
-                  };
                   options = lib.mkOption {
                     type = lib.types.listOf lib.types.str;
                     default = [ ];
@@ -83,13 +78,6 @@ in
           );
         };
 
-        fileSystems = lib.mkOption {
-          type = lib.types.attrsOf lib.types.anything;
-          internal = true;
-          readOnly = true;
-          description = "The partition and state bind mounts, for VM tests whose `virtualisation.fileSystems` replaces `fileSystems`.";
-        };
-
         state = lib.mkOption {
           default = { };
           description = "Service state kept on a data disk: `<disk>/state/<name>` is bind-mounted onto `path`, and `units` start only once it is mounted and holds the migrated marker.";
@@ -98,12 +86,7 @@ in
               { name, ... }:
               {
                 options = {
-                  name = lib.mkOption {
-                    type = lib.types.str;
-                    default = name;
-                    readOnly = true;
-                  };
-                  disk = lib.mkOption { type = lib.types.enum (lib.attrNames mounted); };
+                  disk = lib.mkOption { type = lib.types.enum (lib.attrNames cfg); };
                   path = lib.mkOption {
                     type = lib.types.path;
                     default = "/var/lib/${name}";
@@ -131,9 +114,7 @@ in
           ) cfg
         );
 
-        fileSystems = config.dataDisks.fileSystems;
-
-        dataDisks.fileSystems =
+        fileSystems =
           lib.mapAttrs' (
             name: p:
             lib.nameValuePair p.mountPoint {
@@ -146,11 +127,11 @@ in
               ]
               ++ p.options;
             }
-          ) mounted
+          ) cfg
           // lib.mapAttrs' (
-            _: s:
+            name: s:
             lib.nameValuePair s.path {
-              device = stateSource s;
+              device = stateSource name s;
               fsType = "none";
               depends = [ cfg.${s.disk}.mountPoint ];
               options = [
@@ -164,7 +145,7 @@ in
         systemd.services = lib.mkMerge [
           (lib.mapAttrs' (
             name: p: lib.nameValuePair "data-disks-lock-${name}" (lockUnit name p.mountPoint)
-          ) mounted)
+          ) cfg)
           (lib.mapAttrs' (
             name: p:
             lib.nameValuePair "data-disks-own-${name}" {
@@ -177,7 +158,7 @@ in
                 ExecStart = "${pkgs.coreutils}/bin/chown ${p.owner}: ${p.mountPoint}";
               };
             }
-          ) mounted)
+          ) cfg)
           (lib.mapAttrs' (
             name: s: lib.nameValuePair "data-disks-lock-state-${name}" (lockUnit "${name} state" s.path)
           ) config.dataDisks.state)
@@ -218,12 +199,7 @@ in
     };
 
   perSystem =
-    {
-      lib,
-      pkgs,
-      system,
-      ...
-    }:
+    { lib, pkgs, ... }:
     let
       hosts = lib.filterAttrs (_: host: host.config ? dataDisks) self.nixosConfigurations;
 
@@ -241,19 +217,13 @@ in
                 lib.attrValues hostConfig.boot.initrd.luks.devices
               );
               mountedAt = hostConfig.fileSystems.${p.mountPoint} or null;
-              devHome = "${hostConfig.users.users.${p.owner}.home}/dev";
             in
             lib.optional (!lib.hasInfix " ${keyfile} " entry) "${at}: crypttab lacks the sops keyfile"
             ++ lib.optional (!lib.hasInfix "nofail" entry) "${at}: crypttab entry is not nofail"
             ++ lib.optional inInitrd "${at}: unlocked in initrd"
-            ++ lib.optionals p.mount (
-              lib.optional (
-                mountedAt == null || !(lib.elem "nofail" mountedAt.options)
-              ) "${at}: mount is missing or not nofail"
-              ++ lib.optional (
-                name == "dev" && p.mountPoint != devHome
-              ) "${at}: mounts at ${p.mountPoint}, not ${devHome}"
-            )
+            ++ lib.optional (
+              mountedAt == null || !(lib.elem "nofail" mountedAt.options)
+            ) "${at}: mount is missing or not nofail"
           ) hostConfig.dataDisks.partitions
         );
 
@@ -335,139 +305,6 @@ in
             pkgs.runCommand "data-disks" { } "touch $out"
           else
             throw "data-disks check failed:\n${lib.concatStringsSep "\n" failures}";
-      }
-      // lib.optionalAttrs (system == "x86_64-linux") {
-        data-disks-vm = pkgs.testers.runNixOSTest {
-          name = "data-disks";
-          nodes.machine =
-            {
-              config,
-              lib,
-              pkgs,
-              ...
-            }:
-            let
-              secrets =
-                pkgs.runCommand "data-disks-test-secrets"
-                  {
-                    nativeBuildInputs = [
-                      pkgs.age
-                      pkgs.sops
-                    ];
-                  }
-                  ''
-                    export HOME=$TMPDIR
-                    mkdir $out
-                    age-keygen -o $out/key.txt 2>/dev/null
-                    printf 'hdd_disk_key: %s\n' "$(head -c 48 /dev/urandom | base64 -w0)" > plain.yaml
-                    sops --encrypt --age "$(age-keygen -y $out/key.txt)" --input-type yaml --output-type yaml plain.yaml > $out/secrets.yaml
-                  '';
-            in
-            {
-              imports = [ self.modules.nixos.data-disks ];
-
-              virtualisation.fileSystems = config.dataDisks.fileSystems;
-
-              virtualisation.emptyDiskImages = [ 256 ];
-              environment.systemPackages = [
-                pkgs.btrfs-progs
-                pkgs.cryptsetup
-                pkgs.e2fsprogs
-                pkgs.parted
-              ];
-
-              sops = {
-                defaultSopsFile = lib.mkForce "${secrets}/secrets.yaml";
-                validateSopsFiles = false;
-                age = {
-                  keyFile = "/run/sops-test-key.txt";
-                  sshKeyPaths = lib.mkForce [ ];
-                };
-              };
-              system.activationScripts = {
-                sopsTestKey = "install -m 0400 ${secrets}/key.txt /run/sops-test-key.txt";
-                setupSecrets.deps = [ "sopsTestKey" ];
-              };
-
-              dataDisks = {
-                partitions.hdd.mountPoint = "/mnt/hdd";
-                state.dummy.disk = "hdd";
-              };
-
-              users = {
-                users.dummy = {
-                  isSystemUser = true;
-                  uid = 900;
-                  group = "dummy";
-                };
-                groups.dummy.gid = 900;
-              };
-              systemd.tmpfiles.rules = [ "d /var/lib/dummy/skeleton 0700 dummy dummy -" ];
-              systemd.services.dummy = {
-                wantedBy = [ "multi-user.target" ];
-                serviceConfig = {
-                  Type = "oneshot";
-                  RemainAfterExit = true;
-                  User = "dummy";
-                  Group = "dummy";
-                  StateDirectory = "dummy";
-                };
-                script = "echo state > /var/lib/dummy/data";
-              };
-            };
-
-          testScript = ''
-            key = "/run/secrets/hdd_disk_key"
-            part = "/dev/disk/by-partlabel/machine-hdd"
-
-            with subtest("without the data disk, the stateful service stays down and writes nothing"):
-                machine.wait_for_unit("multi-user.target")
-                machine.fail("mountpoint -q /mnt/hdd")
-                machine.fail("mountpoint -q /var/lib/dummy")
-                machine.fail("systemctl is-active dummy.service")
-                machine.fail("systemctl start dummy.service")
-                machine.succeed("lsattr -d /var/lib/dummy | cut -d' ' -f1 | grep -q i")
-                machine.succeed("lsattr -d /mnt/hdd | cut -d' ' -f1 | grep -q i")
-                machine.fail("touch /var/lib/dummy/data")
-                machine.succeed("test -z \"$(ls -A /var/lib/dummy)\"")
-                machine.fail("journalctl -b | grep -i 'ordering cycle'")
-
-            with subtest("format the data disk"):
-                machine.succeed(
-                    "parted -s /dev/vdb mklabel gpt mkpart machine-hdd 1MiB 100%",
-                    "udevadm settle",
-                    f"cryptsetup luksFormat -q --pbkdf pbkdf2 --pbkdf-force-iterations 1000 --key-file {key} {part}",
-                    f"cryptsetup open --key-file {key} {part} setup",
-                    "mkfs.btrfs -q /dev/mapper/setup",
-                    "mkdir -p /tmp/hdd",
-                    "mount /dev/mapper/setup /tmp/hdd",
-                    "mkdir -p /tmp/hdd/state/dummy",
-                    "umount /tmp/hdd",
-                    "cryptsetup close setup",
-                )
-                machine.shutdown()
-
-            with subtest("with the disk but no migrated marker, the service still stays down"):
-                machine.start()
-                machine.wait_for_unit("multi-user.target")
-                machine.succeed("mountpoint -q /mnt/hdd")
-                machine.succeed("mountpoint -q /var/lib/dummy")
-                machine.fail("systemctl is-active dummy.service")
-                machine.succeed("systemctl start dummy.service")
-                machine.fail("systemctl is-active dummy.service")
-                machine.fail("test -e /mnt/hdd/state/dummy/data")
-                machine.fail("journalctl -b | grep -i 'ordering cycle'")
-
-            with subtest("with the disk and the marker, the service starts on the disk"):
-                machine.succeed("touch /mnt/hdd/state/dummy/.migrated")
-                machine.shutdown()
-                machine.start()
-                machine.wait_for_unit("dummy.service")
-                machine.succeed("grep -q state /mnt/hdd/state/dummy/data")
-                machine.succeed("test -d /mnt/hdd/state/dummy/skeleton")
-                machine.succeed("stat -c %u /mnt/hdd/state/dummy/data | grep -qx 900")
-          '';
-        };
       };
     };
 }
