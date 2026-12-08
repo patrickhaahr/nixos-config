@@ -12,6 +12,8 @@
         homelab-backup-client
       ]);
 
+    boot.supportedFilesystems.zfs = false;
+
     services.udev.extraRules = ''
       ACTION=="add|change", SUBSYSTEM=="block", KERNEL=="sd[a-z]", ATTR{queue/rotational}=="1", ATTR{queue/scheduler}="bfq"
     '';
