@@ -29,7 +29,9 @@
         ];
       };
 
-      services.nginx.virtualHosts."prometheus.${config.homelab.domain}".locations."/".proxyPass =
-        "http://127.0.0.1:${toString cfg.port}";
+      services.nginx.virtualHosts."prometheus.${config.homelab.domain}".locations."/" = {
+        proxyPass = "http://127.0.0.1:${toString cfg.port}";
+        extraConfig = config.homelab.privateClientsOnly;
+      };
     };
 }

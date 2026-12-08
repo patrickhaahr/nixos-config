@@ -5,6 +5,29 @@
     let
       domain = "homepage.${config.homelab.domain}";
       zazaDomain = self.nixosConfigurations.zaza.config.homelab.domain;
+      inherit (import ./backup/_shared.nix { inherit self; }) nodeJob;
+      metric = label: type: query: {
+        inherit label query;
+        format.type = type;
+      };
+      hostCard = host: job: extraMetrics: {
+        ${host} = {
+          href = "https://node-exporter.${self.nixosConfigurations.${host}.config.homelab.domain}";
+          icon = "mdi-server";
+          widget = {
+            type = "prometheusmetric";
+            url = "https://prometheus.${zazaDomain}";
+            metrics = [
+              (metric "CPU" "percent"
+                ''100 * (1 - avg(rate(node_cpu_seconds_total{mode="idle",job="${job}"}[5m])))''
+              )
+              (metric "Memory free" "bytes" ''node_memory_MemAvailable_bytes{job="${job}"}'')
+              (metric "/ free" "bytes" ''node_filesystem_avail_bytes{job="${job}",mountpoint="/"}'')
+            ]
+            ++ extraMetrics;
+          };
+        };
+      };
     in
     {
       services.homepage-dashboard = {
@@ -15,6 +38,10 @@
           description = "Homelab dashboard";
           color = "slate";
           layout = {
+            Hosts = {
+              style = "row";
+              columns = 3;
+            };
             Media = { };
             Infrastructure = { };
             Monitoring = { };
@@ -23,15 +50,6 @@
             Development = { };
           };
         };
-        widgets = [
-          {
-            resources = {
-              cpu = true;
-              memory = true;
-              disk = "/";
-            };
-          }
-        ];
         bookmarks = [
           {
             Links = [
@@ -44,6 +62,17 @@
           }
         ];
         services = [
+          {
+            Hosts = [
+              (hostCard "zaza" "node" [ ])
+              (hostCard "lili" (nodeJob "lili") [
+                (metric "HDD free" "bytes"
+                  ''node_filesystem_avail_bytes{job="${nodeJob "lili"}",mountpoint="${dirOf config.homelab.mediaTree}"}''
+                )
+              ])
+              (hostCard "vivi" (nodeJob "vivi") [ ])
+            ];
+          }
           {
             Media = [
               {
@@ -247,8 +276,6 @@
         "homepage.${domain "lili"}"
         "immich.${domain "lili"}"
         "openhome.${domain "lili"}"
-        "node-exporter.${domain "lili"}"
-        "node-exporter.${domain "zaza"}"
         "backup.${domain "zaza"}"
         "immich-ml.${domain "zaza"}"
         "hermes-api.${domain "zaza"}"
