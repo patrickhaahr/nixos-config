@@ -35,7 +35,7 @@ The `.migrated` file in a service's state directory on lili; the service starts 
 _Avoid_: init flag, ready file
 
 **Media host**:
-The host whose disk holds the media tree and exports it read-only: the pi until cutover, then lili.
+The host whose disk holds the media tree and exports it read-only: lili.
 _Avoid_: NFS server, media server
 
 **Media tree**:
