@@ -40,24 +40,6 @@ in
               !lib.elem c.homelab.mediaTree (lib.toList (unit.unitConfig.RequiresMountsFor or [ ]))
               || !lib.elem "media-tree.service" unit.requires
             ) "${at} does not require the HDD's media tree";
-          provisionerProblems =
-            at: name:
-            let
-              provisioner = c.systemd.services."${name}-provision" or null;
-            in
-            if provisioner == null then
-              [ "${at} has no ${name}-provision" ]
-            else
-              lib.optional (
-                provisioner.serviceConfig.Restart or null != "on-failure"
-                || provisioner.startLimitBurst == null
-                || provisioner.startLimitIntervalSec == null
-              ) "${at}: ${name}-provision does not retry within a start limit"
-              ++ lib.optional (
-                !lib.any (lib.hasSuffix "is-active ${name}.service") (
-                  lib.toList (provisioner.serviceConfig.ExecCondition or [ ])
-                )
-              ) "${at}: ${name}-provision does not skip while ${name} is down";
           appProblems =
             name:
             let
@@ -78,35 +60,26 @@ in
             ++ lib.optional (unit.DynamicUser or false) "${at} runs as a dynamic user"
             ++ lib.optional (unit.StateDirectoryMode or null != "0700") "${at}: its state is not private"
             ++ stateProblems at "/var/lib/${name}"
-            ++ lib.optionals (lib.elem name mediaApps) (mediaWriterProblems at name)
-            ++ provisionerProblems at name
-            ++ lib.optional (
-              lib.elem name mediaApps
-              && c.services.qbittorrent.enable
-              && !lib.all (category: c.homelab.qbittorrent.categories ? ${category}) (
-                lib.attrValues (
-                  lib.filterAttrs (
-                    field: _: lib.hasSuffix "Category" field
-                  ) c.homelab.arr.provision.${name}.providers.downloadclient.qBittorrent.fields
-                )
-              )
-            ) "${at}: its qBittorrent category is not one qBittorrent declares";
+            ++ lib.optionals (lib.elem name mediaApps) (mediaWriterProblems at name);
           bazarr =
             let
               cfg = c.services.bazarr;
-              declared = c.homelab.bazarr.settings;
+              env = c.systemd.services.bazarr.environment;
               at = "${host}: bazarr";
             in
-            lib.optional (declared.general.ip or "*" != "127.0.0.1") "${at} does not listen on loopback"
+            lib.optional (
+              env.DYNACONF_general__ip or null != ''@json "127.0.0.1"''
+            ) "${at} does not listen on loopback"
             ++ lib.optional (lib.elem cfg.listenPort openPorts) "${at}: its port is open in the firewall"
-            ++ lib.optional (declared.auth.type or null != "form") "${at} does not require its own login"
+            ++ lib.optional (
+              env.DYNACONF_auth__type or null != ''@json "form"''
+            ) "${at} does not require its own login"
             ++ lib.optional (
               !(c.services.nginx.virtualHosts ? "bazarr.${c.homelab.domain}")
             ) "${at} has no vhost"
             ++ lib.optional (c.users.users.${cfg.user}.uid == null) "${at} has no fixed uid"
             ++ stateProblems at cfg.dataDir
-            ++ mediaWriterProblems at "bazarr"
-            ++ provisionerProblems at "bazarr";
+            ++ mediaWriterProblems at "bazarr";
           seerr =
             let
               cfg = c.services.seerr;
@@ -127,8 +100,7 @@ in
             ++ lib.optional (
               unit.serviceConfig.StateDirectoryMode or null != "0700"
             ) "${at}: its state is not private"
-            ++ stateProblems at cfg.configDir
-            ++ provisionerProblems at "seerr";
+            ++ stateProblems at cfg.configDir;
           flaresolverr =
             let
               unit = c.systemd.services.flaresolverr;

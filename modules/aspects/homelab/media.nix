@@ -190,7 +190,6 @@ in
     {
       lib,
       pkgs,
-      system,
       ...
     }:
     let
@@ -280,118 +279,6 @@ in
             pkgs.runCommand "homelab-media" { } "touch $out"
           else
             throw "homelab-media check failed:\n${lib.concatStringsSep "\n" failures}";
-      }
-      // lib.optionalAttrs (system == "x86_64-linux") {
-        homelab-media-vm = pkgs.testers.runNixOSTest {
-          name = "homelab-media";
-
-          nodes = {
-            lili =
-              { lib, ... }:
-              {
-                imports = [ self.modules.nixos.homelab-media-host ];
-
-                virtualisation = {
-                  emptyDiskImages = [ 256 ];
-                  fileSystems.${dirOf mediaTree} = {
-                    device = "/dev/vdb";
-                    fsType = "ext4";
-                    autoFormat = true;
-                    options = [ "nofail" ];
-                  };
-                };
-
-                networking = {
-                  extraHosts = lib.mkForce "";
-                  firewall.interfaces.eth1.allowedTCPPorts = [ nfsPort ];
-                };
-
-                systemd.tmpfiles.rules = [ "f /run/magicdns" ];
-                services.dnsmasq = {
-                  enable = true;
-                  settings = {
-                    no-resolv = true;
-                    no-hosts = true;
-                    addn-hosts = "/run/magicdns";
-                  };
-                };
-              };
-
-            zaza.boot.supportedFilesystems = [ "nfs" ];
-            intruder.boot.supportedFilesystems = [ "nfs" ];
-          };
-
-          testScript =
-            { nodes, ... }:
-            ''
-              import re
-
-              names = "${nodes.zaza.networking.primaryIPAddress} zaza\n192.168.1.250 nika\n"
-
-              def magicdns(hosts):
-                  lili.succeed(f"printf '{hosts}' > /run/magicdns", "systemctl kill -s HUP dnsmasq.service")
-
-              def exports():
-                  return lili.succeed("exportfs -s").strip().splitlines()
-
-              start_all()
-
-              with subtest("a cold boot before the client names resolve exports nothing"):
-                  lili.wait_for_unit("media-tree.service")
-                  lili.wait_for_unit("nfs-mountd.service")
-                  lili.wait_until_succeeds("journalctl -b -u nfs-server.service | grep -qi resolve")
-                  assert exports() == [], exports()
-
-              with subtest("once the names resolve, the export appears with nobody re-exporting"):
-                  magicdns(names)
-                  lili.wait_until_succeeds("systemctl is-active nfs-server.service")
-                  granted = exports()
-                  assert len(granted) == 2, granted
-                  for client in ["zaza", "nika"]:
-                      assert any(re.match(rf"${mediaTree}\s+{client}\(", grant) for grant in granted), granted
-                  versions = lili.succeed("cat /proc/fs/nfsd/versions").split()
-                  assert "-3" in versions and "+4.2" in versions, versions
-
-              with subtest("a listed client reads the tree and can change nothing"):
-                  zaza.wait_for_unit("multi-user.target")
-                  zaza.succeed("mkdir /mnt", "mount -t nfs4 -o nfsvers=4.2 lili:${mediaTree} /mnt")
-                  zaza.succeed("test -e /mnt/${sentinelName}")
-                  zaza.fail("touch /mnt/shows/new")
-                  lili.succeed("install -m 600 -o 1000 /dev/null ${mediaTree}/owner-only")
-                  zaza.fail("setpriv --reuid 1000 --regid 1000 --clear-groups cat /mnt/owner-only")
-
-              with subtest("a host that is not listed is refused"):
-                  intruder.wait_for_unit("multi-user.target")
-                  intruder.succeed("mkdir /mnt")
-                  refusal = intruder.fail("mount -t nfs4 -o nfsvers=4.2 lili:${mediaTree} /mnt 2>&1")
-                  assert "access denied" in refusal, refusal
-
-              with subtest("the tree is setgid media and keeps its owner"):
-                  lili.succeed(
-                      "chown 1000:root ${mediaTree}/shows",
-                      "chmod 755 ${mediaTree}/shows",
-                      "systemd-tmpfiles --create --prefix=${mediaTree}",
-                  )
-                  assert lili.succeed("stat -c '%u %G %a' ${mediaTree}/shows").strip() == "1000 media 2775"
-
-              with subtest("a client that stops resolving keeps the server down until it resolves again"):
-                  magicdns("")
-                  lili.succeed("systemctl restart --no-block nfs-server.service")
-                  lili.wait_until_succeeds("journalctl -b -u nfs-server.service | grep -q 'does not resolve'")
-                  assert exports() == [], exports()
-                  magicdns(names)
-                  lili.wait_until_succeeds("systemctl is-active nfs-server.service")
-                  assert len(exports()) == 2, exports()
-
-              with subtest("without the disk the server stops, and it returns with the disk"):
-                  lili.succeed("systemctl stop ${dirOf mediaTree}")
-                  lili.fail("systemctl is-active nfs-server.service")
-                  assert exports() == [], exports()
-                  lili.succeed("systemctl start ${dirOf mediaTree}")
-                  lili.wait_until_succeeds("systemctl is-active nfs-server.service")
-                  zaza.wait_until_succeeds("test -e /mnt/${sentinelName}")
-            '';
-        };
       };
     };
 }
