@@ -5,8 +5,7 @@ let
     dataDir
     textfileDir
     sftpMatch
-    nodeJob
-    hostRules
+    backupClients
     ;
 in
 {
@@ -80,43 +79,11 @@ in
           )
         );
 
-      zaza = self.nixosConfigurations.zaza.config;
-      scraped = map (j: j.job_name) zaza.services.prometheus.scrapeConfigs;
-      ruleUids = lib.concatMap (
-        g: map (r: r.uid) g.rules
-      ) zaza.services.grafana.provision.alerting.rules.settings.groups;
-      writerRepos = zaza.systemd.services.backup-age.script;
-      monitorProblems =
-        host: c:
-        let
-          expected = map (r: r.uid) (hostRules lib host c);
-          watched = c.homelab.monitored;
-        in
-        lib.optional (expected == [ ]) "${host}: no host rules are generated"
-        ++ lib.optional (
-          watched != lib.elem (nodeJob host) scraped
-        ) "${host}: zaza's scraping disagrees with homelab.monitored"
-        ++ lib.optional (
-          watched != lib.all (uid: lib.elem uid ruleUids) expected
-        ) "${host}: zaza's host rules disagree with homelab.monitored"
-        ++ lib.optional (
-          lib.hasAttrByPath [ "homelab" "backup" "paths" ] c && watched != lib.hasInfix " ${host}" writerRepos
-        ) "${host}: the backup-age writer disagrees with homelab.monitored";
-
-      clients = lib.filterAttrs (
-        _: host: lib.hasAttrByPath [ "homelab" "backup" "paths" ] host.config
-      ) self.nixosConfigurations;
-      monitorable = lib.filterAttrs (
-        name: host:
-        name != "zaza"
-        && host.config.services.prometheus.exporters.node.enable
-        && lib.hasAttrByPath [ "homelab" "monitored" ] host.config
-      ) self.nixosConfigurations;
-
       failures =
         lib.concatLists (lib.mapAttrsToList (host: h: problems host h.config) servers)
-        ++ lib.concatLists (lib.mapAttrsToList (host: h: clientProblems host h.config) clients)
-        ++ lib.concatLists (lib.mapAttrsToList (host: h: monitorProblems host h.config) monitorable);
+        ++ lib.concatMap (host: clientProblems host self.nixosConfigurations.${host}.config) (
+          backupClients lib
+        );
     in
     {
       checks.backup-server =

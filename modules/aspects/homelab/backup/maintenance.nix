@@ -2,10 +2,9 @@
 let
   inherit (import ./_shared.nix { inherit self; })
     fullPercent
-    copyRoot
-    zazaHostKey
     backupClients
     ;
+  zazaHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAfC9GnN2ZyH0nxl9xDUd1HqjNOgG7DPhiq9E6JWmI+I";
 in
 {
   flake.modules.nixos.homelab-backup-maintenance =
@@ -20,6 +19,7 @@ in
       repositories = backupClients lib;
       password = repo: config.sops.secrets."restic_${repo}_password".path;
       secrets = config.sops.secrets;
+      copyRoot = config.dataDisks.partitions.backup.mountPoint;
     in
     {
       imports = [ self.modules.nixos.sops ];

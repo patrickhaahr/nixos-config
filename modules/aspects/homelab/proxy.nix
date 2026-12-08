@@ -31,12 +31,6 @@
           description = "Domain under which this host's homelab services are named, covered by its wildcard certificate.";
         };
 
-        monitored = lib.mkOption {
-          type = lib.types.bool;
-          default = true;
-          description = "Whether zaza scrapes this host, alerts when it is down or a data disk is unmounted, and watches its backup's age. Off for a host not yet in service.";
-        };
-
         privateClientsOnly = lib.mkOption {
           type = lib.types.lines;
           default = ''

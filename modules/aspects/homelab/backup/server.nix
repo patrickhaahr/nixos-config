@@ -3,18 +3,17 @@ let
   inherit (import ./_shared.nix { inherit self; })
     mountPoint
     dataDir
-    listenAddress
     textfileDir
-    staleHours
     fullPercent
-    maintenanceKey
     sftpMatch
-    monitoredClients
-    watchedHosts
+    backupClients
     nodeJob
     hostRules
     rule
     ;
+  listenAddress = "127.0.0.1:8000";
+  staleHours = 26;
+  maintenanceKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDKb2B/gr2il3y8/lD/n3EQ+5UI92oNwsf3tww5HaJji nika-backup-maintenance";
 in
 {
   flake.modules.nixos.homelab-backup-server =
@@ -27,7 +26,10 @@ in
     }:
     let
       mountUnit = "${utils.escapeSystemdPath mountPoint}.mount";
-      watched = watchedHosts lib config.networking.hostName;
+      watched = lib.filterAttrs (
+        name: host:
+        name != config.networking.hostName && host.config.services.prometheus.exporters.node.enable
+      ) self.nixosConfigurations;
     in
     {
       imports = [ self.modules.nixos.sops ];
@@ -80,7 +82,6 @@ in
                   title = "Backup stale";
                   expr = "(time() - homelab_backup_newest_snapshot_seconds) / 3600";
                   threshold = staleHours;
-                  for = "5m";
                   summary = "Newest snapshot of {{ $labels.repository }} is over ${toString staleHours} hours old, or unknown.";
                 })
                 (rule {
@@ -88,7 +89,6 @@ in
                   title = "Backup partition full";
                   expr = "100 * (1 - node_filesystem_avail_bytes{mountpoint=\"${mountPoint}\"} / node_filesystem_size_bytes{mountpoint=\"${mountPoint}\"})";
                   threshold = fullPercent;
-                  for = "5m";
                   summary = "zaza's ${mountPoint} is over ${toString fullPercent}% full, or not mounted.";
                 })
               ]
@@ -151,7 +151,7 @@ in
               {
                 echo "# HELP homelab_backup_newest_snapshot_seconds Modification time of the newest snapshot in a repository, 0 when unknown."
                 echo "# TYPE homelab_backup_newest_snapshot_seconds gauge"
-                for repo in ${lib.escapeShellArgs (monitoredClients lib)}; do
+                for repo in ${lib.escapeShellArgs (backupClients lib)}; do
                   newest=0
                   if mountpoint -q ${mountPoint}; then
                     newest=$(find ${dataDir}/"$repo"/snapshots -type f -printf '%T@\n' 2>/dev/null | sort -n | tail -n 1 | cut -d. -f1)
