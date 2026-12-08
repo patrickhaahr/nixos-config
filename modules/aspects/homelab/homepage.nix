@@ -64,7 +64,11 @@
         services = [
           {
             Hosts = [
-              (hostCard "zaza" "node" [ ])
+              (hostCard "zaza" "node" [
+                (metric "Backup free" "bytes"
+                  ''node_filesystem_avail_bytes{job="node",mountpoint="${self.nixosConfigurations.zaza.config.dataDisks.partitions.backup.mountPoint}"}''
+                )
+              ])
               (hostCard "lili" (nodeJob "lili") [
                 (metric "HDD free" "bytes"
                   ''node_filesystem_avail_bytes{job="${nodeJob "lili"}",mountpoint="${dirOf config.homelab.mediaTree}"}''
