@@ -1,6 +1,6 @@
 # Backups land append-only on the agent host
 
-zaza holds the homelab's backups even though Hermes, the agent, runs there as a sudoer. The design assumes zaza can be compromised and limits what that costs: an attacker on zaza can stop new backups and read the encrypted blobs, but cannot decrypt, delete or rewrite them.
+zaza holds the homelab's backups even though Hermes, the agent, runs there as a sudoer. The design assumes zaza can be compromised and limits what that costs: an attacker on zaza can stop new backups, read the encrypted blobs and destroy zaza's copies. Barring the Known gap, it cannot decrypt any other host's repository, and nika's weekly second copy survives. Append-only still stops any other compromised client from deleting or rewriting its own history.
 
 - **Append-only server:** `homelab-backup-server` runs restic's rest-server with `--append-only` and `--private-repos`, listening on loopback behind nginx (ADR 0003), reachable only from LAN and tailnet clients. Each client authenticates with its own rest-server user from a sops-managed htpasswd file, and can only reach the repository named after that user. nginx adds no auth of its own, because rest-server must see the user name.
 - **Keys stay off zaza:** every repository has its own restic password. A client's password lives in that client's sops file and in `secrets/nika.yaml`; every password is also in the ph-only `secrets/recovery.yaml`. zaza holds only the htpasswd hashes and, once it backs itself up, its own repository's password.
@@ -19,4 +19,4 @@ zaza holds the homelab's backups even though Hermes, the agent, runs there as a 
 
 ## Known gap
 
-The owner accepted this gap: Hermes's key on zaza can log in as ph on nika, and ph's age key there decrypts every backup password. A compromised zaza can therefore reach the keys through nika. Closing it would mean removing Hermes's access to ph on nika.
+The owner accepted this gap: Hermes's key on zaza can log in as ph on nika. There ph's age key decrypts every backup password, ph's `docker` group gives root-equivalent access to nika's `/mnt/backup`, and ph's unencrypted `id_ed25519_pi` key logs in as ph, a passwordless sudoer, on vivi and lili. An agent on zaza can therefore decrypt every repository, including vivi's vault backup, delete nika's second copy, and become root on vivi and lili. Closing it would mean removing Hermes's access to ph on nika.
