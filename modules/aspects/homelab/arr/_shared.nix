@@ -1,42 +1,59 @@
 { self }:
-rec {
+{
   apps = [
     "sonarr"
     "radarr"
     "prowlarr"
   ];
 
-  logExcludes = dataDir: [
-    "${dataDir}/logs"
-    "${dataDir}/logs.db*"
-    "${dataDir}/Backups"
-    "${dataDir}/MediaCover"
-  ];
-
-  mediaWriter =
-    name:
-    { config, lib, ... }:
-    {
-      imports = [ self.modules.nixos.homelab-media-host ];
-
-      systemd.services.${name} = {
-        requires = [ "media-tree.service" ];
-        after = [ "media-tree.service" ];
-        unitConfig.RequiresMountsFor = [ config.homelab.mediaTree ];
-        serviceConfig.UMask = lib.mkForce "0002";
-      };
-    };
+  hardening = {
+    CapabilityBoundingSet = "";
+    NoNewPrivileges = true;
+    ProtectHome = true;
+    ProtectClock = true;
+    ProtectKernelLogs = true;
+    PrivateTmp = true;
+    PrivateDevices = true;
+    PrivateUsers = true;
+    ProtectKernelTunables = true;
+    ProtectKernelModules = true;
+    ProtectControlGroups = true;
+    RestrictSUIDSGID = true;
+    RemoveIPC = true;
+    ProtectHostname = true;
+    ProtectProc = "invisible";
+    RestrictAddressFamilies = [
+      "AF_INET"
+      "AF_INET6"
+      "AF_UNIX"
+    ];
+    RestrictNamespaces = true;
+    RestrictRealtime = true;
+    LockPersonality = true;
+    SystemCallArchitectures = "native";
+    SystemCallFilter = [
+      "@system-service"
+      "~@privileged"
+      "~@debug"
+      "~@mount"
+    ];
+  };
 
   servarr =
     {
       name,
-      database,
       writesMedia ? false,
     }:
     { config, lib, ... }:
     let
       cfg = config.services.${name};
       secret = "${name}_env";
+      logExcludes = [
+        "${cfg.dataDir}/logs"
+        "${cfg.dataDir}/logs.db*"
+        "${cfg.dataDir}/Backups"
+        "${cfg.dataDir}/MediaCover"
+      ];
     in
     {
       imports =
@@ -45,16 +62,19 @@ rec {
           homelab-backup-client
           sops
         ]
-        ++ lib.optional writesMedia (mediaWriter name);
+        ++ lib.optional writesMedia homelab-media-host;
 
-      homelab.backup = {
-        paths = [ "/var/lib/${name}" ];
-        exclude = logExcludes cfg.dataDir;
-        sqlite.${name} = {
-          path = "${cfg.dataDir}/${database}";
-          user = config.systemd.services.${name}.serviceConfig.User;
+      homelab = {
+        backup = {
+          paths = [ "/var/lib/${name}" ];
+          exclude = logExcludes;
+          sqlite.${name} = {
+            path = "${cfg.dataDir}/${name}.db";
+            user = config.systemd.services.${name}.serviceConfig.User;
+          };
         };
-      };
+      }
+      // lib.optionalAttrs writesMedia { mediaWriters = [ name ]; };
 
       sops.secrets.${secret} = {
         sopsFile = ../../../../secrets/${config.networking.hostName}-arr.yaml;

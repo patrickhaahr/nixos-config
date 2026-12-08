@@ -1,5 +1,6 @@
 { self, ... }:
 let
+  shared = import ./_shared.nix { inherit self; };
   uid = 903;
 in
 {
@@ -8,10 +9,7 @@ in
     {
       imports = [
         self.modules.nixos.homelab-flaresolverr
-        ((import ./_shared.nix { inherit self; }).servarr {
-          name = "prowlarr";
-          database = "prowlarr.db";
-        })
+        (shared.servarr { name = "prowlarr"; })
       ];
 
       users = {
@@ -29,40 +27,10 @@ in
           ln -sfnT ${./prowlarr-definitions} ${config.services.prowlarr.dataDir}/Definitions/Custom
         '';
 
-        prowlarr.serviceConfig = {
+        prowlarr.serviceConfig = shared.hardening // {
           DynamicUser = lib.mkForce false;
           User = "prowlarr";
           Group = "prowlarr";
-          CapabilityBoundingSet = "";
-          NoNewPrivileges = true;
-          ProtectHome = true;
-          ProtectClock = true;
-          ProtectKernelLogs = true;
-          PrivateTmp = true;
-          PrivateDevices = true;
-          PrivateUsers = true;
-          ProtectKernelTunables = true;
-          ProtectKernelModules = true;
-          ProtectControlGroups = true;
-          RestrictSUIDSGID = true;
-          RemoveIPC = true;
-          ProtectHostname = true;
-          ProtectProc = "invisible";
-          RestrictAddressFamilies = [
-            "AF_INET"
-            "AF_INET6"
-            "AF_UNIX"
-          ];
-          RestrictNamespaces = true;
-          RestrictRealtime = true;
-          LockPersonality = true;
-          SystemCallArchitectures = "native";
-          SystemCallFilter = [
-            "@system-service"
-            "~@privileged"
-            "~@debug"
-            "~@mount"
-          ];
         };
       };
     };

@@ -33,6 +33,8 @@ in
       config = {
         homelab.backup.paths = [ (lib.removeSuffix "/" cfg.profileDir) ];
 
+        homelab.mediaWriters = [ "qbittorrent" ];
+
         sops.secrets = lib.genAttrs (map secret credentials) (_: {
           sopsFile = ../../../../secrets/${config.networking.hostName}-qbittorrent.yaml;
           restartUnits = [ "qbittorrent.service" ];
@@ -121,20 +123,14 @@ in
           inherit (cfg) user group;
         };
 
-        systemd.services.qbittorrent = {
-          requires = [ "media-tree.service" ];
-          after = [ "media-tree.service" ];
-          unitConfig.RequiresMountsFor = [ tree ];
-          serviceConfig = {
-            UMask = "0002";
-            LoadCredential = map (name: "webui-${name}:${config.sops.secrets.${secret name}.path}") credentials;
-            ExecStartPre = lib.mkAfter (
-              map (
-                name:
-                "${lib.getExe pkgs.replace-secret} ${placeholder name} %d/webui-${name} ${profile}/config/qBittorrent.conf"
-              ) credentials
-            );
-          };
+        systemd.services.qbittorrent.serviceConfig = {
+          LoadCredential = map (name: "webui-${name}:${config.sops.secrets.${secret name}.path}") credentials;
+          ExecStartPre = lib.mkAfter (
+            map (
+              name:
+              "${lib.getExe pkgs.replace-secret} ${placeholder name} %d/webui-${name} ${profile}/config/qBittorrent.conf"
+            ) credentials
+          );
         };
 
         networking.firewall = {
@@ -193,14 +189,8 @@ in
           || !(lib.elem cfg.torrentingPort firewall.allowedUDPPorts)
         ) "${at}: the torrent port is not open"
         ++ lib.optional (
-          cfg.group != "media" || hostConfig.systemd.services.qbittorrent.serviceConfig.UMask != "0002"
-        ) "${at} does not write as group media with umask 0002"
-        ++ lib.optional (
-          (hostConfig.dataDisks.state or { }) != { }
-          && !(lib.any (state: state.path == lib.removeSuffix "/" cfg.profileDir) (
-            lib.attrValues hostConfig.dataDisks.state
-          ))
-        ) "${at}: the profile in ${cfg.profileDir} is not state on a data disk";
+          !lib.elem (lib.removeSuffix "/" cfg.profileDir) hostConfig.homelab.backup.paths
+        ) "${at}: the profile in ${cfg.profileDir} is not backed up";
 
       failures = lib.concatLists (lib.mapAttrsToList (host: h: problems host h.config) hosts);
     in

@@ -1,5 +1,6 @@
 { self, ... }:
 let
+  shared = import ./_shared.nix { inherit self; };
   uid = 905;
 in
 {
@@ -49,29 +50,12 @@ in
 
       systemd.services.seerr = {
         environment.HOST = "127.0.0.1";
-        serviceConfig = {
+        serviceConfig = shared.hardening // {
           DynamicUser = lib.mkForce false;
           User = "seerr";
           Group = "seerr";
           StateDirectoryMode = "0700";
           UMask = "0077";
-          CapabilityBoundingSet = "";
-          PrivateUsers = true;
-          ProtectProc = "invisible";
-          RestrictAddressFamilies = [
-            "AF_INET"
-            "AF_INET6"
-            "AF_UNIX"
-          ];
-          RestrictNamespaces = true;
-          LockPersonality = true;
-          SystemCallArchitectures = "native";
-          SystemCallFilter = [
-            "@system-service"
-            "~@privileged"
-            "~@debug"
-            "~@mount"
-          ];
         };
       };
     };

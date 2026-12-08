@@ -111,18 +111,9 @@
     { lib, pkgs, ... }:
     let
       config = self.nixosConfigurations.lili.config;
-      inherit (config.dataDisks.partitions.hdd) mountPoint;
       cert = config.security.acme.certs.${config.homelab.domain};
-      units = config.systemd.services;
       backupUnit = "postgresqlBackup-${config.services.immich.database.name}";
-      onHdd =
-        path:
-        let
-          bind = config.fileSystems.${path} or null;
-        in
-        bind != null && lib.elem mountPoint bind.depends;
-      requiresHdd =
-        unit: path: lib.elem path (lib.toList (units.${unit}.unitConfig.RequiresMountsFor or [ ]));
+      backupLocation = config.services.postgresqlBackup.location;
       machineLearningImage =
         self.nixosConfigurations.zaza.config.virtualisation.oci-containers.containers.immich-machine-learning.image;
       failures = lib.filter (failure: failure != "") [
@@ -134,16 +125,15 @@
           !lib.elem "immich.haahr.me" cert.extraDomainNames
         ) "immich.haahr.me is not in lili's certificate")
         (lib.optionalString (
-          !(onHdd config.services.immich.mediaLocation)
-          || !requiresHdd "immich-server" config.services.immich.mediaLocation
-        ) "Immich's mediaLocation is not on the HDD, or immich-server does not require it")
+          !lib.any (state: lib.hasPrefix "${state.path}/" config.services.postgresql.dataDir) (
+            lib.attrValues config.dataDisks.state
+          )
+        ) "PostgreSQL's ${config.services.postgresql.dataDir} is not under any data-disk state")
         (lib.optionalString (
-          !(onHdd "/var/lib/postgresql") || !requiresHdd "postgresql" "/var/lib/postgresql"
-        ) "PostgreSQL's state is not on the HDD, or postgresql does not require it")
-        (lib.optionalString (
-          !(onHdd config.services.postgresqlBackup.location)
-          || !requiresHdd backupUnit config.services.postgresqlBackup.location
-        ) "postgresqlBackup.location is not on the HDD, or ${backupUnit} does not require it")
+          !lib.elem backupLocation (
+            lib.toList (config.systemd.services.${backupUnit}.unitConfig.RequiresMountsFor or [ ])
+          )
+        ) "${backupUnit} does not require ${backupLocation}")
       ];
     in
     {

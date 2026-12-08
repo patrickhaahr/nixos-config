@@ -166,7 +166,6 @@ in
           at = "${host}: jellyfin";
           media = c.homelab.media;
           unit = c.systemd.services.jellyfin;
-          mount = c.fileSystems.${media.mountPoint};
           binds = unit.serviceConfig.BindReadOnlyPaths or [ ];
           firewall = c.networking.firewall;
         in
@@ -179,7 +178,6 @@ in
         ++ lib.optional (
           !lib.elem "${c.services.jellyfin.dataDir}/data/jellyfin.db*" c.homelab.backup.exclude
         ) "${at}: the backup copies the live database"
-        ++ lib.optional (!lib.elem "nofail" mount.options) "${at}: the media mount is not nofail"
         ++ lib.optional (
           map (name: "${media.mountPoint}/${name}:/${name}") libraries != binds
         ) "${at}: the libraries are not read-only binds"

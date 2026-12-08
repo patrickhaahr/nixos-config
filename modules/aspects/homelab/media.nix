@@ -35,6 +35,12 @@ in
         description = "Media tree on the media host: what it exports, and where its `media` group writes.";
       };
 
+      options.homelab.mediaWriters = lib.mkOption {
+        type = lib.types.listOf lib.types.str;
+        default = [ ];
+        description = "Services that write into the media tree as group `media`: each requires the tree and writes with umask 0002.";
+      };
+
       config = {
         users.groups.media.gid = 910;
 
@@ -122,7 +128,13 @@ in
               ExecStart = "${config.systemd.package}/bin/systemctl start --no-block nfs-server.service";
             };
           };
-        };
+        }
+        // lib.genAttrs config.homelab.mediaWriters (_: {
+          requires = [ "media-tree.service" ];
+          after = [ "media-tree.service" ];
+          unitConfig.RequiresMountsFor = [ mediaTree ];
+          serviceConfig.UMask = lib.mkForce "0002";
+        });
       };
     };
 
@@ -135,18 +147,6 @@ in
       key = "homelab-media";
 
       options.homelab.media = {
-        host = lib.mkOption {
-          type = lib.types.str;
-          default = "lili";
-          description = "MagicDNS name of the host that exports the media tree.";
-        };
-
-        exportPath = lib.mkOption {
-          type = lib.types.path;
-          default = mediaTree;
-          description = "Media tree on the media host.";
-        };
-
         mountPoint = lib.mkOption {
           type = lib.types.path;
           default = "/mnt/media";
@@ -165,7 +165,7 @@ in
       config.boot.kernelModules = [ "nfsv4" ];
 
       config.fileSystems.${cfg.mountPoint} = {
-        device = "${cfg.host}:${cfg.exportPath}";
+        device = "lili:${mediaTree}";
         fsType = "nfs4";
         options = [
           "nfsvers=4.2"
@@ -265,7 +265,20 @@ in
         ++ lib.optional (
           !(hostConfig.fileSystems ? ${disk})
           || !(lib.elem diskMount hostConfig.systemd.services.nfs-server.bindsTo)
-        ) "${at}: nfs-server does not require the mount at ${disk}";
+        ) "${at}: nfs-server does not require the mount at ${disk}"
+        ++ lib.concatMap (
+          name:
+          let
+            unit = hostConfig.systemd.services.${name};
+          in
+          lib.optional (
+            unit.serviceConfig.Group or null != "media" || unit.serviceConfig.UMask or null != "0002"
+          ) "${host}: ${name} does not write as group media with umask 0002"
+          ++ lib.optional (
+            !lib.elem tree (lib.toList (unit.unitConfig.RequiresMountsFor or [ ]))
+            || !lib.elem "media-tree.service" unit.requires
+          ) "${host}: ${name} does not require the media tree"
+        ) hostConfig.homelab.mediaWriters;
 
       failures = lib.concatLists (
         lib.mapAttrsToList (host: h: clientProblems host h.config) (withHomelab "media")

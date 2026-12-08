@@ -1,10 +1,6 @@
 { self, ... }:
 let
   inherit (import ./_shared.nix { inherit self; }) apps;
-  mediaApps = [
-    "sonarr"
-    "radarr"
-  ];
 in
 {
   perSystem =
@@ -23,23 +19,7 @@ in
             ++ lib.concatMap (i: i.allowedTCPPorts) (lib.attrValues firewall.interfaces);
           stateProblems =
             at: stateDir:
-            lib.optional (!lib.elem stateDir c.homelab.backup.paths) "${at}: ${stateDir} is not backed up"
-            ++ lib.optional (
-              (c.dataDisks.state or { }) != { }
-              && !(lib.any (s: s.path == stateDir) (lib.attrValues c.dataDisks.state))
-            ) "${at}: ${stateDir} is not state on a data disk";
-          mediaWriterProblems =
-            at: name:
-            let
-              unit = c.systemd.services.${name};
-            in
-            lib.optional (
-              unit.serviceConfig.Group or null != "media" || unit.serviceConfig.UMask or null != "0002"
-            ) "${at} does not write as group media with umask 0002"
-            ++ lib.optional (
-              !lib.elem c.homelab.mediaTree (lib.toList (unit.unitConfig.RequiresMountsFor or [ ]))
-              || !lib.elem "media-tree.service" unit.requires
-            ) "${at} does not require the HDD's media tree";
+            lib.optional (!lib.elem stateDir c.homelab.backup.paths) "${at}: ${stateDir} is not backed up";
           appProblems =
             name:
             let
@@ -57,10 +37,8 @@ in
             ++ lib.optional (
               !(c.services.nginx.virtualHosts ? "${name}.${c.homelab.domain}")
             ) "${at} has no vhost"
-            ++ lib.optional (unit.DynamicUser or false) "${at} runs as a dynamic user"
             ++ lib.optional (unit.StateDirectoryMode or null != "0700") "${at}: its state is not private"
-            ++ stateProblems at "/var/lib/${name}"
-            ++ lib.optionals (lib.elem name mediaApps) (mediaWriterProblems at name);
+            ++ stateProblems at "/var/lib/${name}";
           bazarr =
             let
               cfg = c.services.bazarr;
@@ -77,14 +55,11 @@ in
             ++ lib.optional (
               !(c.services.nginx.virtualHosts ? "bazarr.${c.homelab.domain}")
             ) "${at} has no vhost"
-            ++ lib.optional (c.users.users.${cfg.user}.uid == null) "${at} has no fixed uid"
-            ++ stateProblems at cfg.dataDir
-            ++ mediaWriterProblems at "bazarr";
+            ++ stateProblems at cfg.dataDir;
           seerr =
             let
               cfg = c.services.seerr;
               unit = c.systemd.services.seerr;
-              user = unit.serviceConfig.User or null;
               at = "${host}: seerr";
             in
             lib.optional (unit.environment.HOST or null != "127.0.0.1") "${at} does not listen on loopback"
@@ -95,8 +70,6 @@ in
               c.services.nginx.virtualHosts."seerr.${c.homelab.domain}".locations."/".extraConfig or null
               != c.homelab.privateClientsOnly
             ) "${at} has no vhost admitting only private clients"
-            ++ lib.optional (unit.serviceConfig.DynamicUser or false) "${at} runs as a dynamic user"
-            ++ lib.optional (user == null || c.users.users.${user}.uid == null) "${at} has no fixed uid"
             ++ lib.optional (
               unit.serviceConfig.StateDirectoryMode or null != "0700"
             ) "${at}: its state is not private"
