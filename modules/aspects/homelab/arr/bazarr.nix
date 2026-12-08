@@ -5,7 +5,7 @@ let
 in
 {
   flake.modules.nixos.homelab-bazarr =
-    { config, pkgs, ... }:
+    { config, ... }:
     let
       cfg = config.services.bazarr;
       origin = "http://127.0.0.1:${toString cfg.listenPort}";
@@ -35,9 +35,6 @@ in
         bazarr = {
           enable = true;
           group = "media";
-          package = pkgs.bazarr.overrideAttrs (old: {
-            patches = (old.patches or [ ]) ++ [ ./bazarr-jellyfin-media-folders.patch ];
-          });
         };
 
         nginx.virtualHosts."bazarr.${config.homelab.domain}".locations."/" = {

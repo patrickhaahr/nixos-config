@@ -101,10 +101,6 @@ in
                 "char-nvidia-uvm rw"
               ];
               BindReadOnlyPaths = map (name: "${media.mountPoint}/${name}:/${name}") libraries;
-              BindPaths = [
-                "${cfg.dataDir}:/config"
-                "${cfg.cacheDir}:/cache"
-              ];
             };
           };
 
