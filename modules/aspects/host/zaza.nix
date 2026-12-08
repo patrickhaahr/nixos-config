@@ -19,7 +19,6 @@
       self.modules.nixos.homelab-immich-machine-learning
       self.modules.nixos.homelab-jellyfin
       self.modules.nixos.homelab-librespeed
-      self.modules.nixos.homelab-media
       self.modules.nixos.homelab-prometheus
       self.modules.nixos.homelab-searxng
       self.modules.nixos.homelab-proxy

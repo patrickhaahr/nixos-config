@@ -3,17 +3,13 @@
   flake.overlays.lili-latest-packages =
     _final: prev:
     let
-      latest = import inputs.nixpkgs {
-        inherit (prev.stdenv.hostPlatform) system;
-        config.allowUnfree = true;
-      };
+      latest = import inputs.nixpkgs { inherit (prev.stdenv.hostPlatform) system; };
     in
     prev.lib.genAttrs [
       "bazarr"
       "forgejo"
       "homepage-dashboard"
       "immich"
-      "immich-machine-learning"
       "postgresql_18"
       "prowlarr"
       "qbittorrent-nox"

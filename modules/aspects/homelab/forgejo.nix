@@ -49,10 +49,11 @@
 
       users = {
         users.git = {
+          uid = 900;
           isSystemUser = true;
           group = "git";
         };
-        groups.git = { };
+        groups.git.gid = 900;
       };
 
       services.forgejo = {

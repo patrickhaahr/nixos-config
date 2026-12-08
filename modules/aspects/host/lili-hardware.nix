@@ -118,7 +118,5 @@
         redis-immich.disk = "hdd";
       };
     };
-    users.users.git.uid = 900;
-    users.groups.git.gid = 900;
   };
 }
