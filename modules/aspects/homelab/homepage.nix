@@ -17,6 +17,8 @@
           layout = {
             Media = { };
             Infrastructure = { };
+            Monitoring = { };
+            Home = { };
             Utilities = { };
             Development = { };
           };
@@ -51,6 +53,48 @@
                   description = "Media server";
                 };
               }
+              {
+                Seerr = {
+                  href = "https://seerr.${config.homelab.domain}";
+                  icon = "seerr.png";
+                  description = "Requests";
+                };
+              }
+              {
+                Sonarr = {
+                  href = "https://sonarr.${config.homelab.domain}";
+                  icon = "sonarr.png";
+                  description = "Shows";
+                };
+              }
+              {
+                Radarr = {
+                  href = "https://radarr.${config.homelab.domain}";
+                  icon = "radarr.png";
+                  description = "Movies";
+                };
+              }
+              {
+                Prowlarr = {
+                  href = "https://prowlarr.${config.homelab.domain}";
+                  icon = "prowlarr.png";
+                  description = "Indexers";
+                };
+              }
+              {
+                Bazarr = {
+                  href = "https://bazarr.${config.homelab.domain}";
+                  icon = "bazarr.png";
+                  description = "Subtitles";
+                };
+              }
+              {
+                qBittorrent = {
+                  href = "https://qbittorrent.${config.homelab.domain}";
+                  icon = "qbittorrent.png";
+                  description = "Downloads";
+                };
+              }
             ];
           }
           {
@@ -72,19 +116,62 @@
             ];
           }
           {
+            Monitoring = [
+              {
+                Grafana = {
+                  href = "https://grafana.${zazaDomain}";
+                  icon = "grafana.png";
+                  description = "Dashboards and alerts";
+                };
+              }
+              {
+                Prometheus = {
+                  href = "https://prometheus.${zazaDomain}";
+                  icon = "prometheus.png";
+                  description = "Metrics";
+                };
+              }
+              {
+                Wazuh = {
+                  href = "https://wazuh.${zazaDomain}";
+                  icon = "wazuh.png";
+                  description = "Security monitoring";
+                };
+              }
+              {
+                ntfy = {
+                  href = "https://ntfy.${zazaDomain}";
+                  icon = "ntfy.png";
+                  description = "Alert notifications, tailnet only";
+                };
+              }
+              {
+                Speedtest = {
+                  href = "https://speedtest.${zazaDomain}";
+                  icon = "librespeed.png";
+                  description = "Network speed test";
+                };
+              }
+            ];
+          }
+          {
+            Home = [
+              {
+                OpenHome = {
+                  href = "https://openhome.haahr.me";
+                  icon = "home-assistant.png";
+                  description = "Home automation API";
+                };
+              }
+            ];
+          }
+          {
             Utilities = [
               {
                 SearXNG = {
                   href = "https://searxng.${zazaDomain}";
                   icon = "searxng.png";
                   description = "Search";
-                };
-              }
-              {
-                qBittorrent = {
-                  href = "https://qbittorrent.${config.homelab.domain}";
-                  icon = "qbittorrent.png";
-                  description = "Downloads";
                 };
               }
               {
@@ -108,15 +195,15 @@
               {
                 Hermes = {
                   href = "https://hermes.${zazaDomain}";
-                  icon = "si-openai.svg";
+                  icon = "mdi-robot";
                   description = "Agent gateway";
                 };
               }
               {
-                OpenHome = {
-                  href = "https://openhome.haahr.me";
-                  icon = "home-assistant.png";
-                  description = "Home automation API";
+                "T3 Code" = {
+                  href = "https://t3code.${zazaDomain}";
+                  icon = "mdi-console";
+                  description = "Coding agents";
                 };
               }
             ];
@@ -135,9 +222,40 @@
   perSystem =
     { lib, pkgs, ... }:
     let
-      config = self.nixosConfigurations.lili.config;
+      hosts = self.nixosConfigurations;
+      config = hosts.lili.config;
+      domain = host: hosts.${host}.config.homelab.domain;
       port = config.services.homepage-dashboard.listenPort;
       firewall = config.networking.firewall;
+      dashboard = config.services.homepage-dashboard;
+      vhosts = lib.unique (
+        lib.concatMap (host: lib.attrNames host.config.services.nginx.virtualHosts) (
+          lib.attrValues (lib.filterAttrs (_: host: host.config.services.nginx.enable) hosts)
+        )
+      );
+      linked = lib.concatMap (
+        group:
+        lib.concatMap (
+          entries:
+          map (
+            entry:
+            lib.head (lib.splitString "/" (lib.removePrefix "https://" (lib.head (lib.attrValues entry)).href))
+          ) entries
+        ) (lib.attrValues group)
+      ) dashboard.services;
+      unlinked = [
+        "homepage.${domain "lili"}"
+        "immich.${domain "lili"}"
+        "openhome.${domain "lili"}"
+        "node-exporter.${domain "lili"}"
+        "node-exporter.${domain "zaza"}"
+        "backup.${domain "zaza"}"
+        "immich-ml.${domain "zaza"}"
+        "hermes-api.${domain "zaza"}"
+        "firecrawl.${domain "zaza"}"
+        "dns.haahr.me"
+        "dns.${domain "vivi"}"
+      ];
       failures =
         lib.optional (
           config.systemd.services.homepage-dashboard.environment.HOSTNAME != "127.0.0.1"
@@ -149,7 +267,18 @@
         ++ lib.optional (
           config.services.nginx.virtualHosts."homepage.${config.homelab.domain}".locations."/".extraConfig
           != config.homelab.privateClientsOnly
-        ) "homepage admits more than private clients";
+        ) "homepage admits more than private clients"
+        ++ map (vhost: "homepage neither links nor leaves out ${vhost}") (
+          lib.subtractLists (linked ++ unlinked) vhosts
+        )
+        ++ map (name: "homepage names ${name}, which no host serves") (
+          lib.subtractLists vhosts (linked ++ unlinked)
+        )
+        ++ map (group: "homepage's group ${group} is not in its layout") (
+          lib.subtractLists (lib.attrNames dashboard.settings.layout) (
+            lib.concatMap lib.attrNames dashboard.services
+          )
+        );
     in
     {
       checks = lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
