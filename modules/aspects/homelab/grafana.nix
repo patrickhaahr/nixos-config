@@ -39,6 +39,7 @@ _: {
             }
             {
               name = "Prometheus";
+              uid = "prometheus";
               type = "prometheus";
               url = "http://127.0.0.1:${toString config.services.prometheus.port}";
             }

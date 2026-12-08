@@ -12,8 +12,12 @@
       self.modules.nixos.nix-ld
       self.modules.nixos.android-emulator
       self.modules.nixos.home-manager
+      self.modules.nixos.homelab-alerting
+      self.modules.nixos.homelab-backup-server
       self.modules.nixos.homelab-firecrawl
       self.modules.nixos.homelab-grafana
+      self.modules.nixos.homelab-immich-machine-learning
+      self.modules.nixos.homelab-jellyfin
       self.modules.nixos.homelab-librespeed
       self.modules.nixos.homelab-prometheus
       self.modules.nixos.homelab-searxng

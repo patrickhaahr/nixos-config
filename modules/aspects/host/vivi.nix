@@ -9,6 +9,7 @@
       vivi-hardware
       binary-cache
       homelab-dns-over-https
+      homelab-node-exporter
       homelab-proxy
       homelab-vaultwarden
       identity-ph-vivi

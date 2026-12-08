@@ -1,4 +1,5 @@
-_: {
+{ self, ... }:
+{
   flake.modules.nixos.zaza-hardware =
     {
       config,
@@ -10,7 +11,16 @@ _: {
     {
       imports = [
         (modulesPath + "/installer/scan/not-detected.nix")
+        self.modules.nixos.data-disks
       ];
+      dataDisks.partitions = {
+        backup.mountPoint = "/mnt/backup";
+        dev = {
+          mountPoint = "${config.users.users.hermes.home}/dev";
+          owner = "hermes";
+          options = [ "compress=zstd" ];
+        };
+      };
       boot = {
         initrd = {
           availableKernelModules = [
@@ -34,17 +44,19 @@ _: {
         kernelModules = [ "kvm-intel" ];
         extraModulePackages = [ ];
       };
-      fileSystems."/" = {
-        device = "/dev/mapper/luks-4b887d46-af7b-4153-9105-3f9286df520d";
-        fsType = "ext4";
-      };
-      fileSystems."/boot" = {
-        device = "/dev/disk/by-uuid/6348-8E7C";
-        fsType = "vfat";
-        options = [
-          "fmask=0077"
-          "dmask=0077"
-        ];
+      fileSystems = {
+        "/" = {
+          device = "/dev/mapper/luks-4b887d46-af7b-4153-9105-3f9286df520d";
+          fsType = "ext4";
+        };
+        "/boot" = {
+          device = "/dev/disk/by-uuid/6348-8E7C";
+          fsType = "vfat";
+          options = [
+            "fmask=0077"
+            "dmask=0077"
+          ];
+        };
       };
       swapDevices = [
         {

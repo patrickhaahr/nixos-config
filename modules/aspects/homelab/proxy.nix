@@ -10,6 +10,10 @@
     }:
     let
       inherit (config.homelab) domain;
+      zone = "haahr.me";
+      keptNames = lib.filter (name: lib.hasSuffix ".${zone}" name && !lib.hasSuffix ".${domain}" name) (
+        lib.attrNames config.services.nginx.virtualHosts
+      );
       propagationWaitFlag =
         if lib.versionAtLeast pkgs.lego.version "5" then
           "--dns.propagation.wait"
@@ -22,7 +26,7 @@
       options.homelab = {
         domain = lib.mkOption {
           type = lib.types.str;
-          default = "${config.networking.hostName}.haahr.me";
+          default = "${config.networking.hostName}.${zone}";
           readOnly = true;
           description = "Domain under which this host's homelab services are named, covered by its wildcard certificate.";
         };
@@ -62,6 +66,7 @@
           defaults.email = lib.mkDefault "traefik@haahr.me";
           certs.${domain} = {
             domain = "*.${domain}";
+            extraDomainNames = keptNames;
             dnsProvider = "cloudflare";
 
             extraLegoFlags = [

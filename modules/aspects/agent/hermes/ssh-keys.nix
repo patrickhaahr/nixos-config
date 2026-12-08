@@ -60,6 +60,12 @@
           IdentitiesOnly yes
           StrictHostKeyChecking accept-new
 
+        Host lili
+          User hermes
+          IdentityFile ~/.ssh/id_ed25519_hermes_hosts
+          IdentitiesOnly yes
+          StrictHostKeyChecking accept-new
+
         Host router
           User root
           IdentityFile ~/.ssh/id_ed25519_hermes_hosts

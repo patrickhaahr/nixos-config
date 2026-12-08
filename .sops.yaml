@@ -4,6 +4,7 @@ keys:
   - &nika-host age1vyh9hyk9f7meyyqxlvjlr5v4h7045skv8nrghw363zzvy9n58uqqka9hug
   - &hermes age1w8kuwqr6qmx2wwfd2djhr52g9m82ut5x7fmm0e47mc4jfxjkg5wqv8twa8
   - &vivi age1jdjktt9a6u25e7rndepn84w8w74u63a2pglv03u4mpu0ytphssvs27w85p
+  - &lili age1l7h0rywz8fer3w4qky2u58nvuy40d7dkksvaj78nqhuhsgl9cyhs7tc8gj
 
 creation_rules:
   # Hermes bootstrap secrets (SSH keys + the hermes age key itself):
@@ -35,6 +36,24 @@ creation_rules:
       - age:
           - *nika
           - *vivi
+  # lili's secrets (one file per service allowed): decryptable by ph and
+  # lili's host key only, never zaza's.
+  - path_regex: secrets/lili(-[a-z]+)?\.yaml$
+    key_groups:
+      - age:
+          - *nika
+          - *lili
+  # lili's HDD LUKS header backup, ph only, never a host key.
+  - path_regex: secrets/lili-hdd-luks-header\.img$
+    key_groups:
+      - age:
+          - *nika
+  # Offline recovery material (LUKS recovery passphrases, restic
+  # passwords): ph only, never a host key.
+  - path_regex: secrets/recovery\.yaml$
+    key_groups:
+      - age:
+          - *nika
   - path_regex: secrets/.*\.yaml$
     key_groups:
       - age:
