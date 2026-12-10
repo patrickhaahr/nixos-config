@@ -58,6 +58,7 @@
       self.modules.nixos.claude-desktop
       self.modules.nixos.artcraft
       self.modules.nixos.rpi-imager
+      self.modules.nixos.roblox
     ];
 
     networking.networkmanager.enable = true;
