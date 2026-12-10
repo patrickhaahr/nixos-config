@@ -1,8 +1,8 @@
 { lib, ... }:
 let
-  version = "0.7.0";
+  version = "0.8.0";
   artifact = "LearnHarness-${version}-x86_64.AppImage";
-  hash = "sha256-dyteBNOAy+inKnXb/yaa62pH9NRFJxGx2oBZqHIGdhM=";
+  hash = "sha256-r3ibkQGXV3fXKaoE120msGuNsU86vNiuoVhVfGFPoLo=";
 in
 {
   flake.modules.nixos.learnharness =

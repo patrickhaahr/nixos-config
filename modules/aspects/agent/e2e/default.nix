@@ -7,11 +7,11 @@
       packages = [
         {
           name = "e2e";
-          version = "0.26.0";
+          version = "0.26.1";
         }
         {
           name = "@e2e-dev/web";
-          version = "0.17.1";
+          version = "0.17.2";
         }
       ];
       workspaces = [ "@e2e-dev/core" ] ++ map (package: package.name) packages;
@@ -24,7 +24,7 @@
           owner = "e2e-inc";
           repo = "e2e";
           tag = "e2e@${finalAttrs.version}";
-          hash = "sha256-azr7ajf7erVCuapLwDECsd+kjTTcJvtVRuVBRxBZtcc=";
+          hash = "sha256-Jk1O+h9173F9yCs5xgQY69UeO4grD51LyAZ4stOsiqQ=";
         };
         pnpmWorkspaces = workspaces;
         pnpmDeps = pkgs.fetchPnpmDeps {
@@ -36,7 +36,7 @@
             ;
           inherit pnpm;
           fetcherVersion = 4;
-          hash = "sha256-NuaxgzqfkUeQtWjud0tJCEPm6UaFNBlfGYpdDV/7Kmk=";
+          hash = "sha256-2B65pxHMbqhIpHIXoMjFfQN3OG9sPP7u0ZU7D6wwE64=";
         };
         nativeBuildInputs = [
           pkgs.nodejs_22
