@@ -1,8 +1,24 @@
 {
   flake.modules.nixos.roblox =
-    { pkgs, ... }:
+    { pkgs, lib, ... }:
+    let
+      studioMcp = pkgs.writeShellApplication {
+        name = "roblox-studio-mcp";
+        runtimeInputs = [ pkgs.gnugrep ];
+        text = ''
+          wine_bin=$(grep -aom1 '/nix/store/[a-z0-9]\{32\}-wine64-[^/:]*/bin' ${lib.getExe pkgs.vinegar})
+          appdata="''${XDG_DATA_HOME:-$HOME/.local/share}/vinegar/appdata"
+          export WINEPREFIX="''${XDG_DATA_HOME:-$HOME/.local/share}/vinegar/prefixes/studio"
+          export WINEDEBUG=-all
+          exec "$wine_bin/wine" cmd /c "Z:''${appdata//\//\\}\\Roblox\\mcp.bat" "$@"
+        '';
+      };
+    in
     {
-      environment.systemPackages = [ pkgs.vinegar ];
+      environment.systemPackages = [
+        pkgs.vinegar
+        studioMcp
+      ];
 
       services.flatpak.enable = true;
       systemd.services.flatpak-sober = {
