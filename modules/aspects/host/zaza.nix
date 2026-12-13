@@ -28,6 +28,7 @@
       self.modules.nixos.agent-hermes-host
       self.modules.nixos.openhome
       self.modules.nixos.nvidia
+      self.modules.nixos.roblox-headless
       self.modules.nixos.nix-maintenance
       self.modules.nixos.binary-cache-server
       self.modules.nixos.canary

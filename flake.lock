@@ -100,11 +100,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796886158,
-        "narHash": "sha256-a7jqMHpJYmRSvjOqGH5ZzcjO2WmNrLMABEBN6OgCwEA=",
+        "lastModified": 1797065657,
+        "narHash": "sha256-qrp0u58BKRbG3cL3d+2E/JCypGy4bJWe0Oy6hkGdi1E=",
         "owner": "omarcresp",
         "repo": "cliproxyapi-flake",
-        "rev": "ba15412b14e7e7d85f74bd52742536cecde8a53c",
+        "rev": "f085a83051c090a27b3ab76975e0990b35a28d87",
         "type": "github"
       },
       "original": {
@@ -321,16 +321,16 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1796719243,
-        "narHash": "sha256-DAvIGKmC5QLYesRq8jNy/gkuBkl+O+XkZoCOc0BXlRo=",
+        "lastModified": 1797103447,
+        "narHash": "sha256-2XYBOnBEwAYBLmZXxG7s+FBCuswbtF1jMwaIpisqTNM=",
         "owner": "NousResearch",
         "repo": "hermes-agent",
-        "rev": "2e0157dd930767521e3f9ed1a7f61a7b59a0576d",
+        "rev": "0d1146454c1f98757ec420f14ab480c29dc8367e",
         "type": "github"
       },
       "original": {
         "owner": "NousResearch",
-        "ref": "v1.0.0",
+        "ref": "v1.0.3",
         "repo": "hermes-agent",
         "type": "github"
       }
@@ -483,11 +483,11 @@
         "systems": "systems_3"
       },
       "locked": {
-        "lastModified": 1796892309,
-        "narHash": "sha256-wXvZDH4OY4dFYOuGhD0nlzorXDypJL15cLWxl8DyA7U=",
+        "lastModified": 1797070823,
+        "narHash": "sha256-/B+y7dI1eHfbuZ7MEiYqpQCgeBhGR4QiaCD9+ceXsrM=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "e641f80b4ed274d2eafaadef87d9fa8590edd6a0",
+        "rev": "58a16a31ac76f5b75393c8351f836236ea570650",
         "type": "github"
       },
       "original": {
