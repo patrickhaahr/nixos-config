@@ -17,6 +17,7 @@
       homelab-media-host
       homelab-node-exporter
       homelab-openhome
+      homelab-openhome-power
       homelab-prowlarr
       homelab-proxy
       homelab-qbittorrent

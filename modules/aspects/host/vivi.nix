@@ -10,6 +10,7 @@
       binary-cache
       homelab-dns-over-https
       homelab-node-exporter
+      homelab-openhome-power
       homelab-proxy
       homelab-vaultwarden
       identity-ph-vivi

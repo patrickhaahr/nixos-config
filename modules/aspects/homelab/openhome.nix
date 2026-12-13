@@ -76,7 +76,9 @@
         };
         serviceConfig = {
           LoadCredential = map (name: "${name}:${config.sops.secrets."openhome_power_${name}".path}") [
+            "lili"
             "nika"
+            "vivi"
             "zaza"
             "known_hosts"
           ];
@@ -90,7 +92,9 @@
       sops.secrets = {
         openhome_lichess = apiSecret;
         openhome_power_env = apiSecret;
+        openhome_power_lili = apiSecret;
         openhome_power_nika = apiSecret;
+        openhome_power_vivi = apiSecret;
         openhome_power_zaza = apiSecret;
         openhome_power_known_hosts = apiSecret;
         openhome_env = {

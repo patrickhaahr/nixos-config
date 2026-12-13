@@ -8,7 +8,11 @@ _: {
     }:
     let
       user = "openhome-power";
+      isLocal = config.networking.hostName == "lili";
+      source = lib.optionalString isLocal ''from="127.0.0.1",'';
       keys = {
+        lili = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILJm1+MksTSAEDQY/mf29HDvLA0w1C1yEGsS28pTVI8A openhome-power-lili";
+        vivi = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMdRLjeL23fiSltr4Mn+XxOn5QDcQWgl1CrljgJDbbZu openhome-power-vivi";
         nika = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOsuAt/Z7Zhk8egAFcUjUK+X2jDKrE2lYgjFEJUqgSSx openhome-power-nika";
         zaza = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAbsPP+Rxa/33adVt2wUBMA3oC68raz901a8dAtuj0s3 openhome-power-zaza";
       };
@@ -17,7 +21,7 @@ _: {
       args = action: [
         "--quiet"
         "--collect"
-        "--on-active=3s"
+        "--on-active=${if isLocal then "6s" else "3s"}"
         "--unit=openhome-power"
         "${systemd}/bin/systemctl"
         action
@@ -39,10 +43,11 @@ _: {
         group = user;
         shell = pkgs.bash;
         openssh.authorizedKeys.keys = [
-          ''restrict,command="${dispatch}" ${keys.${config.networking.hostName}}''
+          ''${source}restrict,command="${dispatch}" ${keys.${config.networking.hostName}}''
         ];
       };
       services.openssh.settings.AllowUsers = [ user ];
+      security.doas.enable = true;
       security.doas.extraRules =
         map
           (action: {
