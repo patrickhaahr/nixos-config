@@ -63,7 +63,10 @@
         groups.openhome.gid = 906;
       };
 
-      systemd.services.openhome-api.environment.LICHESS_RATED = "true";
+      systemd.services.openhome-api.environment = {
+        LICHESS_RATED = "true";
+        NOOP_STEPS_PER_MOTION = "1.421298628376548";
+      };
       systemd.services.openhome-api.serviceConfig.EnvironmentFile = lib.mkAfter [
         config.sops.secrets.openhome_lichess.path
       ];
