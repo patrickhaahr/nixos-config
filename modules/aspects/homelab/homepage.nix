@@ -239,6 +239,13 @@
                   description = "Coding agents";
                 };
               }
+              {
+                Executor = {
+                  href = "https://executor.${zazaDomain}";
+                  icon = "mdi-connection";
+                  description = "MCP connectors";
+                };
+              }
             ];
           }
         ];
