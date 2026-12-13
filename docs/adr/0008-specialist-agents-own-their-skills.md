@@ -1,5 +1,7 @@
 # Specialist agents own their skills
 
+Superseded by [ADR 0015](0015-general-purpose-agents.md).
+
 A specialist agent carries skills and MCP servers that no other agent sees, because every installed skill's description and every MCP tool's schema costs context on every turn in every harness, and a domain pack like the 94 Blender skills or fal's media tools is useless outside its domain. Bundles are listed in `agents/skill-sources/bundles.nix` by bundle name, so several repos can feed one bundle; they are fetched and locked like skills and never merged into `~/.agents/skills`. Bundling clears `disable-model-invocation`, because a specialist works from a brief with no human to type a skill's slash command. `agent-skills` pairs each role prompt in `agents/specialists/<name>.md` with its bundle, if any, as `config.lib.agents.specialists.<name>`.
 
 - A specialist is an `agents.specialists.<name>` entry (the `specialists` aspect), declared in the aspect of the app it drives: `blender`, `kaigen-studio` and `e2e` (qa) declare theirs, and `agent-specialists` holds those with no app aspect (media, cloudflare, ui). Its `harnesses` say what runs it, Pi alone by default; `pi-specialists`, `claude-specialists` and `antigravity-specialists` each turn the same entry into a launcher and a T3 instance. On Pi it becomes the command `pi-<name>`: Pi run as the main agent with only its bundle (`--no-skills --skill`), its tools, its role prompt, no context files or prompt templates, and its own agent directory `~/.pi/specialists/<name>`.

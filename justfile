@@ -139,7 +139,6 @@ update *inputs:
     just update-hermes
     just update-osu
     just update-eac
-    just update-kaigen
     just update-learnharness
     just update-wazuh
     just update-images
@@ -210,7 +209,7 @@ update-flake *inputs:
     export NIX_CONFIG="${NIX_CONFIG}"$'\n'"extra-access-tokens = github.com=$token"
     exec nix flake update "$@" --flake {{ flake }}
 
-# Pin the skill repos in agents/skill-sources/{sources,bundles}.nix to their default
+# Pin the skill repos in agents/skill-sources/{sources,libraries}.nix to their default
 # branch heads and rewrite sources.lock.json. Pass owner/repo slugs to bump only
 # those; other entries keep their pins. Repos no longer listed are dropped.
 [group('dev')]
@@ -221,7 +220,7 @@ update-skills *repos:
     set -euo pipefail
     dir="{{ justfile_directory() }}/agents/skill-sources"
     lock="$dir/sources.lock.json"
-    spec="$(nix eval --json --impure --expr "import \"$dir/sources.nix\" // import \"$dir/bundles.nix\"")"
+    spec="$(nix eval --json --impure --expr "import \"$dir/sources.nix\" // import \"$dir/libraries.nix\"")"
     prefetch="$(nix build --no-link --print-out-paths nixpkgs#nix-prefetch-git)/bin/nix-prefetch-git"
     new='{}'
     for slug in $(jq -r 'keys[]' <<<"$spec"); do
@@ -318,33 +317,6 @@ update-browser-use:
     (cd "$workdir" && nix shell nixpkgs#uv -c uv lock --python 3.12)
     cp "$workdir/uv.lock" "$aspect/uv.lock"
     echo "browser-use $current -> $latest"
-
-# Refresh Kaigen CLI and Studio versions and checksums from the vendor's
-# install.sh (Linux) and studio.sh, including pins for an unchanged version.
-[group('dev')]
-[no-exit-message]
-update-kaigen:
-    #!/usr/bin/env bash
-    set -euo pipefail
-    aspect="{{ justfile_directory() }}/modules/aspects/desktop/kaigen-studio.nix"
-    script="$(curl -fsSL https://api.kaigen3d.com/studio.sh)"
-    latest="$(sed -n 's/^VERSION="\([^"]*\)"/\1/p' <<<"$script")"
-    studio_sha="$(sed -n 's/^STUDIO_SHA512="\([^"]*\)"/\1/p' <<<"$script")"
-    icon_sha="$(sed -n 's/^ICON_SHA512="\([^"]*\)"/\1/p' <<<"$script")"
-    cli_script="$(curl -fsSL https://api.kaigen3d.com/install.sh)"
-    cli_latest="$(sed -n '/^  Linux)/,/^    ;;/s/^    VERSION="\([^"]*\)"$/\1/p' <<<"$cli_script")"
-    cli_sha="$(sed -n '/^  Linux)/,/^    ;;/s/^    SHA512="\([^"]*\)"$/\1/p' <<<"$cli_script")"
-    [[ "$latest" =~ ^[0-9]+(\.[0-9]+)+$ && "$cli_latest" =~ ^[0-9]+(\.[0-9]+)+$ \
-      && "$studio_sha" =~ ^[0-9a-f]{128}$ && "$icon_sha" =~ ^[0-9a-f]{128}$ \
-      && "$cli_sha" =~ ^[0-9a-f]{128}$ ]] || { echo "cannot parse Kaigen installer versions and checksums" >&2; exit 1; }
-    sed -i -E \
-      -e "s|^([[:space:]]*version = )\"[^\"]*\";|\1\"$latest\";|" \
-      -e "s|^([[:space:]]*cliVersion = )\"[^\"]*\";|\1\"$cli_latest\";|" \
-      -e "s|^([[:space:]]*cliSha512 = )\"[^\"]*\";|\1\"$cli_sha\";|" \
-      -e "s|^([[:space:]]*studioSha512 = )\"[^\"]*\";|\1\"$studio_sha\";|" \
-      -e "s|^([[:space:]]*iconSha512 = )\"[^\"]*\";|\1\"$icon_sha\";|" \
-      "$aspect"
-    echo "refreshed kaigen $cli_latest and kaigen-studio $latest release pins"
 
 # Bump the CachyOS-signed Easy Anti-Cheat boot chain to what the CachyOS repo
 # serves now: rewrites easy-anti-cheat/sources.json from the repo database.

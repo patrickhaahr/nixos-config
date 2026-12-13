@@ -12,7 +12,7 @@ you cut will be cut again.
 Fight entropy. Leave the codebase better than you found it.
 
 ## Design
-- Before implementing, look for a *prefactor* that makes the change easy, then make the easy change. When a more durable path exists than the tactical fix, explain the trade-off and get alignment first.
+- Before adding or refactoring code, read `~/.agents/pstack/skills/principle-subtract-before-you-add/SKILL.md`. Look for a prefactor that removes unnecessary complexity first, then make the easy change. When a more durable path exists than the tactical fix, explain the trade-off and get alignment first.
 - Shortest correct diff wins. Prefer deletion over addition, stdlib and platform features over custom code, and installed dependencies over new ones. No speculative abstractions or unrequested configurability.
 - Prefer deep modules: a small interface over substantial behaviour. No pass-through layers, and no seam (port, interface) until it has two implementations.
 - Type-driven design in the style of Rust, OCaml and Effect: tagged unions for states and expected failures returned as values.
@@ -38,4 +38,4 @@ Fight entropy. Leave the codebase better than you found it.
 
 ## Tools
 - Use Executor for connected services and local tools for workspace tasks.
-- Load `~/.agents/ui-skills/<name>/SKILL.md` on demand. Prefer `ui-sdk` for compatible new web components, `gestures` for touch, `animate` for motion, `better-interface` for screen reviews and `interface-review` for diff reviews.
+- For UI work, consult `~/.agents/ui-skills/` and load relevant skills by description. Prefer `ui-sdk` where compatible.

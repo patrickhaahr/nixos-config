@@ -27,7 +27,6 @@
       self.modules.nixos.identity-ph-headless
       self.modules.nixos.agent-hermes-host
       self.modules.nixos.openhome
-      self.modules.nixos.kaigen-studio
       self.modules.nixos.nvidia
       self.modules.nixos.nix-maintenance
       self.modules.nixos.binary-cache-server

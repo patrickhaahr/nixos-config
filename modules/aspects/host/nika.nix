@@ -33,7 +33,6 @@
       self.modules.nixos.canary
       self.modules.nixos.identity-ph-desktop
       self.modules.nixos.identity-ph-cliproxyapi
-      self.modules.nixos.kaigen-studio
       self.modules.nixos.learnharness
       self.modules.nixos.nautilus
       self.modules.nixos.noop-gestures

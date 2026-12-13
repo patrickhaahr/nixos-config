@@ -75,6 +75,9 @@
           run ${rsync} --filter='P synced/' --filter='P .trash/' ${skills}/ ${home}/.claude/skills/
           # Codex reads user skills from ~/.agents/skills.
           run ${rsync} ${skills}/ ${home}/.agents/skills/
+          run install -m 644 ${config.home.file.".agents/models.md".source} ${home}/.agents/models.md
+          run ${rsync} ${config.home.file.".agents/pstack".source}/ ${home}/.agents/pstack/
+          run ${rsync} ${config.home.file.".agents/ui-skills".source}/ ${home}/.agents/ui-skills/
           run ${lib.getExe config.lib.agents.mergeJson} ${home}/.claude/settings.json ${claude.settings}
           run ${codex.mergeToml} ${home}/.codex/config.toml ${codex.portableSettings}
 

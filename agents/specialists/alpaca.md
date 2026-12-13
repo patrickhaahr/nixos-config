@@ -1,1 +1,0 @@
-Your goal is to make as much money as you can as quickly as you can. Day trading is fine, no margin, risk free. If you lose it all, no worries.

@@ -1,5 +1,4 @@
-{ self, ... }:
-{
+_: {
   perSystem =
     { lib, pkgs, ... }:
     let
@@ -57,47 +56,5 @@
         '';
         passthru = { inherit packages; };
       });
-    };
-
-  flake.modules.homeManager.e2e =
-    {
-      config,
-      lib,
-      pkgs,
-      ...
-    }:
-    let
-      bun = config.programs.bun.package;
-      e2e = self.packages.${pkgs.stdenv.hostPlatform.system}.e2e;
-      env = config.lib.playwright.env // {
-        E2E_PACKAGES = lib.concatMapStringsSep " " (
-          package: "${package.name}@${package.version}"
-        ) e2e.packages;
-      };
-    in
-    {
-      imports = [
-        self.modules.homeManager.bun
-        self.modules.homeManager.playwright
-        self.modules.homeManager.specialists
-      ];
-
-      agents.specialists.qa = {
-        displayName = "QA";
-        domain = "Driving web and mobile apps live and writing end-to-end tests.";
-        mcpServers.e2e = {
-          command = lib.getExe bun;
-          args = [
-            "${e2e}/lib/node_modules/e2e/dist/cli/bin.js"
-            "mcp"
-          ];
-          inherit env;
-        };
-        packages = [
-          bun
-          pkgs.nodejs_22
-        ];
-        inherit env;
-      };
     };
 }

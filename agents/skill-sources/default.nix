@@ -31,6 +31,8 @@ let
 
   fetchAll = sources: lib.foldl' lib.mergeAttrs { } (lib.mapAttrsToList fetchSkills sources);
 
+  libraries = lib.mapAttrs fetchSkills (import ./libraries.nix);
+
   skills = fetchAll (import ./sources.nix) // {
     openhome = inputs.openhome + "/skills/openhome";
   };
@@ -77,19 +79,58 @@ assert lib.assertMsg (unknown == [ ]) "skill overrides name missing skills: ${to
   skills = lib.mapAttrs (
     name: src: if overrides ? ${name} then patch name src overrides.${name} else src
   ) skills;
-  bundles = lib.mapAttrs (
-    name: srcs:
-    pkgs.runCommand "skill-bundle-${name}" { } ''
+  pstack = pkgs.runCommand "pstack" { } ''
+    mkdir $out
+    cp -rL --no-preserve=mode ${libraries."cursor/plugins".pstack}/{skills,agents,LICENSE} $out/
+    cd "$out"
+    rm -r skills/{automate-me,make-bot-ui,poteto-help,recall,setup-pstack,teach}
+    mode=skills/poteto-mode/SKILL.md
+    grep -qx '## Autonomy' "$mode"
+    grep -qx '## Writing the reply' "$mode"
+    sed -i '/^## Autonomy$/,/^## Writing the reply$/{ /^## Writing the reply$/!d; }' "$mode"
+    sed -i '/^model: /d' agents/poteto-agent.md
+    sed -i -f ${./t3.sed} "$mode" skills/poteto-mode/playbooks/*.md skills/{arena,reflect,swarm}/SKILL.md
+    if grep -Er 'cursor-team-kit|/deslop|control-ui|control-cli' skills --include='*.md'; then
+      exit 1
+    fi
+    for file in "$mode" skills/poteto-mode/worker.md agents/{poteto-agent,comment-sicko}.md \
+      skills/{architect,arena,reflect,swarm,interrogate,principle-subtract-before-you-add,principle-prove-it-works}/SKILL.md; do
+      test -s "$file"
+    done
+    grep -qx '## Playbooks' "$mode"
+  '';
+
+  uiSkills =
+    let
+      select = slug: names: map (name: libraries.${slug}.ui + "/${name}") names;
+      paths =
+        select "jakubkrehel/skills" [
+          "better-accessibility"
+          "better-colors"
+          "better-interface"
+          "better-layout"
+          "better-motion"
+          "better-typography"
+          "better-ui"
+          "better-writing"
+          "interface-review"
+        ]
+        ++ select "emilkowalski/skills" [
+          "animate"
+          "animation-performance"
+          "choreograph"
+          "emil-design-eng"
+          "gestures"
+          "pick-ui-library"
+          "review-animations"
+        ]
+        ++ select "vercel-labs/ui" [ "ui-sdk" ];
+    in
+    pkgs.runCommand "ui-skills" { } ''
       mkdir $out
-      for src in ${lib.escapeShellArgs srcs}; do
-        for skill in "$src"/*/; do
-          [[ ! -e $out/$(basename "$skill") ]] || { echo "bundle ${name}: duplicate skill $skill" >&2; exit 1; }
-          cp -rL --no-preserve=mode "$skill" $out/
-        done
+      for skill in ${lib.escapeShellArgs paths}; do
+        test -s "$skill/SKILL.md"
+        cp -rL "$skill" "$out/"
       done
-      for skill in $out/*/SKILL.md; do
-        ${patchSkill} "$skill" '{"disable-model-invocation": false}' '{}'
-      done
-    ''
-  ) (lib.zipAttrs (lib.mapAttrsToList fetchSkills (import ./bundles.nix)));
+    '';
 }

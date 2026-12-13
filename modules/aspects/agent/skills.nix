@@ -46,42 +46,21 @@ in
     {
       key = "agent-skills";
 
-      options.agents = {
-        skills.exclude = lib.mkOption {
-          type = lib.types.listOf lib.types.str;
-          default = [ ];
-          description = "External skills left out of this user's shared skill directory.";
-        };
-        extraInstructions = lib.mkOption {
-          type = lib.types.lines;
-          default = "";
-          description = "Sections appended to `agents/AGENTS.md` for every harness of this user.";
-        };
+      options.agents.skills.exclude = lib.mkOption {
+        type = lib.types.listOf lib.types.str;
+        default = [ ];
+        description = "External skills left out of this user's shared skill directory.";
       };
 
       config = {
-        lib.agents = {
-          instructions = pkgs.writeText "AGENTS.md" (
-            lib.concatStringsSep "\n" (
-              [ (builtins.readFile (contentDir + "/AGENTS.md")) ]
-              ++ lib.optional (config.agents.extraInstructions != "") config.agents.extraInstructions
-            )
-          );
-          specialists = lib.mapAttrs' (
-            file: _:
-            let
-              name = lib.removeSuffix ".md" file;
-            in
-            lib.nameValuePair name {
-              skills = sources.bundles.${name} or null;
-              instructions = contentDir + "/specialists/${file}";
-            }
-          ) (builtins.readDir (contentDir + "/specialists"));
-        };
+        lib.agents.instructions = contentDir + "/AGENTS.md";
 
         home.file = {
           ".agents/AGENTS.md".source = config.lib.agents.instructions;
           ".agents/skills".source = mergedSkillsDir;
+          ".agents/models.md".source = contentDir + "/models.md";
+          ".agents/pstack".source = sources.pstack;
+          ".agents/ui-skills".source = sources.uiSkills;
         };
       };
     };
