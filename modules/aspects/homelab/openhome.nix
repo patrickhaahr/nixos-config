@@ -4,6 +4,7 @@
     {
       config,
       lib,
+      pkgs,
       ...
     }:
     let
@@ -18,6 +19,10 @@
       ];
       zazaDomain = self.nixosConfigurations.zaza.config.homelab.domain;
       sopsFile = ../../../secrets/${config.networking.hostName}-openhome.yaml;
+      apiSecret = {
+        inherit sopsFile;
+        restartUnits = [ "openhome-api.service" ];
+      };
       upstream = address: port: "http://${address}:${toString port}";
       stateDir = "/var/lib/openhome";
       locations = {
@@ -63,19 +68,31 @@
         groups.openhome.gid = 906;
       };
 
-      systemd.services.openhome-api.environment = {
-        LICHESS_RATED = "true";
-        NOOP_STEPS_PER_MOTION = "1.421298628376548";
+      systemd.services.openhome-api = {
+        path = [ pkgs.openssh ];
+        environment = {
+          LICHESS_RATED = "true";
+          NOOP_STEPS_PER_MOTION = "1.421298628376548";
+        };
+        serviceConfig = {
+          LoadCredential = map (name: "${name}:${config.sops.secrets."openhome_power_${name}".path}") [
+            "nika"
+            "zaza"
+            "known_hosts"
+          ];
+          EnvironmentFile = lib.mkAfter [
+            config.sops.secrets.openhome_lichess.path
+            config.sops.secrets.openhome_power_env.path
+          ];
+        };
       };
-      systemd.services.openhome-api.serviceConfig.EnvironmentFile = lib.mkAfter [
-        config.sops.secrets.openhome_lichess.path
-      ];
 
       sops.secrets = {
-        openhome_lichess = {
-          inherit sopsFile;
-          restartUnits = [ "openhome-api.service" ];
-        };
+        openhome_lichess = apiSecret;
+        openhome_power_env = apiSecret;
+        openhome_power_nika = apiSecret;
+        openhome_power_zaza = apiSecret;
+        openhome_power_known_hosts = apiSecret;
         openhome_env = {
           inherit sopsFile;
           restartUnits = [

@@ -27,6 +27,7 @@
       self.modules.nixos.identity-ph-headless
       self.modules.nixos.agent-hermes-host
       self.modules.nixos.openhome
+      self.modules.nixos.homelab-openhome-power
       self.modules.nixos.nvidia
       self.modules.nixos.roblox-headless
       self.modules.nixos.nix-maintenance

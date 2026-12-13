@@ -37,6 +37,7 @@
       self.modules.nixos.nautilus
       self.modules.nixos.noop-gestures
       self.modules.nixos.openhome
+      self.modules.nixos.homelab-openhome-power
       self.modules.nixos.openlinkhub
       self.modules.nixos.obs
       self.modules.nixos.obsidian

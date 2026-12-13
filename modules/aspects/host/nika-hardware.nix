@@ -25,6 +25,10 @@
           options = [ "compress=zstd" ];
         };
       };
+      networking.interfaces.enp9s0.wakeOnLan = {
+        enable = true;
+        policy = [ "magic" ];
+      };
       desktop.outputs = {
         "DP-1".mode = "1920x1080";
         "HDMI-A-1".position = {
