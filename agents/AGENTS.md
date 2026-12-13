@@ -30,3 +30,12 @@ Fight entropy. Leave the codebase better than you found it.
 ## Reporting
 - Report the proof level reached (*built*, *activated*, *observed*) and name the levels not reached.
 - As orchestrator, commit each logical change you own once verified. Push only when explicitly asked.
+
+## Orchestration
+- The starting model owns planning, integration and verification. Delegate for parallelism, fresh context or independent review. Define scope and acceptance criteria, then verify results.
+- Route workers and panels via `~/.agents/models.md`. Prioritize optimization over implementation and UI. Raise effort for complex or risky work. Honor user overrides and report unavailable routes.
+- For ticket implementation, substantial engineering or pstack workflows, follow `~/.agents/skills/poteto-mode/SKILL.md` automatically. Stop at specs or tickets when requested.
+
+## Tools
+- Use Executor for connected services and local tools for workspace tasks.
+- Load `~/.agents/ui-skills/<name>/SKILL.md` on demand. Prefer `ui-sdk` for compatible new web components, `gestures` for touch, `animate` for motion, `better-interface` for screen reviews and `interface-review` for diff reviews.
