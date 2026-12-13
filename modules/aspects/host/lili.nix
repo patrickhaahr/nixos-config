@@ -32,6 +32,8 @@
       tailscale-no-subnet-routes
     ];
 
+    hardware.bluetooth.settings.General.Privacy = "device";
+
     networking = {
       hostName = "lili";
       useDHCP = true;

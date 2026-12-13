@@ -1,9 +1,17 @@
 { self, inputs, ... }:
 {
   flake.modules.nixos.homelab-openhome =
-    { config, lib, ... }:
+    {
+      config,
+      lib,
+      ...
+    }:
     let
       cfg = config.services.openhome;
+      nika = inputs.nixpkgs.legacyPackages.x86_64-linux;
+      cross = nika.pkgsCross.aarch64-multiplatform;
+      bun = inputs.openhome.inputs.nixpkgs.legacyPackages.aarch64-linux.bun;
+      dashboard = inputs.openhome.packages.x86_64-linux.openhome-dashboard;
       domains = [
         "openhome.${config.homelab.domain}"
         "openhome.haahr.me"
@@ -55,7 +63,16 @@
         groups.openhome.gid = 906;
       };
 
+      systemd.services.openhome-api.environment.LICHESS_RATED = "true";
+      systemd.services.openhome-api.serviceConfig.EnvironmentFile = lib.mkAfter [
+        config.sops.secrets.openhome_lichess.path
+      ];
+
       sops.secrets = {
+        openhome_lichess = {
+          inherit sopsFile;
+          restartUnits = [ "openhome-api.service" ];
+        };
         openhome_env = {
           inherit sopsFile;
           restartUnits = [
@@ -76,6 +93,15 @@
         openhome = {
           environmentFile = config.sops.secrets.openhome_env.path;
           api = {
+            package =
+              let
+                api = cross.callPackage (inputs.openhome.outPath + "/nix/packages/api.nix") { };
+              in
+              api.overrideAttrs (old: {
+                env = old.env // {
+                  HOST_PKG_CONFIG_PATH = "${nika.sqlite.dev}/lib/pkgconfig";
+                };
+              });
             enable = true;
             backlight = {
               enable = true;
@@ -91,9 +117,30 @@
           };
           mcp = {
             enable = true;
+            package = cross.callPackage (inputs.openhome.outPath + "/nix/packages/mcp.nix") { };
             allowedHosts = domains;
           };
-          dashboard.enable = true;
+          dashboard = {
+            package =
+              cross.runCommand "openhome-dashboard-${dashboard.version}"
+                {
+                  nativeBuildInputs = [ cross.buildPackages.makeBinaryWrapper ];
+                  meta.mainProgram = "openhome-dashboard";
+                  passthru.bundle = dashboard;
+                  disallowedReferences = [
+                    dashboard
+                    nika.bun
+                  ];
+                }
+                ''
+                  mkdir -p $out/bin
+                  cp -r ${dashboard}/share $out/
+                  makeBinaryWrapper ${lib.getExe bun} $out/bin/openhome-dashboard \
+                    --add-flags $out/share/openhome-dashboard/server/index.mjs \
+                    --set-default NODE_ENV production
+                '';
+            enable = true;
+          };
         };
 
         nginx.virtualHosts = lib.genAttrs domains (_: {
@@ -114,7 +161,25 @@
         firewall.allowedTCPPorts
         ++ lib.concatMap (i: i.allowedTCPPorts) (lib.attrValues firewall.interfaces);
       failures =
-        lib.optional (
+        lib.concatMap
+          (
+            name:
+            let
+              package = cfg.${name}.package;
+            in
+            lib.optional (
+              package.system != "x86_64-linux" || package.stdenv.hostPlatform.system != "aarch64-linux"
+            ) "Lili’s OpenHome ${name} must build on x86_64-linux for aarch64-linux"
+          )
+          [
+            "api"
+            "mcp"
+            "dashboard"
+          ]
+        ++ lib.optional (
+          (cfg.dashboard.package.bundle.system or null) != "x86_64-linux"
+        ) "Lili’s dashboard assets must build on x86_64-linux"
+        ++ lib.optional (
           !lib.hasPrefix "127.0.0.1:" (env "api").API_BIND_ADDR
           || !lib.hasPrefix "127.0.0.1:" (env "mcp").MCP_BIND_ADDR
           || (env "dashboard").NITRO_HOST != "127.0.0.1"
