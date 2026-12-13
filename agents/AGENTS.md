@@ -29,3 +29,4 @@ Fight entropy. Leave the codebase better than you found it.
 
 ## Reporting
 - Report the proof level reached (*built*, *activated*, *observed*) and name the levels not reached.
+- As orchestrator, commit each logical change you own once verified. Push only when explicitly asked.
