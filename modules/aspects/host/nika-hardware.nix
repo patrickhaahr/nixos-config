@@ -50,8 +50,10 @@
             "sd_mod"
           ];
           kernelModules = [ ];
-          luks.devices."luks-1dbf142a-5b0c-430b-a372-846e8c50f8d7".device =
-            "/dev/disk/by-uuid/1dbf142a-5b0c-430b-a372-846e8c50f8d7";
+          luks.devices."luks-1dbf142a-5b0c-430b-a372-846e8c50f8d7" = {
+            device = "/dev/disk/by-uuid/1dbf142a-5b0c-430b-a372-846e8c50f8d7";
+            crypttabExtraOpts = [ "tpm2-device=auto" ];
+          };
         };
 
         kernelPackages = pkgs.linuxPackages_latest;
