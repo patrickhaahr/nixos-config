@@ -11,6 +11,7 @@
       portableSettings = {
         approval_policy = "never";
         sandbox_mode = "danger-full-access";
+        agents.max_concurrent_threads_per_session = 20;
         analytics.enabled = false;
         feedback.enabled = false;
         plugins =
