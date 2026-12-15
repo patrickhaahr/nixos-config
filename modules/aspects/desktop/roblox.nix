@@ -1,4 +1,4 @@
-{ self, ... }:
+{ self, inputs, ... }:
 {
   flake.modules.nixos = {
     roblox-studio =
@@ -41,7 +41,12 @@
     };
 
     roblox-headless =
-      { pkgs, lib, ... }:
+      {
+        config,
+        pkgs,
+        lib,
+        ...
+      }:
       let
         ready = pkgs.writeShellScript "studio-display-ready" ''
           set -eu
@@ -55,6 +60,20 @@
           default_border none
           exec ${ready}
         '';
+        hermes = config.home-manager.users.hermes;
+        projectSettings = pkgs.writeText "roblox-t3-settings.json" (
+          builtins.toJSON {
+            projectSettingsOverrides."mcp:26dbed7c-8947-452a-bf24-533ebd0be5f2".mcpServers.roblox-studio = {
+              enabled = true;
+              transport = {
+                type = "stdio";
+                command = lib.getExe session;
+                args = [ "/run/current-system/sw/bin/roblox-studio-mcp" ];
+                env = [ ];
+              };
+            };
+          }
+        );
         session = pkgs.writeShellApplication {
           name = "roblox-session";
           runtimeInputs = [ pkgs.systemd ];
@@ -74,10 +93,9 @@
             session
             pkgs.grim
           ];
-          agents.mcpServers.roblox-studio = {
-            command = lib.getExe session;
-            args = [ "/run/current-system/sw/bin/roblox-studio-mcp" ];
-          };
+          home.activation.robloxMcp = inputs.home-manager.lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+            run ${lib.getExe hermes.lib.agents.mergeJson} "$HOME/.t3/userdata/settings.json" ${projectSettings}
+          '';
           systemd.user.services = {
             roblox-studio = {
               Unit = {
