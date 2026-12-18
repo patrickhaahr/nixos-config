@@ -262,8 +262,7 @@ in
           test -d '${hermesSkillsDir}/openhome'
           test -f '${hermesSkillsDir}/openhome/SKILL.md'
 
-          # The skill frontmatter parses as YAML with terminal capability
-          # required, and the body carries canonical command guidance.
+          # Only device controls need a terminal; MCP guidance stays available without one.
           ${pkgs.python3.withPackages (ps: [ ps.pyyaml ])}/bin/python3 - <<'PYEOF'
           import yaml
 
@@ -276,8 +275,14 @@ in
 
           assert frontmatter["name"] == "openhome"
           assert "openhome" in frontmatter["description"].lower()
-          assert hermes["requires_toolsets"] == ["terminal"]
+          assert "requires_toolsets" not in hermes
           assert hermes["category"] and hermes["tags"]
+
+          body = text[end + len(fence):]
+          assert "The CLI requires terminal access." in body
+          for topic, tool in [("Reading", "reading_library"), ("Watchlists", "watchlist_entries")]:
+              section = body.split(f"## {topic} with OpenHome MCP\n", 1)[1].split("\n## ", 1)[0]
+              assert f"`{tool}`" in section, f"missing {tool} in {topic} MCP guidance"
           PYEOF
           grep -F 'openhome --help' '${openhomeSkill}'
           grep -F 'openhome health' '${openhomeSkill}'
