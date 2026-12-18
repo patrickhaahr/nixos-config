@@ -9,6 +9,85 @@
     }:
     let
 
+      politikdata.url = "https://mcp.politikdata.dk/mcp";
+      openhome = {
+        url = "https://openhome.haahr.me/mcp";
+        headers.Authorization = "Bearer \${OPENHOME_API_KEY}";
+      };
+
+      profileDefaults = {
+        model = {
+          provider = "openai-codex";
+          default = "gpt-6.3-astra";
+        };
+        approvals.mode = "off";
+        terminal.backend = "local";
+      };
+
+      weakSettings = pkgs.writeText "hermes-weak.json" (
+        builtins.toJSON (
+          profileDefaults
+          // {
+            platform_toolsets = {
+              signal = [
+                "code_execution"
+                "connections"
+                "cronjob"
+                "file"
+                "memory"
+                "terminal"
+              ];
+              cron = [ "memory" ];
+            };
+            agent.disabled_toolsets = [
+              "delegation"
+              "computer_use"
+              "browser"
+              "skills"
+              "kanban"
+              "a2a"
+            ];
+            mcp_servers = {
+              inherit politikdata;
+              itslearning = {
+                url = "https://itslearning-kp-mcp.aloojhayat.workers.dev/mcp";
+                enabled = true;
+                timeout = 60;
+                headers.Authorization = "Bearer \${MCP_ITSLEARNING_API_KEY}";
+              };
+            };
+          }
+        )
+      );
+
+      uwuSettings = pkgs.writeText "hermes-uwu.json" (
+        builtins.toJSON (
+          profileDefaults
+          // {
+            platform_toolsets.signal = [
+              "web"
+              "browser"
+              "terminal"
+              "file"
+              "code_execution"
+              "vision"
+              "image_gen"
+              "tts"
+              "skills"
+              "todo"
+              "memory"
+              "session_search"
+              "connections"
+              "clarify"
+              "delegation"
+              "cronjob"
+              "computer_use"
+            ];
+            mcp_servers = { inherit openhome; };
+          }
+        )
+      );
+
       seedSettings = pkgs.writeText "hermes-seed-settings.json" (
         builtins.toJSON {
           model = {
@@ -74,14 +153,7 @@
             backend = "browser-use";
             cdp_url = "http://127.0.0.1:9222";
           };
-          mcp_servers = {
-            politikdata.url = "https://mcp.politikdata.dk/mcp";
-
-            openhome = {
-              url = "https://openhome.haahr.me/mcp";
-              headers.Authorization = "Bearer \${OPENHOME_API_KEY}";
-            };
-          };
+          mcp_servers = { inherit openhome politikdata; };
         }
       );
 
@@ -111,12 +183,14 @@
 
         merged = seed_into(existing, seed)
         if merged != existing:
+            config_path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
             yaml.dump(merged, config_path)
       '';
 
       patchConfig = pkgs.writeScript "hermes-config-patch" ''
         #!${pkgs.python3.withPackages (ps: [ ps.ruamel-yaml ])}/bin/python3
-        import sys
+        import json, sys
+        from uuid import UUID
         from pathlib import Path
         from ruamel.yaml import YAML
 
@@ -126,9 +200,22 @@
         config_path, command, *args = sys.argv[1:]
         doc = yaml.load(Path(config_path)) or {}
 
+        def weak_chat_id():
+            pairing = Path(config_path).parent / "profiles/weak/platforms/pairing/signal-approved.json"
+            try:
+                approved = json.loads(pairing.read_text())
+                if isinstance(approved, dict) and len(approved) == 1:
+                    candidate = next(iter(approved))
+                    if str(UUID(candidate)) == candidate:
+                        return candidate
+            except (OSError, ValueError):
+                pass
+            return "__WEAK_UID__"
+
         def set_route_chat_ids(assignments):
             routes = (doc.get("gateway") or {}).get("profile_routes") or []
             chat_ids = dict(a.split("=", 1) for a in assignments)
+            chat_ids["signal-dm-weak"] = weak_chat_id()
             changed = False
             for route in routes:
                 chat_id = chat_ids.get(route.get("name"))
@@ -185,37 +272,41 @@
           hermes-runtime-config = lib.hm.dag.entryAfter [ "hermesAgentSetup" ] ''
             hermes_home="${config.home.homeDirectory}/.hermes"
             run ${seedConfig} ${seedSettings} "$hermes_home/config.yaml"
+            run ${seedConfig} ${weakSettings} "$hermes_home/profiles/weak/config.yaml"
+            run ${seedConfig} ${uwuSettings} "$hermes_home/profiles/uwu/config.yaml"
             run install -m 0600 ${pkgs.writeText "hermes-unmanaged" "false"} "$hermes_home/.managed"
           '';
 
           hermes-signal-coach-route = lib.hm.dag.entryAfter [ "hermesAgentSetup" ] ''
             route_config="${config.home.homeDirectory}/.hermes/config.yaml"
             env_file="${config.home.homeDirectory}/.hermes/.env"
-            if [ -f "$route_config" ] && [ -f "$env_file" ]; then
+            route_chat_ids=()
+            if [ -f "$env_file" ]; then
               group_id="$(grep '^SIGNAL_COACH_GROUP_ID=' "$env_file" | cut -d= -f2- | sed 's#^group:##' || true)"
               home_group_id="$(grep '^SIGNAL_HOME_GROUP_ID=' "$env_file" | cut -d= -f2- | sed 's#^group:##' || true)"
               homelab_group_id="$(grep '^SIGNAL_HOMELAB_GROUP_ID=' "$env_file" | cut -d= -f2- | sed 's#^group:##' || true)"
               home_channel="$(grep '^SIGNAL_HOME_CHANNEL=' "$env_file" | cut -d= -f2- || true)"
               uwu_user_id="$(grep '^SIGNAL_ALLOWED_USERS=' "$env_file" | cut -d= -f2- | tr ',' '\n' | grep -vxF "$home_channel" | grep . || true)"
-              route_chat_ids=()
               [ -z "$group_id" ] || route_chat_ids+=("signal-group-coach=group:$group_id")
               [ -z "$home_group_id" ] || route_chat_ids+=("signal-group-home=group:$home_group_id")
               [ -z "$homelab_group_id" ] || route_chat_ids+=("signal-group-homelab=group:$homelab_group_id")
               if [ -n "$uwu_user_id" ] && [ "$(printf '%s\n' "$uwu_user_id" | wc -l)" -eq 1 ]; then
                 route_chat_ids+=("signal-dm-uwu=$uwu_user_id")
               fi
+            fi
+            if [ -f "$route_config" ]; then
               run ${patchConfig} "$route_config" route-chat-ids "''${route_chat_ids[@]}"
             fi
           '';
 
-          hermes-live-voice-plugin = lib.hm.dag.entryAfter [ "hermesAgentSetup" ] ''
+          hermes-live-voice-plugin = lib.hm.dag.entryAfter [ "hermes-runtime-config" ] ''
             for route_config in "${config.home.homeDirectory}/.hermes/config.yaml" "${config.home.homeDirectory}/.hermes"/profiles/*/config.yaml; do
               [ -f "$route_config" ] || continue
               run ${patchConfig} "$route_config" enable-plugin talk-desktop
             done
           '';
 
-          hermes-profile-openhome-key = lib.hm.dag.entryAfter [ "hermesAgentSetup" ] ''
+          hermes-profile-openhome-key = lib.hm.dag.entryAfter [ "hermes-runtime-config" ] ''
             key_file="${config.sops.secrets.openhome_api_key.path}"
             if [ -r "$key_file" ]; then
               for profile_config in "${config.home.homeDirectory}/.hermes"/profiles/*/config.yaml; do
@@ -323,6 +414,12 @@
 
               chat_id = "__UWU_UID__";
               profile = "uwu";
+            }
+            {
+              name = "signal-dm-weak";
+              platform = "signal";
+              chat_id = "__WEAK_UID__";
+              profile = "weak";
             }
           ];
           platforms.signal = {
