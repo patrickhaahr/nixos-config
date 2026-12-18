@@ -13,9 +13,10 @@
       cross = nika.pkgsCross.aarch64-multiplatform;
       bun = inputs.openhome.inputs.nixpkgs.legacyPackages.aarch64-linux.bun;
       dashboard = inputs.openhome.packages.x86_64-linux.openhome-dashboard;
+      dashboardDomain = "openhome.haahr.me";
       domains = [
         "openhome.${config.homelab.domain}"
-        "openhome.haahr.me"
+        dashboardDomain
       ];
       zazaDomain = self.nixosConfigurations.zaza.config.homelab.domain;
       sopsFile = ../../../secrets/${config.networking.hostName}-openhome.yaml;
@@ -25,11 +26,21 @@
       };
       upstream = address: port: "http://${address}:${toString port}";
       stateDir = "/var/lib/openhome";
+      integrationDir = "/var/lib/openhome-integrations";
+      credentials = "/run/credentials/openhome-api.service";
       locations = {
         "/api/".proxyPass = upstream cfg.api.listenAddress cfg.api.port;
         "/mcp" = {
           proxyPass = upstream cfg.mcp.listenAddress cfg.mcp.port;
           extraConfig = "proxy_buffering off;";
+        };
+        "^~ /settings/integrations" = {
+          proxyPass = upstream cfg.dashboard.host cfg.dashboard.port;
+          extraConfig = ''
+            ${config.homelab.privateClientsOnly}
+            access_log off;
+            error_log /dev/null;
+          '';
         };
         "/" = {
           proxyPass = upstream cfg.dashboard.host cfg.dashboard.port;
@@ -68,24 +79,34 @@
         groups.openhome.gid = 906;
       };
 
-      systemd.services.openhome-api = {
-        path = [ pkgs.openssh ];
-        environment = {
-          LICHESS_RATED = "true";
-          NOOP_STEPS_PER_MOTION = "1.421298628376548";
-        };
-        serviceConfig = {
-          LoadCredential = map (name: "${name}:${config.sops.secrets."openhome_power_${name}".path}") [
-            "lili"
-            "nika"
-            "vivi"
-            "zaza"
-            "known_hosts"
-          ];
-          EnvironmentFile = lib.mkAfter [
-            config.sops.secrets.openhome_lichess.path
-            config.sops.secrets.openhome_power_env.path
-          ];
+      systemd.services = {
+        openhome-dashboard.environment.DASHBOARD_ORIGIN = "https://${dashboardDomain}";
+        openhome-api = {
+          path = [ pkgs.openssh ];
+          environment = {
+            INTEGRATIONS_MEMBERS_FILE = "${credentials}/members.json";
+            INTEGRATIONS_KEY_FILE = "${credentials}/key.json";
+            LICHESS_RATED = "true";
+            NOOP_STEPS_PER_MOTION = "1.421298628376548";
+          };
+          serviceConfig = {
+            LoadCredential =
+              map (name: "${name}:${config.sops.secrets."openhome_power_${name}".path}") [
+                "lili"
+                "nika"
+                "vivi"
+                "zaza"
+                "known_hosts"
+              ]
+              ++ [
+                "members.json:${integrationDir}/members.json"
+                "key.json:${integrationDir}/key.json"
+              ];
+            EnvironmentFile = lib.mkAfter [
+              config.sops.secrets.openhome_lichess.path
+              config.sops.secrets.openhome_power_env.path
+            ];
+          };
         };
       };
 
@@ -167,8 +188,23 @@
           };
         };
 
-        nginx.virtualHosts = lib.genAttrs domains (_: {
-          inherit locations;
+        nginx.virtualHosts = lib.genAttrs domains (domain: {
+          locations =
+            locations
+            // lib.optionalAttrs (domain != dashboardDomain) {
+              "^~ /settings/integrations".extraConfig = ''
+                access_log off;
+                error_log /dev/null;
+                if ($request_method !~ ^(GET|HEAD)$) { return 403; }
+                return 302 https://${dashboardDomain}$request_uri;
+              '';
+              "/" = locations."/" // {
+                extraConfig = ''
+                  ${config.homelab.privateClientsOnly}
+                  if ($http_sec_fetch_dest = document) { return 302 https://${dashboardDomain}$request_uri; }
+                '';
+              };
+            };
         });
       };
     };
@@ -219,6 +255,11 @@
         ++ lib.optional (
           locations."/".extraConfig != config.homelab.privateClientsOnly
         ) "the dashboard admits more than private clients"
+        ++ lib.optional (
+          (env "dashboard").DASHBOARD_ORIGIN != "https://openhome.haahr.me"
+          || (env "api").INTEGRATIONS_MEMBERS_FILE != "/run/credentials/openhome-api.service/members.json"
+          || (env "api").INTEGRATIONS_KEY_FILE != "/run/credentials/openhome-api.service/key.json"
+        ) "OpenHome integrations must use the canonical dashboard origin and API credentials"
         ++ lib.optional (lib.any (path: lib.hasInfix "deny" locations.${path}.extraConfig) [
           "/api/"
           "/mcp"

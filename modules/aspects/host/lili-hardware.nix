@@ -61,6 +61,10 @@
             "restic-backups-lili"
           ];
         };
+        openhome-integrations = {
+          disk = "hdd";
+          units = [ "openhome-api" ];
+        };
         qbittorrent = {
           disk = "hdd";
           path = "/var/lib/qBittorrent";
