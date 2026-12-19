@@ -5,12 +5,18 @@ _: {
       home.activation.hermes-seed-files = lib.hm.dag.entryAfter [ "hermesAgentSetup" ] ''
         seed=${./seed}
         hermes_home="${config.home.homeDirectory}/.hermes"
-        (cd "$seed" && find . -type f) | while read -r f; do
-          [ -e "$hermes_home/$f" ] && continue
-          mode=0644
-          [ -x "$seed/$f" ] && mode=0755
-          run install -D -m "$mode" "$seed/$f" "$hermes_home/$f"
-        done
+        seed_files() {
+          local destination="$1"
+          shift
+          (cd "$seed" && find "$@" -type f) | while read -r f; do
+            [ -e "$destination/$f" ] && continue
+            mode=0644
+            [ -x "$seed/$f" ] && mode=0755
+            run install -D -m "$mode" "$seed/$f" "$destination/$f"
+          done
+        }
+        seed_files "$hermes_home" .
+        seed_files "$hermes_home/profiles/homelab" skills/ardia plugins/ardia
       '';
     };
 }

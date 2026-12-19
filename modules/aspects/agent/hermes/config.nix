@@ -21,7 +21,6 @@
           default = "gpt-6.3-astra";
         };
         approvals.mode = "off";
-        terminal.backend = "local";
       };
 
       weakSettings = pkgs.writeText "hermes-weak.json" (
@@ -31,22 +30,12 @@
             platform_toolsets = {
               signal = [
                 "code_execution"
-                "connections"
-                "cronjob"
                 "file"
                 "memory"
                 "terminal"
               ];
               cron = [ "memory" ];
             };
-            agent.disabled_toolsets = [
-              "delegation"
-              "computer_use"
-              "browser"
-              "skills"
-              "kanban"
-              "a2a"
-            ];
             mcp_servers = {
               inherit politikdata;
               itslearning = {
@@ -66,22 +55,16 @@
           // {
             platform_toolsets.signal = [
               "web"
-              "browser"
               "terminal"
               "file"
               "code_execution"
               "vision"
               "image_gen"
               "tts"
-              "skills"
               "todo"
               "memory"
               "session_search"
-              "connections"
               "clarify"
-              "delegation"
-              "cronjob"
-              "computer_use"
             ];
             mcp_servers = { inherit openhome; };
           }
@@ -139,11 +122,7 @@
               };
             };
           };
-          agent = {
-            max_turns = 90;
-            disabled_toolsets = [ "browser" ];
-            system_prompt = "For browser interaction, load the ardia skill and use ardia-cli through the terminal. Use agent-browser only as the skill's fallback.";
-          };
+          agent.max_turns = 90;
           display.tool_progress = "all";
 
           skills.external_dirs = [ ];
@@ -187,61 +166,10 @@
             yaml.dump(merged, config_path)
       '';
 
-      patchConfig = pkgs.writeScript "hermes-config-patch" ''
-        #!${pkgs.python3.withPackages (ps: [ ps.ruamel-yaml ])}/bin/python3
-        import json, sys
-        from uuid import UUID
-        from pathlib import Path
-        from ruamel.yaml import YAML
-
-        yaml = YAML()
-        yaml.preserve_quotes = True
-
-        config_path, command, *args = sys.argv[1:]
-        doc = yaml.load(Path(config_path)) or {}
-
-        def weak_chat_id():
-            pairing = Path(config_path).parent / "profiles/weak/platforms/pairing/signal-approved.json"
-            try:
-                approved = json.loads(pairing.read_text())
-                if isinstance(approved, dict) and len(approved) == 1:
-                    candidate = next(iter(approved))
-                    if str(UUID(candidate)) == candidate:
-                        return candidate
-            except (OSError, ValueError):
-                pass
-            return "__WEAK_UID__"
-
-        def set_route_chat_ids(assignments):
-            routes = (doc.get("gateway") or {}).get("profile_routes") or []
-            chat_ids = dict(a.split("=", 1) for a in assignments)
-            chat_ids["signal-dm-weak"] = weak_chat_id()
-            changed = False
-            for route in routes:
-                chat_id = chat_ids.get(route.get("name"))
-                if chat_id is not None and route.get("chat_id") != chat_id:
-                    route["chat_id"] = chat_id
-                    changed = True
-            return changed
-
-        def enable_plugin(name):
-            plugins = doc.get("plugins")
-            if plugins is None:
-                plugins = doc["plugins"] = {}
-            if plugins.get("enabled") is None:
-                plugins["enabled"] = []
-            if name in plugins["enabled"]:
-                return False
-            plugins["enabled"].insert(0, name)
-            return True
-
-        commands = {
-            "route-chat-ids": lambda: set_route_chat_ids(args),
-            "enable-plugin": lambda: enable_plugin(*args),
-        }
-        if commands[command]():
-            yaml.dump(doc, Path(config_path))
-      '';
+      policyPython = pkgs.python3.withPackages (ps: [
+        ps.ruamel-yaml
+        ps.python-dotenv
+      ]);
     in
     {
       imports = [
@@ -256,8 +184,7 @@
               [
                 "reloadSystemd"
                 "hermes-runtime-config"
-                "hermes-signal-coach-route"
-                "hermes-live-voice-plugin"
+                "hermes-profile-policy"
                 "hermes-profile-openhome-key"
                 "hermes-profile-signal-isolation"
               ]
@@ -277,33 +204,8 @@
             run install -m 0600 ${pkgs.writeText "hermes-unmanaged" "false"} "$hermes_home/.managed"
           '';
 
-          hermes-signal-coach-route = lib.hm.dag.entryAfter [ "hermesAgentSetup" ] ''
-            route_config="${config.home.homeDirectory}/.hermes/config.yaml"
-            env_file="${config.home.homeDirectory}/.hermes/.env"
-            route_chat_ids=()
-            if [ -f "$env_file" ]; then
-              group_id="$(grep '^SIGNAL_COACH_GROUP_ID=' "$env_file" | cut -d= -f2- | sed 's#^group:##' || true)"
-              home_group_id="$(grep '^SIGNAL_HOME_GROUP_ID=' "$env_file" | cut -d= -f2- | sed 's#^group:##' || true)"
-              homelab_group_id="$(grep '^SIGNAL_HOMELAB_GROUP_ID=' "$env_file" | cut -d= -f2- | sed 's#^group:##' || true)"
-              home_channel="$(grep '^SIGNAL_HOME_CHANNEL=' "$env_file" | cut -d= -f2- || true)"
-              uwu_user_id="$(grep '^SIGNAL_ALLOWED_USERS=' "$env_file" | cut -d= -f2- | tr ',' '\n' | grep -vxF "$home_channel" | grep . || true)"
-              [ -z "$group_id" ] || route_chat_ids+=("signal-group-coach=group:$group_id")
-              [ -z "$home_group_id" ] || route_chat_ids+=("signal-group-home=group:$home_group_id")
-              [ -z "$homelab_group_id" ] || route_chat_ids+=("signal-group-homelab=group:$homelab_group_id")
-              if [ -n "$uwu_user_id" ] && [ "$(printf '%s\n' "$uwu_user_id" | wc -l)" -eq 1 ]; then
-                route_chat_ids+=("signal-dm-uwu=$uwu_user_id")
-              fi
-            fi
-            if [ -f "$route_config" ]; then
-              run ${patchConfig} "$route_config" route-chat-ids "''${route_chat_ids[@]}"
-            fi
-          '';
-
-          hermes-live-voice-plugin = lib.hm.dag.entryAfter [ "hermes-runtime-config" ] ''
-            for route_config in "${config.home.homeDirectory}/.hermes/config.yaml" "${config.home.homeDirectory}/.hermes"/profiles/*/config.yaml; do
-              [ -f "$route_config" ] || continue
-              run ${patchConfig} "$route_config" enable-plugin talk-desktop
-            done
+          hermes-profile-policy = lib.hm.dag.entryAfter [ "hermes-runtime-config" "hermes-seed-files" ] ''
+            run ${policyPython}/bin/python3 ${./profile_policy.py} "${config.home.homeDirectory}/.hermes"
           '';
 
           hermes-profile-openhome-key = lib.hm.dag.entryAfter [ "hermes-runtime-config" ] ''
@@ -337,7 +239,15 @@
       };
 
       systemd.user.services = lib.genAttrs [ "hermes-agent" "hermes-backend" ] (_: {
-        Service.Environment = lib.mkAfter [ "HERMES_MANAGED=false" ];
+        Unit = {
+          Wants = [ "podman.socket" ];
+          After = [ "podman.socket" ];
+        };
+        Service.Environment = lib.mkAfter [
+          "HERMES_MANAGED=false"
+          "CONTAINER_HOST=unix://%t/podman/podman.sock"
+          "HERMES_DOCKER_BINARY=/run/current-system/sw/bin/podman"
+        ];
       });
 
       services.hermes-agent = {
@@ -412,13 +322,13 @@
               name = "signal-dm-uwu";
               platform = "signal";
 
-              chat_id = "__UWU_UID__";
+              user_id = "__UWU_UID__";
               profile = "uwu";
             }
             {
               name = "signal-dm-weak";
               platform = "signal";
-              chat_id = "__WEAK_UID__";
+              user_id = "__WEAK_UID__";
               profile = "weak";
             }
           ];
