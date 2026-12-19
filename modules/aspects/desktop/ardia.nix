@@ -45,7 +45,7 @@
           pkgs.tigervnc
         ];
         text = withSocket ''socat UNIX-LISTEN:"$dir/display" EXEC:${bridge}'' ''
-          vncviewer -SendClipboard=0 -AcceptClipboard=0 -SendPrimary=0 -SetPrimary=0 \
+          vncviewer -SendClipboard=1 -AcceptClipboard=0 -SendPrimary=0 -SetPrimary=0 \
             -ReconnectOnError=0 -AlertOnFatalError=0 "$dir/display"
         '';
       };
