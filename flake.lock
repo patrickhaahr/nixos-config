@@ -781,11 +781,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797599534,
-        "narHash": "sha256-U7+PIREI/V1ujQCIA3YcKtP/8cCq5pNjFGyCYtGcJGg=",
+        "lastModified": 1797688561,
+        "narHash": "sha256-qH2mNLeY89DlnolKeYsOzMu3JjKdBnBiSTEM92NAGuM=",
         "owner": "patrickhaahr",
         "repo": "openhome",
-        "rev": "77f67a5e1639fb18de260937ec08f8437eb47d3f",
+        "rev": "eb5a93b80df2f4f5572834d24ac5129d4db70d01",
         "type": "github"
       },
       "original": {
