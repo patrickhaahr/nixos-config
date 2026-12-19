@@ -9,6 +9,7 @@
       self.modules.nixos.locale-dk
       self.modules.nixos.android-emulator
       self.modules.nixos.ardia
+      self.modules.nixos.ardia-remote
       self.modules.nixos.blender
       self.modules.nixos.cascadia-code
       self.modules.nixos.containers
