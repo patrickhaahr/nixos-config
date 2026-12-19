@@ -22,7 +22,9 @@ console.log((await snapshot(taskPage)).text)
 JS
 ```
 
-On Linux, explicitly bring the intended tab forward before typing or clicking, including after switching tabs. Even a tab opened with background false can reject input. Batch related actions in one call. Use visible labels and buttons, for example `await taskPage.getByLabel('Name').fill(value)` and `await taskPage.getByRole('button', {name:'Next'}).click()`. Wait for a distinctive element or text on the next page, then read a fresh snapshot. Recheck the page before retrying a failed action, especially after submission. Verify the resulting state and close only your own completed tab with `await closeTab(taskPage)`.
+On Linux, bring the intended tab forward before input and after switching tabs, even with background false. Batch related actions in one call. Fill by label with `await taskPage.getByLabel('Name').fill(value)`.
+
+For visible, enabled native buttons and links, prefer `await taskPage.getByRole('button', {name:'Next'}).press('Enter')`. On Zaza, pointer clicks can take five extra seconds. Use `.click()` for pointer-specific interactions or when keyboard activation is unsupported. Wait for a distinctive result and read a fresh snapshot before retrying. Never repeat an uncertain submission. Verify the result and close only your own completed tab with `await closeTab(taskPage)`.
 
 ## Other entry points
 
