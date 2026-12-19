@@ -139,7 +139,11 @@
               };
             };
           };
-          agent.max_turns = 90;
+          agent = {
+            max_turns = 90;
+            disabled_toolsets = [ "browser" ];
+            system_prompt = "For browser interaction, load the ardia skill and use ardia-cli through the terminal. Use agent-browser only as the skill's fallback.";
+          };
           display.tool_progress = "all";
 
           skills.external_dirs = [ ];
@@ -149,10 +153,6 @@
           };
           session_reset.mode = "none";
           wake_word.enabled = false;
-          browser = {
-            backend = "browser-use";
-            cdp_url = "http://127.0.0.1:9222";
-          };
           mcp_servers = { inherit openhome politikdata; };
         }
       );

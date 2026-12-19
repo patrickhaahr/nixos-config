@@ -1,6 +1,6 @@
 ---
 name: ardia
-description: Use on Zaza when asked to drive Ardia, work in its existing signed-in session, or compare its CLI with other browsers. Covers Linux tab focus, multi-page forms and recovery.
+description: Default for interactive browsing on Zaza’s personal Hermes profile, including signed-in pages, forms, multiple tabs and agent-browser fallback.
 metadata:
   hermes:
     requires_toolsets: [terminal]
@@ -32,4 +32,8 @@ For visible, enabled native buttons and links, prefer `await taskPage.getByRole(
 - For shell commands, use `ardia-cli browse --data-dir "$HOME/.local/share/ardia-gpui/Chromium" --session NAME open URL --show`. Keep the same prefix and session for `snapshot`, `fill`, `click` and `tab close`. Refresh refs after navigation.
 - For more commands, run `ardia-cli skills get` or `ardia-cli guide repl`.
 
-If unreachable, check `systemctl --user is-active hermes-display ardia` and `ardia-cli tabs`. Report disabled control or a pending approval to the user. Avoid restarting the shared browser or changing permissions.
+## Fallback
+
+If Ardia is unreachable, check `systemctl --user is-active hermes-display ardia` and `ardia-cli tabs`. Leave services and permissions unchanged. Stop and report disabled control, pending approvals, access restrictions, login prompts or site errors.
+
+Only when Ardia is unavailable or lacks a required capability and the task can start safely without its login, use `agent-browser --session NAME open URL` with a unique task name. Reuse that session for `snapshot -i`, actions and `close`. Never transfer credentials or cookies, bypass approvals or replay an uncertain action.
