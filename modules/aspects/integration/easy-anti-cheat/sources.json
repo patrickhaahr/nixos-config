@@ -1,8 +1,8 @@
 {
   "linux-cachyos-eac": {
-    "version": "7.3.5-2",
-    "file": "linux-cachyos-eac-7.3.5-2-x86_64.pkg.tar.zst",
-    "hash": "sha256-i5PoJSXsbmdX1rHY+yLGG0cJ+7YjmuqZEX6d+ZIHi/k="
+    "version": "7.3.9-1",
+    "file": "linux-cachyos-eac-7.3.9-1-x86_64.pkg.tar.zst",
+    "hash": "sha256-JaghjkGuXOTRzRzD6GvsHj2mEIbxEf8udTNBuUBxjHs="
   },
   "systemd-boot-cachyos-signed": {
     "version": "262.2_1-1",

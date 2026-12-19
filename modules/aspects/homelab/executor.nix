@@ -1,7 +1,7 @@
 { self, ... }:
 let
   port = 4400;
-  image = "ghcr.io/usefulsoftwareco/executor-selfhost:beta@sha256:76d91c23d913dadf35283fc0db1d0dbf23c911c36eb33be83a920dcc369d1c8f";
+  image = "ghcr.io/usefulsoftwareco/executor-selfhost:beta@sha256:6c36f4663a1196bd2acc47b74a5a76f7ae0ddaa682d2dcd0ce2bd4cb167cd1e5";
 in
 {
   flake.modules.nixos.homelab-executor =

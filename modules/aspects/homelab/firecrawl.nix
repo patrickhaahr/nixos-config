@@ -5,7 +5,7 @@
     { config, ... }:
     let
       apiPort = 3002;
-      firecrawlImage = "ghcr.io/firecrawl/firecrawl:latest@sha256:4f1c7b47c0fdbe15278e2350648994a7c1cc63d3ac760c477fb8739b9dc05c72";
+      firecrawlImage = "ghcr.io/firecrawl/firecrawl:latest@sha256:81a47540db544882c279c23730a9d8d786fb08b6cdc6cc0563463dbe790f056b";
 
       common.environmentFiles = [ config.sops.templates."firecrawl.env".path ];
 
@@ -45,7 +45,7 @@
         firecrawl-nuq-worker = firecrawlProcess "nuq-worker" "dist/src/services/worker/nuq-worker.js" 3072;
 
         firecrawl-playwright = common // {
-          image = "ghcr.io/firecrawl/playwright-service:latest@sha256:227ce3d8059173925a5a0697c63a1e947662cca934a609151651f578774edd5d";
+          image = "ghcr.io/firecrawl/playwright-service:latest@sha256:937fd57c1f093a2117d40ce0493bee4c9743ecc37f79564653b67425750903d6";
           environment = {
             PORT = "3000";
             ALLOW_LOCAL_WEBHOOKS = "false";
@@ -54,7 +54,7 @@
         };
 
         firecrawl-postgres = common // {
-          image = "ghcr.io/firecrawl/nuq-postgres:latest@sha256:d719b36160eac2fcbe16dc7e7360ddb9c82c40ea5da183d07bf4a755c6a0b2ae";
+          image = "ghcr.io/firecrawl/nuq-postgres:latest@sha256:c2e33ff3b8d462800132cb4d9d00ea0069fb046784a85b471293931386b35fc5";
           environment = {
             POSTGRES_USER = "postgres";
             POSTGRES_DB = "postgres";
@@ -64,7 +64,7 @@
         };
 
         firecrawl-redis = {
-          image = "docker.io/library/redis:alpine@sha256:5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483";
+          image = "docker.io/library/redis:alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2";
           extraOptions = [ "--network-alias=redis" ];
         };
       };

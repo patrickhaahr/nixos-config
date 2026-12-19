@@ -84,7 +84,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    hermes-agent.url = "github:NousResearch/hermes-agent/v1.0.3";
+    hermes-agent.url = "github:NousResearch/hermes-agent/v1.0.7";
 
     llm-agents.url = "github:numtide/llm-agents.nix";
 

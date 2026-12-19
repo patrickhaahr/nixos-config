@@ -1,39 +1,39 @@
 {
   "apollographql/skills": {
-    "hash": "sha256-EySmlOoq8mdzPLP4wF7oApk54pOPVP3w5kcvrLEsRF0=",
+    "hash": "sha256-bkXy51mfMEoynDzcc3v6hCbQTtruXkEXMVcbYwCNyq0=",
     "paths": [
       "skills/rust-best-practices"
     ],
-    "rev": "f2cb3f798b42e63b17e0c97be3b70f83a2a46e0d"
+    "rev": "7bb6475737811c4e20d6cee177d582b091ad44e0"
   },
   "cathrynlavery/diagram-design": {
-    "hash": "sha256-vkkSKmw+kRZtDnztKTschz29ERJBnKlvBpP1eOi3fw8=",
+    "hash": "sha256-gNFyhWVkU/gCsZNb1yvkpZDrdFwujJ3w+yVLnWaSlrg=",
     "paths": [
       "skills/diagram-design"
     ],
-    "rev": "8007a1d6b5c758f6c7eeb41e2aa0950e969bc0f9"
+    "rev": "ff5f21a83c6d9376c111024d0fa8f375c01627fd"
   },
   "cloudflare/security-audit-skill": {
-    "hash": "sha256-oVVACjotkHvllQGxEP8yWaEt4c3GxT0d909TUM5P3NM=",
+    "hash": "sha256-A5AhhR12P2vW/9zQ2iVEblhhpkz3SRlS0yEIdShzvL0=",
     "paths": [
       "skills/security-audit"
     ],
-    "rev": "c1c8a8c1471069fb0e188eeaff69b8e8db6564a8"
+    "rev": "ff8913ca900023b4b50b7d0db54fb9c321d7d29f"
   },
   "coreyhaines31/marketingskills": {
-    "hash": "sha256-IZjYek+aSSsmNCPoK+z1rZtM6JP2C+gYSTi2xl8S1R0=",
+    "hash": "sha256-pZEoKTLc8r4FnEIhM+BVDHX9T5E77Q1qH2rm6X7EfTA=",
     "paths": [
       "skills/ai-seo",
       "skills/seo-audit"
     ],
-    "rev": "2bf95edb4ebd37198ab7fd18b99ba95c2145ec64"
+    "rev": "90606af73c0848bc7d86e011a2e305c83961e0b3"
   },
   "cursor/plugins": {
-    "hash": "sha256-uB2Jxx3TRJQgjHVlvs7wMR0JEVUeUZRV5nu58HQN+Jo=",
+    "hash": "sha256-wCnOND73oCaHbaO0j0vJWDfrPt/XIfyIGQllvxbnugs=",
     "paths": [
       "pstack"
     ],
-    "rev": "67f6abcbeaa4b549c30f7fd7074424b3f747dcab"
+    "rev": "2fe20ae5594afb9531310e2757d2b9b07d931124"
   },
   "dmmulroy/anti-slop": {
     "hash": "sha256-BCkC5XfJqfTaKocH3tQitxDH+jWYx210wNLCSH7LilA=",
@@ -43,18 +43,18 @@
     "rev": "63dbb09f73438e550a6991dc6d778f979ffbf183"
   },
   "emilkowalski/skills": {
-    "hash": "sha256-ORURnaJ9C6CKIjhwH0gb0ISH8lHBTRLkHZfeug6GvJ4=",
+    "hash": "sha256-8n0Lz8S+H7SzIgh5BabFSdN99VbQRZroNL97Ve3T464=",
     "paths": [
       "skills"
     ],
-    "rev": "cdc447ac47ade70daa931b5134a56f9ba0b26e95"
+    "rev": "82d613b20ae1ef6e8c1951232d8f8edabf784f95"
   },
   "jakubkrehel/skills": {
-    "hash": "sha256-k4gzDawZw1ovkRJIGlDRKuBM09sZI7BpoksEZjrp0y0=",
+    "hash": "sha256-VqkJvaA9LmfidAbuutsvGs4XHtGdCCpwxK9gvs4Rlx0=",
     "paths": [
       "skills"
     ],
-    "rev": "672ae44ace6aaed65b86cbb1e2fd6fbea0e79578"
+    "rev": "f8457b0f6c786ae1342d20ecd85ef8e332d652a2"
   },
   "janestreet/agent_skills": {
     "hash": "sha256-Pqx/s/QdyNF63jaYKomoSoYDZM/Sdl5+7g05GesJRSw=",
@@ -71,7 +71,7 @@
     "rev": "71195e36024ebd2e66c5beac946e81eafd5abc43"
   },
   "mattpocock/skills": {
-    "hash": "sha256-p1YDbKDrFA+h1h6L+0nmKKkmAgO+yYUAlByhUGceOGM=",
+    "hash": "sha256-9ijTRUHqS7sIzNezC3yVlPFtrYSWUr9kQKisxrSnsbQ=",
     "paths": [
       "skills/engineering/code-review",
       "skills/engineering/codebase-design",
@@ -87,21 +87,21 @@
       "skills/engineering/to-tickets",
       "skills/productivity/writing-for-agents"
     ],
-    "rev": "8497ce434abe59d36dc159ef47d46b4f84912c4f"
+    "rev": "349eb107553f051004ac8fb48323ba4e0e804193"
   },
   "openclaw/openclaw": {
-    "hash": "sha256-GvMGtimtOTg36peP8yX1ZnfMzWl5fY5QuTPNyfeaX9k=",
+    "hash": "sha256-WXHJrfmZ0B2kghaciF8QvrdkEsR6lz6t6GxqiISRsG8=",
     "paths": [
       ".agents/skills/test-audit"
     ],
-    "rev": "b255bb6af930e02d34a104bacf6e8738467319a4"
+    "rev": "d22b466a56d3e0eb8c2ec93affe913eb539646b1"
   },
   "vercel-labs/ui": {
-    "hash": "sha256-vzZzhKRXAzKDIpaG8QIVP330Q8bHW/y4FXnFbUPzNvs=",
+    "hash": "sha256-VYZ8jCPbxURdbJAw8AJr8biNcqjFYxtfSskfe8OhHVM=",
     "paths": [
       "packages/core/skills"
     ],
-    "rev": "b5468c6018aa8c22279adfc3f29b443525686c6a"
+    "rev": "c6507be6c850ecf69147101ec01d8b8aeff181c6"
   },
   "zarazhangrui/frontend-slides": {
     "hash": "sha256-qp2oCn5+YbMZrWCnN7zt/ee1nm/vBGsdb+AIUjIldyY=",
