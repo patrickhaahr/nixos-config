@@ -17,7 +17,7 @@ _: {
         }
         seed_files "$hermes_home" .
         for profile in uwu weak; do
-          seed_files "$hermes_home/profiles/$profile" plugins/sandbox-browser
+          seed_files "$hermes_home/profiles/$profile" plugins/sandbox-browser plugins/profile-cron
         done
         seed_files "$hermes_home/profiles/homelab" skills/ardia plugins/ardia
       '';

@@ -66,6 +66,10 @@ def sandbox(doc, image):
     )
     doc.setdefault("gateway", {}).update(strict=True, trust_recent_files=False, media_delivery_allow_dirs=[])
     doc.setdefault("skills", {})["external_dirs"] = []
+    doc.setdefault("image_gen", {})["provider"] = "openai-codex"
+    signal = doc.setdefault("platform_toolsets", {}).setdefault("signal", [])
+    if "image_gen" not in signal:
+        signal.append("image_gen")
     disabled = doc.setdefault("agent", {}).setdefault("disabled_toolsets", [])
     for name in ("ardia", "computer_use", "desktop_ui", "delegation", "skills",
                  "cronjob", "connections", "kanban", "a2a"):
@@ -100,8 +104,9 @@ def apply(home, image):
             enabled.insert(0, "talk-desktop")
         if path.parent in (home / "profiles/weak", home / "profiles/uwu"):
             sandbox(doc, image)
-            if "sandbox-browser" not in enabled:
-                enabled.append("sandbox-browser")
+            for plugin in ("sandbox-browser", "profile-cron"):
+                if plugin not in enabled:
+                    enabled.append(plugin)
         if path.parent in (home, home / "profiles/homelab"):
             trusted(doc)
             if "ardia" not in enabled:
