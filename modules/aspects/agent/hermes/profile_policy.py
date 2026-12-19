@@ -38,13 +38,14 @@ def signal_policy(doc, home):
         ("uwu", users.pop() if len(users) == 1 else "__UWU_UID__"),
         ("weak", weak_sender(home)),
     ]:
-        key = f"signal-dm-{name}"
-        route = next((r for r in routes if r.get("name") == key), None)
-        if route is None:
-            route = dict(name=key, platform="signal", profile=name)
-            routes.append(route)
-        route.pop("chat_id", None)
-        route["user_id"] = sender
+        for kind, field in (("dm", "user_id"), ("delivery", "chat_id")):
+            key = f"signal-{kind}-{name}"
+            route = next((r for r in routes if r.get("name") == key), None)
+            if route is None:
+                route = dict(name=key, platform="signal", profile=name)
+                routes.append(route)
+            route.pop("chat_id" if field == "user_id" else "user_id", None)
+            route[field] = sender
 
 
 def sandbox(doc, image):
@@ -56,7 +57,8 @@ def sandbox(doc, image):
         docker_mount_cwd_to_workspace=False,
         docker_shared_container_key="",
         docker_volumes=["/run/hermes-browser-proxy:/run/browser:ro"],
-        docker_extra_args=[],
+        container_disk=0,
+        docker_extra_args=["--read-only", "--read-only-tmpfs=false", "--log-driver=none"],
         docker_forward_env=[],
         docker_env={},
         env_passthrough=[],
