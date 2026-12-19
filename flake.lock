@@ -1,5 +1,25 @@
 {
   "nodes": {
+    "ardia": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797639134,
+        "narHash": "sha256-eBcep0VhHbkzqEzyt0WX0xXDGNUubabFqChOyiwhLDM=",
+        "owner": "ardia-browser",
+        "repo": "ardia",
+        "rev": "a83b6e3854f64456e5d3608765e86e4058bcfb76",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ardia-browser",
+        "repo": "ardia",
+        "type": "github"
+      }
+    },
     "argononed": {
       "flake": false,
       "locked": {
@@ -910,6 +930,7 @@
     },
     "root": {
       "inputs": {
+        "ardia": "ardia",
         "artcraft": "artcraft",
         "cliproxyapi": "cliproxyapi",
         "flake-parts": "flake-parts",

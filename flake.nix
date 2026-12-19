@@ -31,6 +31,9 @@
       flake = false;
     };
 
+    ardia.url = "github:ardia-browser/ardia";
+    ardia.inputs.nixpkgs.follows = "nixpkgs";
+
     helium.url = "github:schembriaiden/helium-browser-nix-flake";
     helium.inputs.nixpkgs.follows = "nixpkgs";
 
