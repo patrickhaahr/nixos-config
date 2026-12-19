@@ -26,6 +26,7 @@
       self.modules.nixos.homelab-wazuh
       self.modules.nixos.identity-ph-headless
       self.modules.nixos.agent-hermes-host
+      self.modules.nixos.hermes-desktop
       self.modules.nixos.openhome
       self.modules.nixos.homelab-openhome-power
       self.modules.nixos.nvidia
