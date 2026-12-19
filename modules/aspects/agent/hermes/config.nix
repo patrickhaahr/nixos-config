@@ -166,6 +166,7 @@
             yaml.dump(merged, config_path)
       '';
 
+      sandboxImage = self.packages.${pkgs.stdenv.hostPlatform.system}.hermes-sandbox;
       policyPython = pkgs.python3.withPackages (ps: [
         ps.ruamel-yaml
         ps.python-dotenv
@@ -205,7 +206,12 @@
           '';
 
           hermes-profile-policy = lib.hm.dag.entryAfter [ "hermes-runtime-config" "hermes-seed-files" ] ''
-            run ${policyPython}/bin/python3 ${./profile_policy.py} "${config.home.homeDirectory}/.hermes"
+            sandbox="localhost/hermes-browser:${sandboxImage.imageTag}"
+            podman=(${pkgs.podman}/bin/podman --remote --url "unix:///run/user/$(id -u)/podman/podman.sock")
+            if ! "''${podman[@]}" image exists "$sandbox"; then
+              run "''${podman[@]}" load -i ${sandboxImage}
+            fi
+            run ${policyPython}/bin/python3 ${./profile_policy.py} "${config.home.homeDirectory}/.hermes" "$sandbox"
           '';
 
           hermes-profile-openhome-key = lib.hm.dag.entryAfter [ "hermes-runtime-config" ] ''

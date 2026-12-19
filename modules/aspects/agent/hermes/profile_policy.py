@@ -47,15 +47,15 @@ def signal_policy(doc, home):
         route["user_id"] = sender
 
 
-def sandbox(doc):
+def sandbox(doc, image):
     doc.setdefault("terminal", {}).update(
         backend="docker",
-        docker_image="docker.io/library/python:3.13-slim@sha256:493c6c74ffc9a9c235ac232846b1fef2820e08dcdf3ac3218b31a9ca074ff66d",
+        docker_image=image,
         container_persistent=False,
         docker_network=False,
         docker_mount_cwd_to_workspace=False,
         docker_shared_container_key="",
-        docker_volumes=[],
+        docker_volumes=["/run/hermes-browser-proxy:/run/browser:ro"],
         docker_extra_args=[],
         docker_forward_env=[],
         docker_env={},
@@ -65,7 +65,7 @@ def sandbox(doc):
     doc.setdefault("gateway", {}).update(strict=True, trust_recent_files=False, media_delivery_allow_dirs=[])
     doc.setdefault("skills", {})["external_dirs"] = []
     disabled = doc.setdefault("agent", {}).setdefault("disabled_toolsets", [])
-    for name in ("ardia", "browser", "computer_use", "desktop_ui", "delegation", "skills",
+    for name in ("ardia", "computer_use", "desktop_ui", "delegation", "skills",
                  "cronjob", "connections", "kanban", "a2a"):
         if name not in disabled:
             disabled.append(name)
@@ -73,30 +73,33 @@ def sandbox(doc):
 
 def trusted(doc):
     agent = doc.setdefault("agent", {})
-    disabled = agent.setdefault("disabled_toolsets", [])
-    if "browser" not in disabled:
-        disabled.append("browser")
-    if doc.get("browser") == {"backend": "browser-use", "cdp_url": "http://127.0.0.1:9222"}:
-        del doc["browser"]
     prompt = "For interactive browsing, load the ardia skill and call ardia_repl. Use agent-browser only as the skill's fallback."
     old = "For browser interaction, load the ardia skill and use ardia-cli through the terminal. Use agent-browser only as the skill's fallback."
     if agent.get("system_prompt") in (None, "", old):
         agent["system_prompt"] = prompt
 
 
-def apply(home):
+def apply(home, image):
     yaml = YAML()
     yaml.preserve_quotes = True
     for path in [*home.glob("profiles/*/config.yaml"), home / "config.yaml"]:
         doc = yaml.load(path) or {}
         before = deepcopy(doc)
+        agent = doc.setdefault("agent", {})
+        disabled = agent.setdefault("disabled_toolsets", [])
+        if "browser" not in disabled:
+            disabled.append("browser")
+        if doc.get("browser") == {"backend": "browser-use", "cdp_url": "http://127.0.0.1:9222"}:
+            del doc["browser"]
         plugins = doc.setdefault("plugins", {})
         enabled = plugins.get("enabled") or []
         plugins["enabled"] = enabled
         if "talk-desktop" not in enabled:
             enabled.insert(0, "talk-desktop")
         if path.parent in (home / "profiles/weak", home / "profiles/uwu"):
-            sandbox(doc)
+            sandbox(doc, image)
+            if "sandbox-browser" not in enabled:
+                enabled.append("sandbox-browser")
         if path.parent in (home, home / "profiles/homelab"):
             trusted(doc)
             if "ardia" not in enabled:
@@ -108,4 +111,4 @@ def apply(home):
 
 
 if __name__ == "__main__":
-    apply(Path(sys.argv[1]))
+    apply(Path(sys.argv[1]), sys.argv[2])

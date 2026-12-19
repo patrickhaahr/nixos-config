@@ -1,0 +1,3 @@
+name: sandbox-browser
+version: 1.0.0
+description: Drive a disposable agent-browser session in an external profile's terminal.

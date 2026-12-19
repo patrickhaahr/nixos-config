@@ -25,7 +25,6 @@
 - External skills are listed in `agents/skill-sources/sources.nix` and sparse-fetched, never added as flake inputs (an input downloads the whole repo). After changing an entry, run `just update-skills <owner/repo>`; only that recipe writes `sources.lock.json`.
 - Pin pstack and UI sources in `agents/skill-sources/libraries.nix`. The shared Poteto entry point loads `~/.agents/pstack` on demand. Edit `agents/models.md` for T3 routing. UI references live in `~/.agents/ui-skills`. Remote connectors live in Executor. See ADR 0015.
 - Before making a skill manual-only in `agents/skill-sources/overrides.nix`, find the skills that load it: rewrite each reference with `<skill>.replace."<exact text>"` so it reads `~/.agents/skills/<name>/SKILL.md` instead, or leave the skill model-invocable.
-- `modules/aspects/agent/browser-use/` vendors a `uv.lock`; regenerate it with `uv lock --python 3.12` when bumping.
 - `modules/aspects/agent/e2e/` builds e2e (`packages.e2e`) from its GitHub release tag; bump it with `just update-e2e` (part of `just update-ai`), never by hand.
 - `nix flake check` warns `unknown flake output 'modules'`; this is expected here.
 - After every implementation, ask: is the dendritic pattern implemented correctly? If not, redo the implementation.

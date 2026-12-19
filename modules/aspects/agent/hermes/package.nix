@@ -1,7 +1,20 @@
 { inputs, ... }: {
   flake.modules.homeManager.agent-hermes =
-    { pkgs, ... }:
+    { pkgs, lib, ... }:
     {
       programs.hermes-agent.enable = true;
+      home.packages = [ pkgs.python3 ];
+      services.hermes-agent.package =
+        inputs.hermes-agent.packages.${pkgs.stdenv.hostPlatform.system}.default.override
+          (old: {
+            pyproject-build-systems.overlays.default =
+              lib.composeExtensions old.pyproject-build-systems.overlays.default
+                (
+                  _: prev: {
+                    resolveVirtualEnv =
+                      spec: builtins.filter (dep: dep.pname or null != "browser-harness") (prev.resolveVirtualEnv spec);
+                  }
+                );
+          });
     };
 }

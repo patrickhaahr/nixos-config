@@ -134,7 +134,6 @@ update *inputs:
     fi
     just update-flake
     just update-skills
-    just update-browser-use
     just update-e2e
     just update-hermes
     just update-osu
@@ -193,7 +192,6 @@ update-wazuh:
 [no-exit-message]
 update-ai:
     just update-flake llm-agents cliproxyapi
-    just update-browser-use
     just update-e2e
     just update-hermes
     just update-learnharness
@@ -287,36 +285,6 @@ update-e2e:
     sed -i "/fetcherVersion = /{n;s|hash = \".*\";|hash = \"$deps\";|}" "$aspect"
     nix build --no-link "{{ flake }}#e2e"
     echo "e2e $current -> $latest (@e2e-dev/web $web)"
-
-# Bump browser-use to its latest upstream tag: rewrites version + source
-# hash in agent/browser-use/default.nix and regenerates the vendored uv.lock.
-[group('dev')]
-[no-exit-message]
-update-browser-use:
-    #!/usr/bin/env bash
-    set -euo pipefail
-    aspect="{{ justfile_directory() }}/modules/aspects/agent/browser-use"
-    latest="$(gh api repos/browser-use/browser-use/releases/latest --jq .tag_name)"
-    [[ -n "$latest" ]] || { echo "cannot read latest browser-use release" >&2; exit 1; }
-    current="$(sed -n 's/^[[:space:]]*version = "\(.*\)";$/\1/p' "$aspect/default.nix")"
-    if [[ "$latest" == "$current" ]]; then
-      echo "browser-use $current already latest"
-      exit 0
-    fi
-    url="https://github.com/browser-use/browser-use/archive/refs/tags/$latest.tar.gz"
-    meta="$(nix store prefetch-file --unpack --hash-type sha256 --json "$url")"
-    hash="$(sed -n 's/.*"hash": *"\([^"]*\)".*/\1/p' <<<"$meta")"
-    src="$(sed -n 's/.*"storePath": *"\([^"]*\)".*/\1/p' <<<"$meta")"
-    sed -i "s|^[[:space:]]*version = \".*\";|  version = \"$latest\";|" "$aspect/default.nix"
-    sed -i "s|hash = \"sha256-.*\";|hash = \"$hash\";|" "$aspect/default.nix"
-    workdir="$(mktemp -d)"
-    trap 'rm -rf "$workdir"' EXIT
-    projfile="$src/pyproject.toml"
-    [[ -f "$projfile" ]] || projfile="$(echo "$src"/browser-use-*/pyproject.toml)"
-    cp "$projfile" "$workdir/"
-    (cd "$workdir" && nix shell nixpkgs#uv -c uv lock --python 3.12)
-    cp "$workdir/uv.lock" "$aspect/uv.lock"
-    echo "browser-use $current -> $latest"
 
 # Bump the CachyOS-signed Easy Anti-Cheat boot chain to what the CachyOS repo
 # serves now: rewrites easy-anti-cheat/sources.json from the repo database.
