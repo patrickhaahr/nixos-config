@@ -7,11 +7,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797741281,
-        "narHash": "sha256-uvPWEhvMjkIB3rU2LvaPR2mqpUGftALNKg2kEpsdaAg=",
+        "lastModified": 1797801475,
+        "narHash": "sha256-eXl7w6FlwN4sPqI86FBQPENi7Tyn7lQp2TsHhkYe0e4=",
         "owner": "ardia-browser",
         "repo": "ardia",
-        "rev": "ab4b94f216c78d3d2745f85f760175ac79df5c4e",
+        "rev": "37df8f1a55e0e8424ac1eec8d7a232e084db0b48",
         "type": "github"
       },
       "original": {
@@ -43,11 +43,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797568056,
-        "narHash": "sha256-OznPhVe29aGeHlIm1V/8gB+VYi6RgYvxVuObCRbnXLw=",
+        "lastModified": 1797786028,
+        "narHash": "sha256-Hm65pxvG/zewYvQTjBeekb0Xj60/GgtCT/oYC/0Gvz4=",
         "owner": "Hy4ri",
         "repo": "artcraft-flake",
-        "rev": "87d710930d98cf28dfb442e8c65dbf9f83604410",
+        "rev": "745d7f810e55a66f016d7276552127e926163679",
         "type": "github"
       },
       "original": {
@@ -120,11 +120,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797540087,
-        "narHash": "sha256-tslKxumSNdUEMVelofjCkRIDpNN5yDe5yRGDjjc3WWM=",
+        "lastModified": 1797794878,
+        "narHash": "sha256-DnPpUVIaTycLCeyxn5aL1GVBM1mkTXZx2/FDS6czrdY=",
         "owner": "omarcresp",
         "repo": "cliproxyapi-flake",
-        "rev": "8f5e349858308e0b9cb6123de765287b4d21924b",
+        "rev": "99e8bb461e8c3acec57a8a999e2601baf003a84a",
         "type": "github"
       },
       "original": {
@@ -297,11 +297,11 @@
         "utils": "utils"
       },
       "locked": {
-        "lastModified": 1797484884,
-        "narHash": "sha256-VgDrPUfRdtx7UpoYXPK8xEobi+NBKMQFDYopXfyLO2Y=",
+        "lastModified": 1797655202,
+        "narHash": "sha256-JF1ecclZ4c9Ttkzw7O7Ne+NZGm2C74OaVBpD+dgXxaU=",
         "owner": "schembriaiden",
         "repo": "helium-browser-nix-flake",
-        "rev": "5a81ab60290a382abe2cd0d2c2e790facce02b99",
+        "rev": "4166bc4dcc5468aace6e279b5b90fe3765e204d0",
         "type": "github"
       },
       "original": {
@@ -407,11 +407,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797631142,
-        "narHash": "sha256-c9rrvbLgGgexQwot/5DPVymKy+qTZk0YuGo+g38OV9I=",
+        "lastModified": 1797701612,
+        "narHash": "sha256-vsrt3LMW0FZYh1oYJD2IWq3IHsS3ec9Js1DhaBrWd3U=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "6249d08823f93dc35cb6fdfaeab58acce9de216a",
+        "rev": "3c830b3ed879d0919da958ec9f3e30ab54e736bc",
         "type": "github"
       },
       "original": {
@@ -482,11 +482,11 @@
         "rust-overlay": "rust-overlay_2"
       },
       "locked": {
-        "lastModified": 1794657966,
-        "narHash": "sha256-Yb47Gb1KlSGsedQuAqdDz/NNr9goz9PI+uCBDybN9Cs=",
+        "lastModified": 1797774781,
+        "narHash": "sha256-NVM0Q9lDpRPsT+XrKWGMcDbxLaxtixefMrGPk6xVndc=",
         "owner": "nix-community",
         "repo": "lanzaboote",
-        "rev": "69c7f74b872aae4f360bdd0050106e0fddfed7aa",
+        "rev": "0600f629bf7ab7443b78f9bef39060cc8de61ce5",
         "type": "github"
       },
       "original": {
@@ -587,11 +587,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797096694,
-        "narHash": "sha256-v1KzB3kZJOVwoT+qkSR74HQUAibiY2IwQQ2b5mkOLv0=",
+        "lastModified": 1797738913,
+        "narHash": "sha256-COL4jEWgB6NIbF2QJkcL0/aKqn+97DN2mds1YWVi2uE=",
         "owner": "nix-community",
         "repo": "NixOS-WSL",
-        "rev": "6a2ea98aec4075b2f2c255c75727f77fee7783ff",
+        "rev": "25bb10e2517a35bcb1415aa962fd0fe36e584ca5",
         "type": "github"
       },
       "original": {
@@ -981,11 +981,11 @@
         "systems": "systems_4"
       },
       "locked": {
-        "lastModified": 1797276068,
-        "narHash": "sha256-xux4PnqXHsPaSGIo/3b+VozEPooAhzmcZc783TJl9wg=",
+        "lastModified": 1797760855,
+        "narHash": "sha256-SSC3MIplF+aBU1MxF87WZVmNolPAfC3zJ1uSGX0pKBE=",
         "owner": "Gerg-L",
         "repo": "spicetify-nix",
-        "rev": "3f1de6e16cf7dced099c9d011cd1f00e4ce5eb4a",
+        "rev": "67e42004ace9d2f0b7ced130b0ee7ffd40ea88a9",
         "type": "github"
       },
       "original": {

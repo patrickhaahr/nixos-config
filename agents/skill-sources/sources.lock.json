@@ -11,7 +11,7 @@
     "paths": [
       "skills/diagram-design"
     ],
-    "rev": "ff5f21a83c6d9376c111024d0fa8f375c01627fd"
+    "rev": "95425ddeaa260935288e498ac36f1a8a7cbd90e6"
   },
   "cloudflare/security-audit-skill": {
     "hash": "sha256-A5AhhR12P2vW/9zQ2iVEblhhpkz3SRlS0yEIdShzvL0=",
@@ -29,11 +29,11 @@
     "rev": "90606af73c0848bc7d86e011a2e305c83961e0b3"
   },
   "cursor/plugins": {
-    "hash": "sha256-wCnOND73oCaHbaO0j0vJWDfrPt/XIfyIGQllvxbnugs=",
+    "hash": "sha256-so1r9H5AElVvgDuu1mQpGUPV9JtRUgcQYkv5Nj7ncAs=",
     "paths": [
       "pstack"
     ],
-    "rev": "2fe20ae5594afb9531310e2757d2b9b07d931124"
+    "rev": "6e5454d3122958dd6a90e7299668a37cf2440ec3"
   },
   "dmmulroy/anti-slop": {
     "hash": "sha256-BCkC5XfJqfTaKocH3tQitxDH+jWYx210wNLCSH7LilA=",
@@ -50,11 +50,11 @@
     "rev": "82d613b20ae1ef6e8c1951232d8f8edabf784f95"
   },
   "jakubkrehel/skills": {
-    "hash": "sha256-VqkJvaA9LmfidAbuutsvGs4XHtGdCCpwxK9gvs4Rlx0=",
+    "hash": "sha256-TrxEjukUES1v/hWhOqBo8AZN9Bybia0McdxMt0IjLD4=",
     "paths": [
       "skills"
     ],
-    "rev": "f8457b0f6c786ae1342d20ecd85ef8e332d652a2"
+    "rev": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a"
   },
   "janestreet/agent_skills": {
     "hash": "sha256-Pqx/s/QdyNF63jaYKomoSoYDZM/Sdl5+7g05GesJRSw=",
@@ -87,14 +87,14 @@
       "skills/engineering/to-tickets",
       "skills/productivity/writing-for-agents"
     ],
-    "rev": "349eb107553f051004ac8fb48323ba4e0e804193"
+    "rev": "6634aff3416b6cd9cc6ac825ab68349096ff35eb"
   },
   "openclaw/openclaw": {
-    "hash": "sha256-WXHJrfmZ0B2kghaciF8QvrdkEsR6lz6t6GxqiISRsG8=",
+    "hash": "sha256-E/S1Ta+Qr9L57S9cBTpiUDmVWmJxXnCfxzimp0bE4/A=",
     "paths": [
       ".agents/skills/test-audit"
     ],
-    "rev": "d22b466a56d3e0eb8c2ec93affe913eb539646b1"
+    "rev": "18f6cb77c8541df750925137c4af92251d27ce5e"
   },
   "vercel-labs/ui": {
     "hash": "sha256-VYZ8jCPbxURdbJAw8AJr8biNcqjFYxtfSskfe8OhHVM=",
