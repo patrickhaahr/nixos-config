@@ -20,7 +20,7 @@
       ];
     };
 
-    home-manager.users.hermes = {
+    home-manager.users.hermes = { config, ... }: {
       imports = [
         self.modules.homeManager.agent-hermes
         self.modules.homeManager.agent-tools
@@ -28,6 +28,7 @@
         self.modules.homeManager.agent-baku
         self.modules.homeManager.browse-headless
       ];
+      home.file.".hermes/profiles/homelab/skills/baku".source = config.agents.skills.packaged.baku;
       programs.yt-dlp.enable = true;
       home.stateVersion = "25.11";
     };

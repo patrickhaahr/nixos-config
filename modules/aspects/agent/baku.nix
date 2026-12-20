@@ -63,7 +63,6 @@
         packages = [ baku ];
         file = {
           ".hermes/skills/baku".source = skill;
-          ".hermes/profiles/homelab/skills/baku".source = skill;
         };
       };
     };
