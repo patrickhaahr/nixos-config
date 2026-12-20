@@ -24,7 +24,10 @@ in
         )
       );
 
-      skillPaths = lib.genAttrs localSkillNames (name: localSkillsDir + "/${name}") // externalSkills;
+      skillPaths =
+        lib.genAttrs localSkillNames (name: localSkillsDir + "/${name}")
+        // externalSkills
+        // config.agents.skills.packaged;
 
       mergedSkillsDir = pkgs.runCommand "agent-skills" { } ''
         mkdir $out
@@ -45,6 +48,12 @@ in
     in
     {
       key = "agent-skills";
+
+      options.agents.skills.packaged = lib.mkOption {
+        type = lib.types.attrsOf lib.types.path;
+        default = { };
+        description = "Skills shipped with installed packages.";
+      };
 
       options.agents.skills.exclude = lib.mkOption {
         type = lib.types.listOf lib.types.str;

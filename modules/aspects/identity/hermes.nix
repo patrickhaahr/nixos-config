@@ -25,6 +25,7 @@
         self.modules.homeManager.agent-hermes
         self.modules.homeManager.agent-tools
         self.modules.homeManager.agent-browser
+        self.modules.homeManager.agent-baku
         self.modules.homeManager.browse-headless
       ];
       programs.yt-dlp.enable = true;
