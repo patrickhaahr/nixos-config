@@ -87,7 +87,18 @@
           "dmask=0077"
         ];
       };
-      swapDevices = [ ];
+      zramSwap = {
+        enable = true;
+        memoryPercent = 25;
+      };
+      nix.settings = {
+        max-jobs = 4;
+        cores = 4;
+      };
+      systemd.services.nix-daemon.serviceConfig = {
+        MemoryHigh = "36G";
+        MemoryMax = "44G";
+      };
       security.lockKernelModules = true;
       services.audio-output = {
         headphones = "alsa_output.usb-SteelSeries_Arctis_Pro_Wireless-00.analog-stereo";

@@ -7,6 +7,8 @@ rebuild := "nixos-rebuild"
 system-args := "--elevate run0 --no-reexec" + if env('WSL_DISTRO_NAME', '') != '' { " --ask-elevate-password" } else { "" }
 elevate := env('ELEVATE', 'doas')
 cache-host := env('CACHE_HOST', 'zaza')
+pi-hosts := '^(lili|vivi)$'
+pi-limits := '--max-jobs 1 --cores 2'
 
 [private]
 default:
@@ -52,6 +54,7 @@ deploy host target=host action="switch" *args:
     #!/usr/bin/env bash
     set -euo pipefail
 
+    limits=({{ if host =~ pi-hosts { pi-limits } else { "" } }})
     build_args=()
     [[ -n "${BUILD_HOST:-}" ]] && build_args=(--build-host "$BUILD_HOST")
     ssh_args=()
@@ -70,7 +73,7 @@ deploy host target=host action="switch" *args:
       --no-reexec \
       --elevate "$elevate" \
       --ask-elevate-password \
-      {{ args }}
+      {{ args }} "${limits[@]}"
 
     after="$(ssh -nq "${ssh_args[@]}" {{ target }} "bash -lc 'readlink -e /run/current-system || true'")"
     if [[ -n "$before" && -n "$after" && "$before" != "$after" ]]; then
@@ -80,7 +83,7 @@ deploy host target=host action="switch" *args:
     fi
 
     if [[ -z "${BUILD_HOST:-}" && "{{ target }}" != "{{ cache-host }}" ]]; then
-      out="$(nix build --no-link --print-out-paths {{ flake }}#nixosConfigurations.{{ host }}.config.system.build.toplevel)"
+      out="$(nix build "${limits[@]}" --no-link --print-out-paths {{ flake }}#nixosConfigurations.{{ host }}.config.system.build.toplevel)"
       NIX_SSHOPTS= nix copy --to "ssh-ng://{{ cache-host }}" "$out"
       echo "pushed {{ host }} closure to {{ cache-host }}"
     fi
@@ -101,7 +104,7 @@ build host=`hostname -s` *args:
     nix build \
       {{ flake }}#nixosConfigurations.{{ host }}.config.system.build.toplevel \
       --dry-run \
-      {{ args }}
+      {{ args }} {{ if host =~ pi-hosts { pi-limits } else { "" } }}
 
 [group('validation')]
 [no-exit-message]
