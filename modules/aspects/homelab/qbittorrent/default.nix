@@ -5,6 +5,7 @@ let
   credentials = [
     "username"
     "password_hash"
+    "api_key"
   ];
   placeholder = name: "@webui-${name}@";
 in
@@ -35,8 +36,12 @@ in
 
         homelab.mediaWriters = [ "qbittorrent" ];
 
-        sops.secrets = lib.genAttrs (map secret credentials) (_: {
-          sopsFile = ../../../../secrets/${config.networking.hostName}-qbittorrent.yaml;
+        sops.secrets = lib.genAttrs (map secret credentials) (name: {
+          sopsFile =
+            if name == secret "api_key" then
+              ../../../../secrets/${config.networking.hostName}-qbitapi.yaml
+            else
+              ../../../../secrets/${config.networking.hostName}-qbittorrent.yaml;
           restartUnits = [ "qbittorrent.service" ];
         });
 
@@ -112,6 +117,7 @@ in
               Address = "127.0.0.1";
               Username = placeholder "username";
               Password_PBKDF2 = placeholder "password_hash";
+              APIKey = placeholder "api_key";
               LocalHostAuth = true;
               ServerDomains = vhost;
               HostHeaderValidation = true;
@@ -188,8 +194,9 @@ in
           map (name: webui.${name} or null) [
             "Username"
             "Password_PBKDF2"
+            "APIKey"
           ] != map placeholder credentials
-        ) "${at}: the web UI login is in the store, not a runtime placeholder"
+        ) "${at}: expected runtime placeholders for all web UI credentials"
         ++ lib.optional (openTo "allowedTCPPorts" cfg.webuiPort) "${at}: the web UI port is open in the firewall"
         ++ lib.optional (
           !(lib.elem cfg.torrentingPort firewall.allowedTCPPorts)
