@@ -91,7 +91,7 @@
         "0700";
 
       virtualisation.oci-containers.containers.immich-machine-learning = {
-        image = "ghcr.io/immich-app/immich-machine-learning:v3.4.2-cuda@sha256:0a8aeaeb6771da78c4f54bc00b429b113267db50aa121aa6e30f78ef86a31e33";
+        image = "ghcr.io/immich-app/immich-machine-learning:v3.4.3-cuda@sha256:e4b1e10e9b93e00f54f352d993af68902eae5284577736e64e72606e2c749165";
         ports = [ "127.0.0.1:${toString port}:3003" ];
         volumes = [ "/var/lib/immich-machine-learning:/cache" ];
         extraOptions = [ "--device=nvidia.com/gpu=all" ];
