@@ -11,12 +11,18 @@
       "homepage-dashboard"
       "immich"
       "postgresql_18"
-      "prowlarr"
       "qbittorrent-nox"
-      "radarr"
       "seerr"
-      "sonarr"
-    ] (name: latest.${name});
+    ] (name: latest.${name})
+    // prev.lib.genAttrs [ "prowlarr" "radarr" "sonarr" ] (
+      name:
+      latest.${name}.override {
+        dotnetCorePackages = latest.dotnetCorePackages // {
+          sdk_10_0 = latest.dotnetCorePackages.sdk_10_0-bin;
+          aspnetcore_10_0 = latest.dotnetCorePackages.aspnetcore_10_0-bin;
+        };
+      }
+    );
 
   flake.modules.nixos.lili-latest-packages =
     { pkgs, ... }:

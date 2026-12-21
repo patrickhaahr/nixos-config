@@ -72,6 +72,13 @@ in
                 );
                 AddTorrentStopped = false;
                 QueueingSystemEnabled = true;
+                MaxActiveDownloads = 6;
+                MaxActiveUploads = 3;
+                MaxActiveTorrents = 9;
+                IgnoreSlowTorrentsForQueueing = true;
+                SlowTorrentsDownloadRate = 10;
+                SlowTorrentsUploadRate = 10;
+                SlowTorrentsInactivityTimer = 120;
                 ShareLimitAction = "Stop";
               };
             };

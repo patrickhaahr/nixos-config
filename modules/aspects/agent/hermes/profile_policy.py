@@ -5,6 +5,7 @@ from pathlib import Path
 from uuid import UUID
 
 from dotenv import dotenv_values
+from hermes_cli.personality import active_personality_name, available_personalities, prompt_text
 from ruamel.yaml import YAML
 
 
@@ -48,28 +49,49 @@ def signal_policy(doc, home):
             route[field] = sender
 
 
-def sandbox(doc, image):
-    doc.setdefault("terminal", {}).update(
-        backend="docker",
-        docker_image=image,
-        container_persistent=False,
-        docker_network=False,
-        docker_mount_cwd_to_workspace=False,
-        docker_shared_container_key="",
-        docker_volumes=["/run/hermes-browser-proxy:/run/browser:ro"],
-        container_disk=0,
-        docker_extra_args=["--read-only", "--read-only-tmpfs=false", "--log-driver=none"],
-        docker_forward_env=[],
-        docker_env={},
-        env_passthrough=[],
-        credential_files=[],
+def guest(doc, name):
+    terminal = doc.setdefault("terminal", {})
+    terminal["backend"] = "local"
+    for key in ("docker_image", "container_persistent", "docker_network", "docker_mount_cwd_to_workspace",
+                "docker_shared_container_key", "docker_volumes", "container_disk", "docker_extra_args",
+                "docker_forward_env", "docker_env"):
+        terminal.pop(key, None)
+    agent = doc.setdefault("agent", {})
+    browsing = (
+        f"For browsing use only agent-browser --session {name} via the terminal. Do not use Ardia. "
+        "Jellyfin https://jellyfin.haahr.me, Immich https://immich.haahr.me, "
+        "Seerr https://seerr.lili.haahr.me, OpenHome https://openhome.haahr.me. "
+        "Use seerr_movie for movie requests."
+        + (" Use seerr_series for explicit series and season requests." if name == "uwu" else "")
     )
+    office = (
+        "Use the terminal for office work with Poppler, qpdf, Tesseract, 7zz, LibreOffice and Pandoc. "
+        "Use uv run --with PACKAGE python as needed with python-docx, openpyxl, python-pptx or pymupdf. "
+        "For a missing Nix tool you must run hermes -p default chat --oneshot -q "
+        "'Please install <package> for <purpose>.' Keep it concise and non-sensitive. "
+        "Never edit nixos-config or deploy changes yourself."
+    )
+
+    def instructions(value):
+        text = prompt_text(value)
+        return "\n\n".join([text, *(part for part in (browsing, office) if part not in text)]).strip()
+
+    agent["system_prompt"] = instructions(agent.get("system_prompt"))
+    personality = active_personality_name(doc)
+    if personality:
+        value = deepcopy(available_personalities(doc)[personality])
+        if isinstance(value, dict):
+            value["system_prompt"] = instructions(value.get("system_prompt"))
+        else:
+            value = instructions(value)
+        agent.setdefault("personalities", {})[personality] = value
     doc.setdefault("gateway", {}).update(strict=True, trust_recent_files=False, media_delivery_allow_dirs=[])
     doc.setdefault("skills", {})["external_dirs"] = []
     doc.setdefault("image_gen", {})["provider"] = "openai-codex"
     signal = doc.setdefault("platform_toolsets", {}).setdefault("signal", [])
-    if "image_gen" not in signal:
-        signal.append("image_gen")
+    for toolset in ("terminal", "image_gen"):
+        if toolset not in signal:
+            signal.append(toolset)
     disabled = doc.setdefault("agent", {}).setdefault("disabled_toolsets", [])
     for name in ("ardia", "computer_use", "desktop_ui", "delegation", "skills",
                  "cronjob", "connections", "kanban", "a2a"):
@@ -85,7 +107,7 @@ def trusted(doc):
         agent["system_prompt"] = prompt
 
 
-def apply(home, image):
+def apply(home):
     yaml = YAML()
     yaml.preserve_quotes = True
     for path in [*home.glob("profiles/*/config.yaml"), home / "config.yaml"]:
@@ -103,8 +125,9 @@ def apply(home, image):
         if "talk-desktop" not in enabled:
             enabled.insert(0, "talk-desktop")
         if path.parent in (home / "profiles/weak", home / "profiles/uwu"):
-            sandbox(doc, image)
-            for plugin in ("sandbox-browser", "profile-cron"):
+            guest(doc, path.parent.name)
+            enabled[:] = [p for p in enabled if p not in ("sandbox-browser", "signal-document", "ardia")]
+            for plugin in ("guest-seerr", "profile-cron"):
                 if plugin not in enabled:
                     enabled.append(plugin)
         if path.parent in (home, home / "profiles/homelab"):
@@ -118,4 +141,4 @@ def apply(home, image):
 
 
 if __name__ == "__main__":
-    apply(Path(sys.argv[1]), sys.argv[2])
+    apply(Path(sys.argv[1]))

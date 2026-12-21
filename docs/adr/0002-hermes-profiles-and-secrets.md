@@ -10,16 +10,14 @@ Hermes gateway secrets live in sops-rendered files (the gateway env in `$HERMES_
 - `skills.external_dirs` is seeded empty so the default profile carries only its local orchestration skills; specialist profiles own domain skills.
 - Unauthorized Signal DMs are dropped silently: no pairing codes or decline messages go to unknown users.
 
-## Zaza browser and sandbox boundaries
+## Zaza browser and guest profiles
 
 The personal and homelab profiles share Ardia cookies, tabs and REPL state. Their `ardia_repl` plugin checks the active profile before every dispatch. Hermes retired the backend selector. Its browser_exec tool depends on browser-harness, which the Nix environment excludes. Every profile disables that toolset. Agent-browser uses a disposable session for tasks that can proceed without a login.
 
 A Signal group includes an external user. Matching the external sender by `user_id` takes precedence over a group route and prevents a group message from selecting a trusted profile. Each sender also has a matching Signal DM chat route so the shared gateway can deliver existing reminders. Only the owner can issue administrative slash commands. The shared gateway still owns transport, model credentials and configured MCP integrations.
 
-For `weak` and `uwu`, activation reapplies the sandbox policy to existing files. Shell, file and Python operations run in disposable rootless Podman containers without a network interface to the host or a host working directory. Hermes still stages each profile’s own skills and attachment caches read-only. Disable host browser, GUI, delegation, skill editing, connections and unrestricted job management for these profiles. Keep Podman’s socket on the gateway side because the gateway’s `NoNewPrivileges` prevents direct user namespace setup. A container startup failure must leave the external profile without shell access.
+The owner accepts shared host access for `weak` and `uwu`. Both use the local terminal as `hermes`. Each uses agent-browser with its profile name as the session and disables Ardia. These choices separate browser state by convention only. Either profile can run host commands and access files and credentials available to the same OS user.
 
-The external profiles expose agent_browser through the terminal toolset. Each call uses the current terminal sandbox. Chromium reaches a host HTTP proxy through a read-only socket mount. The proxy uses public DNS and systemd blocks loopback, private, link-local, carrier-grade NAT and IPv6 destinations. Any process in the sandbox can use that proxy for public traffic. The gateway retains the Podman socket and Ardia session.
-
-Zaza uses ext4, where the Podman overlay cannot enforce the requested per-container disk quota. External containers use a read-only root and Hermes’s size-limited temporary filesystems for writable storage. Disable container log storage and Podman’s automatic writable mounts. The gateway still owns chat records and attachment caches.
+The guest-seerr plugin checks the current Signal actor against the profile sender route. It decrypts only the Seerr field from the homelab runtime file for each Seerr operation. Both guests can request movies. Only uwu can request series, with explicit seasons or all regular seasons. All uwu calls select Eda (user 2) and writes verify that identity and reject administrator permissions. Weak uses the existing API key identity. Writes require an explicit Signal command and an unambiguous title or TMDB ID. These checks govern the plugin alone.
 
 External profiles use profile_cron for their own scheduled prompts. The tool pins delivery to the verified Signal DM and excludes host scripts, work directories and tool overrides. Editing the schedule preserves an existing script. Replacing the prompt converts it to an agent task. Scheduled turns cannot use this tool. Both profiles use the gateway’s Codex image provider and share its usage allowance.

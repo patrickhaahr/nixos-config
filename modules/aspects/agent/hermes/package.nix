@@ -3,7 +3,15 @@
     { pkgs, lib, ... }:
     {
       programs.hermes-agent.enable = true;
-      home.packages = [ pkgs.python3 ];
+      programs.pandoc.enable = true;
+      home.packages = [
+        pkgs.python3
+        pkgs.poppler-utils
+        pkgs.qpdf
+        pkgs.tesseract
+        pkgs._7zz
+        pkgs.libreoffice-fresh
+      ];
       services.hermes-agent.package =
         inputs.hermes-agent.packages.${pkgs.stdenv.hostPlatform.system}.default.override
           (old: {
