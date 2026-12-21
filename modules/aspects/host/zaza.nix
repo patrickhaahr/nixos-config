@@ -31,7 +31,7 @@
       self.modules.nixos.homelab-openhome-power
       self.modules.nixos.nvidia
       self.modules.nixos.roblox-headless
-      self.modules.nixos.nix-maintenance
+      self.modules.nixos.zaza-maintenance
       self.modules.nixos.binary-cache-server
       self.modules.nixos.canary
       self.modules.nixos.openssh
