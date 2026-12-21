@@ -178,10 +178,12 @@ update-wazuh:
       echo "wazuh $current already latest"
       exit 0
     fi
+    manager_hash="$(nix store prefetch-file --json "https://raw.githubusercontent.com/wazuh/wazuh-docker/$latest/build-docker-images/wazuh-manager/config/entrypoint.sh" | jq -er .hash)"
     hash="$(nix store prefetch-file --json "https://packages.wazuh.com/production/${ver%%.*}.x/installation-assistant/wazuh-certs-tool-$ver.sh" | jq -er .hash)"
     sed -i -E \
       -e "s|^([[:space:]]*version = )\"[^\"]*\";|\\1\"$ver\";|" \
-      -e "s|^([[:space:]]*hash = )\"sha256-[^\"]*\";|\\1\"$hash\";|" \
+      -e "/managerScript = pkgs.fetchurl/,/};/s|^([[:space:]]*hash = )\"sha256-[^\"]*\";|\\1\"$manager_hash\";|" \
+      -e "/certTool = pkgs.fetchurl/,/};/s|^([[:space:]]*hash = )\"sha256-[^\"]*\";|\\1\"$hash\";|" \
       -e "s#(docker.io/wazuh/wazuh-(manager|indexer|dashboard)):$current@#\\1:$ver@#" \
       "$aspect"
     just update-images

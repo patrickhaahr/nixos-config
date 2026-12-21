@@ -11,6 +11,19 @@
     let
 
       version = "5.0.0";
+      managerScript = pkgs.fetchurl {
+        url = "https://raw.githubusercontent.com/wazuh/wazuh-docker/v${version}/build-docker-images/wazuh-manager/config/entrypoint.sh";
+        hash = "sha256-cQpf7shqDDHFrP84yp5Fsia+3RA13bn+KshdCHr815M=";
+      };
+      managerEntrypoint = pkgs.runCommand "wazuh-manager-entrypoint" { } ''
+        substitute ${managerScript} "$out" \
+          --replace-fail 'STATUS_TIMEOUT=5' 'STATUS_TIMEOUT=30' \
+          --replace-fail 'status_rc=$?' 'status_rc=$?
+            if [ "$status_rc" -ne 0 ]; then
+                echo "Wazuh status check failed (exit $status_rc, timeout ''${STATUS_TIMEOUT}s): $status_output" >&2
+            fi'
+        chmod +x "$out"
+      '';
       certTool = pkgs.fetchurl {
         url = "https://packages.wazuh.com/production/${lib.versions.major version}.x/installation-assistant/wazuh-certs-tool-${version}.sh";
         hash = "sha256-CHrXC5peWAHJlY5SXxprK0Sx9NiyTvKRxNw3QmYS3oo=";
@@ -92,6 +105,7 @@
             "1517:1517"
           ];
           volumes = [
+            "${managerEntrypoint}:/entrypoint.sh:ro"
             "wazuh-api-configuration:/var/wazuh-manager/api/configuration"
             "wazuh-data:/var/wazuh-manager/data"
             "wazuh-etc:/etc/wazuh-manager"
