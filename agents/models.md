@@ -6,15 +6,22 @@ effort_decision: orchestrator
 targets:
   astra: {providerInstanceId: codex, model: gpt-6.3-astra, options: {reasoningEffort: medium}}
   neon: {providerInstanceId: antigravity, model: gemini-4-neon, options: {thought_level: medium}}
-  opus: {providerInstanceId: claudeAgent, model: claude-opus-5-5, options: {effort: medium}}
+  opus: {providerInstanceId: claudeAgent, model: claude-opus-5-6, options: {effort: medium}}
+  sonnet: {providerInstanceId: claudeAgent, model: claude-sonnet-5-6, options: {effort: medium}}
+  helium: {providerInstanceId: antigravity, model: gemini-helium, options: {thought_level: medium}}
+  deepseek: {providerInstanceId: opencode, model: opencode-go/deepseek-v4.1-flash}
+
+fallbacks:
+  astra: [opus, neon]
 
 roles:
   implementation: astra
   feature: astra
   refactoring: astra
   bug-fix: astra
-  UI design: astra
-  UI implementation: astra
+  UI design: opus
+  UI implementation: opus
+  3D modeling: opus
   optimization: neon
   perf-issue: neon
   profiling: neon
@@ -22,19 +29,19 @@ roles:
   hillclimb: neon
   hardest tasks: astra
   investigation: astra
-  verification: astra
+  verification: sonnet
   code review: opus
   architecture review: opus
   judgment and prose: opus
-  how explorer: astra
-  how explainer: opus
-  why investigators: astra
+  how explorer: helium
+  how explainer: sonnet
+  why investigators: helium
   why synthesizer: opus
-  reflect tooling: astra
+  reflect tooling: sonnet
   reflect judgment: opus
   reflect divergent: neon
   reflect synthesizer: opus
-  swarm workers: astra
+  swarm workers: deepseek
 
 panels:
   architect runners: [astra, opus]
