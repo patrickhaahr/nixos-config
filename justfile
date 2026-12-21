@@ -162,7 +162,7 @@ update-images:
     done
 
 # Bump Wazuh to the latest wazuh-docker release: rewrites the version, the
-# config source hash and the image tags in homelab/wazuh.nix, then resolves
+# certificate tool hash and the image tags in homelab/wazuh.nix, then resolves
 # the new tags to digests.
 [group('dev')]
 [no-exit-message]
@@ -178,7 +178,7 @@ update-wazuh:
       echo "wazuh $current already latest"
       exit 0
     fi
-    hash="$(nix flake prefetch --json "github:wazuh/wazuh-docker/$latest" | jq -r .hash)"
+    hash="$(nix store prefetch-file --json "https://packages.wazuh.com/production/${ver%%.*}.x/installation-assistant/wazuh-certs-tool-$ver.sh" | jq -er .hash)"
     sed -i -E \
       -e "s|^([[:space:]]*version = )\"[^\"]*\";|\\1\"$ver\";|" \
       -e "s|^([[:space:]]*hash = )\"sha256-[^\"]*\";|\\1\"$hash\";|" \
