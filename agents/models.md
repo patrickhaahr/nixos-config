@@ -32,7 +32,8 @@ roles:
   verification: sonnet
   code review: opus
   architecture review: opus
-  judgment and prose: opus
+  judgment: opus
+  copywriting and prose: neon
   how explorer: helium
   how explainer: sonnet
   why investigators: helium
