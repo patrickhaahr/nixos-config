@@ -291,6 +291,7 @@
         "immich-ml.${domain "zaza"}"
         "hermes-api.${domain "zaza"}"
         "firecrawl.${domain "zaza"}"
+        "seerr-signal.${domain "zaza"}"
         "dns.haahr.me"
         "dns.${domain "vivi"}"
       ];
