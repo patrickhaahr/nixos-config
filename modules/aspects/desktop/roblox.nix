@@ -85,6 +85,15 @@
             exec "$@"
           '';
         };
+        releasePointer = pkgs.writeShellApplication {
+          name = "roblox-release-pointer";
+          runtimeInputs = [ pkgs.gnugrep ];
+          text = ''
+            wine_bin=$(grep -aom1 '/nix/store/[a-z0-9]\{32\}-wine64-[^/:]*/bin' ${lib.getExe pkgs.vinegar})
+            export WINEPREFIX="''${XDG_DATA_HOME:-$HOME/.local/share}/vinegar/prefixes/studio"
+            exec "$wine_bin/wine" reg add 'HKCU\Software\Wine\X11 Driver' /v GrabPointer /d N /f
+          '';
+        };
       in
       {
         imports = [ self.modules.nixos.roblox-studio ];
@@ -105,6 +114,7 @@
                 PartOf = [ "roblox-display.service" ];
               };
               Service = {
+                ExecStartPre = "-${lib.getExe session} ${lib.getExe releasePointer}";
                 ExecStart = "${lib.getExe session} ${lib.getExe pkgs.vinegar} run studio";
                 MemoryHigh = "7G";
                 MemoryMax = "8G";
