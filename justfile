@@ -94,8 +94,16 @@ deploy host target=host action="switch" *args:
 
 [group('validation')]
 [no-exit-message]
-check *args: fmt lint
+check *args: tidy (flake-check args)
+
+[no-exit-message]
+[private]
+tidy: fmt lint
     bash tools/comment-guard
+
+[no-exit-message]
+[private]
+flake-check *args:
     nix flake check {{ flake }} {{ args }}
 
 [group('validation')]
@@ -108,9 +116,12 @@ build host=`hostname -s` *args:
 
 [group('validation')]
 [no-exit-message]
-verify host=`hostname -s` *args:
-    just check
-    just build {{ host }} {{ args }}
+verify host=`hostname -s` *args: tidy (evaluate host args)
+
+[no-exit-message]
+[parallel]
+[private]
+evaluate host *args: flake-check (build host args)
 
 [group('validation')]
 [no-exit-message]
