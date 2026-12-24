@@ -38,4 +38,5 @@ Fight entropy. Leave the codebase better than you found it.
 
 ## Tools
 - Use Executor for connected services and local tools for workspace tasks.
+- When only a background command of your own is left to wait for, end the turn and let its completion notice resume you. Where the harness sends no notice, wait on the process itself (`wait`, `tail --pid`).
 - For UI work, consult `~/.agents/ui-skills/` and load relevant skills by description. Prefer `ui-sdk` where compatible.
