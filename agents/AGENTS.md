@@ -34,9 +34,12 @@ Fight entropy. Leave the codebase better than you found it.
 ## Orchestration
 - The starting model owns planning, integration and verification. Delegate for parallelism, fresh context or independent review. Define scope and acceptance criteria, then verify results.
 - Route workers and panels via `~/.agents/models.md`. Prioritize optimization over implementation and UI. Raise effort for complex or risky work. Honor user overrides and report unavailable routes.
+- Time-box every QA or playtest run to 30 minutes, and name the few flows that matter in its brief. When the time is up, the tester reports what it covered and what is left.
 - For ticket implementation, substantial engineering or pstack workflows, follow `~/.agents/skills/poteto-mode/SKILL.md` automatically. Stop at specs or tickets when requested.
 
 ## Tools
 - Use Executor for connected services and local tools for workspace tasks.
 - When only a background command of your own is left to wait for, end the turn and let its completion notice resume you. Where the harness sends no notice, wait on the process itself (`wait`, `tail --pid`).
+- Point Nix at a local checkout with `git+file:`. `path:` copies the whole directory into the store, build output included.
+- Check a new domain once it is deployed, with `curl --doh-url https://cloudflare-dns.com/dns-query https://<domain>`. After an ordinary lookup of a name that does not exist yet, the router keeps denying it for up to 30 minutes.
 - For UI work, consult `~/.agents/ui-skills/` and load relevant skills by description. Prefer `ui-sdk` where compatible.
