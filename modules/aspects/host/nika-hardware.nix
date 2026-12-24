@@ -95,9 +95,15 @@
         max-jobs = 4;
         cores = 4;
       };
-      systemd.services.nix-daemon.serviceConfig = {
-        MemoryHigh = "36G";
-        MemoryMax = "44G";
+      systemd = {
+        services.nix-daemon.serviceConfig = {
+          MemoryHigh = "36G";
+          MemoryMax = "44G";
+        };
+        user.slices.app-t3code.sliceConfig = {
+          MemoryMax = "44G";
+          MemorySwapMax = "4G";
+        };
       };
       security.lockKernelModules = true;
       services.audio-output = {
