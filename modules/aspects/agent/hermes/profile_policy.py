@@ -27,7 +27,8 @@ def signal_policy(doc, home):
     owner = env.get("SIGNAL_HOME_CHANNEL") or "__OWNER_UID__"
     users = set((env.get("SIGNAL_ALLOWED_USERS") or "").split(",")) - {owner, ""}
     signal = doc.setdefault("platforms", {}).setdefault("signal", {})
-    signal.update(allow_admin_from=[owner], group_allow_admin_from=[owner])
+    uwu = users.pop() if len(users) == 1 else "__UWU_UID__"
+    signal.update(allow_admin_from=[owner, uwu], group_allow_admin_from=[owner])
     routes = doc.setdefault("gateway", {}).setdefault("profile_routes", [])
     for route in routes:
         for group in ("home", "coach", "homelab"):
@@ -36,7 +37,7 @@ def signal_policy(doc, home):
                 if gid:
                     route["chat_id"] = "group:" + gid.removeprefix("group:")
     for name, sender in [
-        ("uwu", users.pop() if len(users) == 1 else "__UWU_UID__"),
+        ("uwu", uwu),
         ("weak", weak_sender(home)),
     ]:
         for kind, field in (("dm", "user_id"), ("delivery", "chat_id")):
