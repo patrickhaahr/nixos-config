@@ -11,6 +11,8 @@
       imports = [ self.modules.homeManager.direnv ];
 
       xdg.configFile."agent-shell/bash-env".text = ''
+        pkill() { command pkill --ignore-ancestors "$@"; }
+        pgrep() { command pgrep --ignore-ancestors "$@"; }
         if [[ -z ''${__AGENT_BASH_ENV-} ]]; then
           eval "$(__AGENT_BASH_ENV=1 DIRENV_LOG_FORMAT= ${direnv} export bash 2>/dev/null)"
         fi
