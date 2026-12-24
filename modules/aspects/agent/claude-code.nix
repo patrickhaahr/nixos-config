@@ -16,6 +16,7 @@ let
     disableClaudeAiConnectors = true;
     disableBundledSkills = true;
     autoMemoryEnabled = false;
+    cleanupPeriodDays = 200;
     permissions.defaultMode = "bypassPermissions";
     skipDangerousModePermissionPrompt = true;
     enabledPlugins = {

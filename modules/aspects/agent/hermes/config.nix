@@ -131,6 +131,7 @@
             subagent_auto_approve = true;
           };
           session_reset.mode = "none";
+          sessions.retention_days = 200;
           wake_word.enabled = false;
           mcp_servers = { inherit openhome politikdata; };
         }
