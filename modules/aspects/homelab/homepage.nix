@@ -165,13 +165,6 @@
                 };
               }
               {
-                Wazuh = {
-                  href = "https://wazuh.${zazaDomain}";
-                  icon = "wazuh.png";
-                  description = "Security monitoring";
-                };
-              }
-              {
                 ntfy = {
                   href = "https://ntfy.${zazaDomain}";
                   icon = "ntfy.png";

@@ -25,7 +25,6 @@
       self.modules.nixos.homelab-searxng
       self.modules.nixos.homelab-seerr-signal
       self.modules.nixos.homelab-proxy
-      self.modules.nixos.homelab-wazuh
       self.modules.nixos.identity-ph-headless
       self.modules.nixos.agent-hermes-host
       self.modules.nixos.hermes-desktop
