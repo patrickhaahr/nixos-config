@@ -13,7 +13,13 @@ in
         fastfetch.enable = true;
       };
       home.packages = with pkgs; [
-        python3
+        (python3.withPackages (
+          packages: with packages; [
+            numpy
+            pillow
+            pyyaml
+          ]
+        ))
         sops
       ];
       imports = [
