@@ -22,6 +22,7 @@ let
     enabledPlugins = {
       "cc-plugin-plugin-authoring@builtin" = false;
       "cc-plugin-telemetry@builtin" = false;
+      "pstack@cursor-plugins" = false;
     };
   };
 in
