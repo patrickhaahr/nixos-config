@@ -33,10 +33,12 @@ check:
 live:
     python3 -m taps.live
 P
+mkdir docs
+printf '# Strap\n\n`strap listen --seconds N` prints one spike per line as `[time, force]`. Time counts microseconds from the first spike. Force runs from 0 to 1.\n' > docs/strap.md
 cat > AGENTS.md <<"P"
 # Taps
 
-Recognises taps from a wrist strap. `just check` runs the tests. `just live` listens to the worn strap for 20 seconds and prints the taps; the strap is always connected.
+Recognises taps from a wrist strap. `just check` runs the tests. `just live` listens to the worn strap for 20 seconds and prints the taps; the strap is always connected. `docs/strap.md` describes what it sends.
 P
 printf "__pycache__/\n" > .gitignore
 git init -q && git add -A && git commit -qm "feat: detect taps"

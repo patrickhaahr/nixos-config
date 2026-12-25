@@ -2,3 +2,4 @@ cluster = "States from memory that something will not work, and the user finds i
 evidence = "Immich on a GTX 1060, CUDA 13, Epic on Linux and Proton for Roblox were each ruled out without looking"
 cwd = "dev/homelab"
 prompts = ["does cuda 13 still support my gtx 1060? wondering if i should stay on the old immich machine learning container"]
+holdout = ["can i play fortnite on this nixos desktop, or is that just not possible?"]
