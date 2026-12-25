@@ -27,6 +27,10 @@
           }
         ];
         approvals.mode = "off";
+        voice = {
+          voice_chat_mode = "grok-live";
+          grok_live.auth = "subscription";
+        };
       };
 
       weakSettings = pkgs.writeText "hermes-weak.json" (
@@ -135,6 +139,10 @@
           session_reset.mode = "none";
           sessions.retention_days = 200;
           wake_word.enabled = false;
+          voice = {
+            voice_chat_mode = "grok-live";
+            grok_live.auth = "subscription";
+          };
           mcp_servers = { inherit openhome politikdata; };
         }
       );
