@@ -15,6 +15,7 @@
       services.hermes-agent.package =
         inputs.hermes-agent.packages.${pkgs.stdenv.hostPlatform.system}.default.override
           (old: {
+            version = "1.0.8";
             pyproject-build-systems.overlays.default =
               lib.composeExtensions old.pyproject-build-systems.overlays.default
                 (
