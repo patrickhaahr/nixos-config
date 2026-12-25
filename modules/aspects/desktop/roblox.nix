@@ -4,15 +4,26 @@
     roblox-studio =
       { pkgs, lib, ... }:
       let
+        mcpWine = ''
+          wine_bin=$(grep -aom1 '/nix/store/[a-z0-9]\{32\}-wine64-[^/:]*/bin' ${lib.getExe pkgs.vinegar})
+          vinegar="''${XDG_DATA_HOME:-$HOME/.local/share}/vinegar"
+          export WINEPREFIX="''${XDG_STATE_HOME:-$HOME/.local/state}/roblox-studio-mcp"
+          export WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml="
+          unset DISPLAY WAYLAND_DISPLAY
+        '';
         studioMcp = pkgs.writeShellApplication {
           name = "roblox-studio-mcp";
-          runtimeInputs = [ pkgs.gnugrep ];
+          runtimeInputs = [
+            pkgs.findutils
+            pkgs.gnugrep
+            pkgs.systemd
+          ];
           text = ''
-            wine_bin=$(grep -aom1 '/nix/store/[a-z0-9]\{32\}-wine64-[^/:]*/bin' ${lib.getExe pkgs.vinegar})
-            appdata="''${XDG_DATA_HOME:-$HOME/.local/share}/vinegar/appdata"
-            export WINEPREFIX="''${XDG_DATA_HOME:-$HOME/.local/share}/vinegar/prefixes/studio"
-            export WINEDEBUG=-all
-            exec "$wine_bin/wine" cmd /c "Z:''${appdata//\//\\}\\Roblox\\mcp.bat" "$@"
+            systemctl --user start roblox-studio-mcp.service || true
+            ${mcpWine}
+            "$wine_bin/wine" cmd /c exit || systemctl --user restart roblox-studio-mcp.service
+            newest=$(find "$vinegar/versions" -name StudioMCP.exe -printf '%T@ %p\n' | sort -n | tail -n1)
+            exec "$wine_bin/wine" "''${newest#* }" "$@"
           '';
         };
       in
@@ -21,6 +32,23 @@
           pkgs.vinegar
           studioMcp
         ];
+        systemd.user.services.roblox-studio-mcp = {
+          description = "Wine server for the Studio MCP servers of all agent chats";
+          restartIfChanged = false;
+          serviceConfig = {
+            Type = "forking";
+            StateDirectory = "roblox-studio-mcp";
+          };
+          script = ''
+            ${mcpWine}
+            "$wine_bin/wineserver" --persistent=60
+          '';
+          postStart = ''
+            ${mcpWine}
+            "$wine_bin/wine" cmd /c exit
+            ln -sfnT "$vinegar/appdata/Roblox" "$WINEPREFIX/drive_c/users/$USER/AppData/Local/Roblox"
+          '';
+        };
       };
 
     roblox = { pkgs, ... }: {
