@@ -14,6 +14,7 @@
         studioMcp = pkgs.writeShellApplication {
           name = "roblox-studio-mcp";
           runtimeInputs = [
+            pkgs.coreutils
             pkgs.findutils
             pkgs.gnugrep
             pkgs.systemd
