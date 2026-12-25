@@ -165,13 +165,6 @@
                 };
               }
               {
-                Wazuh = {
-                  href = "https://wazuh.${zazaDomain}";
-                  icon = "wazuh.png";
-                  description = "Security monitoring";
-                };
-              }
-              {
                 ntfy = {
                   href = "https://ntfy.${zazaDomain}";
                   icon = "ntfy.png";
@@ -212,6 +205,13 @@
                   href = "https://draw.${config.homelab.domain}";
                   icon = "excalidraw.png";
                   description = "Whiteboard";
+                };
+              }
+              {
+                Postiz = {
+                  href = "https://postiz.${zazaDomain}";
+                  icon = "postiz.png";
+                  description = "Social scheduler";
                 };
               }
             ];

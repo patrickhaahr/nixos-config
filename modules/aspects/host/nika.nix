@@ -58,6 +58,7 @@
       self.modules.nixos.zed
       self.modules.nixos.chatgpt
       self.modules.nixos.claude-desktop
+      self.modules.nixos.grok-bot
       self.modules.nixos.artcraft
       self.modules.nixos.rpi-imager
       self.modules.nixos.roblox

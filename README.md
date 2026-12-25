@@ -65,7 +65,6 @@ Laptop host: Niri, Helium, Ghostty, the bare dendrite needed to survive on batte
 - **Grafana + Loki** — watching the storm from above.
 - **LibreSpeed** — measure the rain's velocity.
 - **Prometheus** — the all-seeing metrics collector.
-- **Wazuh** — security watching the watchers.
 
 ---
 

@@ -20,7 +20,17 @@
           provider = "openai-codex";
           default = "gpt-6.3-astra";
         };
+        fallback_providers = [
+          {
+            provider = "xai-oauth";
+            model = "grok-4.7";
+          }
+        ];
         approvals.mode = "off";
+        voice = {
+          voice_chat_mode = "grok-live";
+          grok_live.auth = "subscription";
+        };
       };
 
       weakSettings = pkgs.writeText "hermes-weak.json" (
@@ -87,12 +97,8 @@
           };
           fallback_providers = [
             {
-              provider = "opencode-go";
-              model = "glm-5.3-flash";
-            }
-            {
-              provider = "opencode-go";
-              model = "gpt-6-luna";
+              provider = "xai-oauth";
+              model = "grok-4.7";
             }
           ];
           moa = {
@@ -133,6 +139,10 @@
           session_reset.mode = "none";
           sessions.retention_days = 200;
           wake_word.enabled = false;
+          voice = {
+            voice_chat_mode = "grok-live";
+            grok_live.auth = "subscription";
+          };
           mcp_servers = { inherit openhome politikdata; };
         }
       );
