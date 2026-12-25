@@ -17,7 +17,7 @@ Fight entropy. Leave the codebase better than you found it.
 - The user's terminals run Nushell. Write the commands you give them in Nushell syntax; your own shell tool is bash.
 
 ## Design
-- Before adding or refactoring code, read `~/.agents/pstack/skills/principle-subtract-before-you-add/SKILL.md`. Look for a prefactor that removes unnecessary complexity first, then make the easy change. When a more durable path exists than the tactical fix, explain the trade-off and get alignment first.
+- Before adding or refactoring code, look for a prefactor that removes unnecessary complexity first, then make the easy change. When a more durable path exists than the tactical fix, explain the trade-off and get alignment first.
 - Shortest correct diff wins. Prefer deletion over addition, stdlib and platform features over custom code, and installed dependencies over new ones. No speculative abstractions or unrequested configurability.
 - Prefer deep modules: a small interface over substantial behaviour. No pass-through layers, and no seam (port, interface) until it has two implementations.
 - Type-driven design in the style of Rust, OCaml and Effect: tagged unions for states and expected failures returned as values.
