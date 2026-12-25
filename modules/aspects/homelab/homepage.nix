@@ -214,6 +214,13 @@
                   description = "Whiteboard";
                 };
               }
+              {
+                Postiz = {
+                  href = "https://postiz.${zazaDomain}";
+                  icon = "postiz.png";
+                  description = "Social scheduler";
+                };
+              }
             ];
           }
           {

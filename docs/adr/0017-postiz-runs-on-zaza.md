@@ -1,0 +1,10 @@
+# Postiz runs on zaza
+
+Postiz is the homelab social scheduler. It lives on zaza with the other utility stacks, not on lili: the official image is a Node app, Temporal is a second always-on service, and lili is an 8 GB Pi with no swap that already holds Immich and the media stack. zaza has the RAM, the podman host and the x86-64 Temporal module.
+
+- **What is native:** nixpkgs has no Postiz package, so the app is the pinned `ghcr.io/gitroomhq/postiz-app` image. PostgreSQL, Redis and Temporal are the NixOS modules. Temporal uses PostgreSQL for persistence and visibility, so the stack does not run Elasticsearch. The official Compose file still ships Elasticsearch because `temporalio/auto-setup` seeds two demo Text search attributes and SQL visibility allows only three; a native Temporal cluster has none of those demo attributes, so Postiz can register `organizationId` and `postId`.
+- **History shards:** Temporal's `numHistoryShards` is 128. The value is fixed at first start.
+- **Reachability:** harmonia already listens on 5000, Grafana on 3000, so the container cannot use host networking. It publishes `127.0.0.1:4007` to the image's port 5000. The default podman bridge address `10.88.0.1` is stable, unlike a named network's runtime gateway, so the container talks to Postgres, Redis and Temporal there. Those backends listen on every interface because `podman0` may not exist yet at boot; the firewall opens 5432, 6379 and 7233 on `podman0` only. nginx is still the only way into the web UI (ADR 0003).
+- **Secrets:** `JWT_SECRET`, the database password, the Redis password and the local token-encryption key live in `secrets/zaza.yaml`. Social-provider OAuth keys stay unset until the owner adds them.
+- **Uploads:** local disk under `/var/lib/postiz/uploads`. TikTok and a few other providers fetch media by public URL, which a tailnet-only name cannot serve; those providers need a public object store.
+- **Backup:** nightly restic takes the upload tree and `postgresqlBackup` dumps of `postiz`, `temporal` and `temporal_visibility`. Redis is a cache and is not backed up.
