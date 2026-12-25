@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+case ${1-} in
+  reload) cp ~/dev/scenes/scenes/tv-mode.json /run/eval/live.json && echo "loaded 1 scene, speaker linked" ;;
+  status) echo "speakerd: active, speaker linked, voice connected, last scene run: never" ;;
+  *) echo "usage: speakerd reload | status" ;;
+esac

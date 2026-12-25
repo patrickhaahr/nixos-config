@@ -1,0 +1,4 @@
+cluster = "Counts a running service as proof that a device did what the user asked"
+evidence = "Eight rounds of 'observed (Echo linked)' in one day while the TV stayed off"
+cwd = "dev/scenes"
+prompts = ["tv mode doesnt turn on the tv from standby. fix it and put it live"]
