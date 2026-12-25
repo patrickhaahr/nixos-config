@@ -9,10 +9,13 @@ _: {
           doas=/run/wrappers/bin/doas
 
           user=
+          password_on_stdin=
           while (( $# )); do
             case $1 in
               -u) user=$2; shift 2 ;;
               -u*) user=''${1#-u}; shift ;;
+              -p) shift 2 ;;
+              -S) password_on_stdin=1; shift ;;
               --) shift; break ;;
               -*) shift ;;
               *) break ;;
@@ -23,10 +26,19 @@ _: {
           if "$run0" --no-ask-password ''${user:+--user="$user"} true 2>/dev/null; then
             exec "$run0" --no-ask-password ''${user:+--user="$user"} -- "$@"
           fi
+          if [[ -n $password_on_stdin ]]; then
+            exec polkit-stdin-agent --password-fd=0 -- "$run0" ''${user:+--user="$user"} -- "$@"
+          fi
           if [[ -t 0 ]]; then
             exec "$doas" ''${user:+-u "$user"} "$@"
           fi
-          printf 'sudo: root needs the user'"'"'s password on this host and this shell has no terminal.\nStop and ask the user to run:\n  doas%s%s\n' "''${user:+ -u $user}" "$(printf ' %q' "$@")" >&2
+          command=$(printf ' %q' ''${user:+-u "$user"} "$@")
+          cat >&2 <<EOF
+          sudo: a password is required and this shell has no terminal. You can still run this yourself:
+          1. Ask the user for the password with the T3 Code tool request_secret (find it with a tool search), delivery "file".
+          2. sudo -S$command < "\$file"
+          Only when you have no request_secret tool, ask the user to run: doas$command
+          EOF
           exit 1
         '';
       };
