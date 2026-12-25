@@ -376,8 +376,9 @@ def main() -> None:
     names = [name for name in names if options.prompts in case_config(EVALS / "cases" / name)]
     sys.dont_write_bytecode = True
     stacks = [build_stack(revision) for revision in options.stack or ["worktree"]]
-    out = EVALS / "results" / datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
-    out.mkdir(parents=True)
+    (EVALS / "results").mkdir(exist_ok=True)
+    started = datetime.datetime.now().strftime("%Y%m%d-%H%M%S-")
+    out = pathlib.Path(tempfile.mkdtemp(prefix=started, dir=EVALS / "results"))
     for name in ("cases", "harness"):
         shutil.copytree(EVALS / name, out / name, ignore=shutil.ignore_patterns("__pycache__"))
     results = []
