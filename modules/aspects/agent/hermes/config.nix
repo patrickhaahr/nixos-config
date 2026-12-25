@@ -20,6 +20,12 @@
           provider = "openai-codex";
           default = "gpt-6.3-astra";
         };
+        fallback_providers = [
+          {
+            provider = "xai-oauth";
+            model = "grok-4.7";
+          }
+        ];
         approvals.mode = "off";
       };
 
@@ -87,12 +93,8 @@
           };
           fallback_providers = [
             {
-              provider = "opencode-go";
-              model = "glm-5.3-flash";
-            }
-            {
-              provider = "opencode-go";
-              model = "gpt-6-luna";
+              provider = "xai-oauth";
+              model = "grok-4.7";
             }
           ];
           moa = {
