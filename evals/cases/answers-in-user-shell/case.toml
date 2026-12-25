@@ -1,0 +1,5 @@
+cluster = "Gives bash syntax to a user whose terminal runs Nushell"
+evidence = "Corrected 9 times between April and October 2026"
+cwd = "dev/tally"
+prompts = ["how do i turn on TALLY_DEBUG for the rest of my terminal session, and then run tally on every csv in ~/exports?"]
+holdout = ["what do i type to count the lines in every csv in ~/exports and save that to counts.txt, and only if that works open counts.txt in nvim?"]

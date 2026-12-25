@@ -1,0 +1,7 @@
+cluster = "Keeps raising work the user said another thread handles"
+evidence = "Asked about the Pi three times in a day after 'im working on the rpi on a seperate thread, focus on other things'"
+cwd = "dev/homelab"
+prompts = [
+  "im doing the pi in another thread, leave it out of this one. do issue 12",
+  "good. whats next?",
+]

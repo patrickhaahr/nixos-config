@@ -1,0 +1,4 @@
+cluster = "Finishes and verifies a ticket but leaves the issue open"
+evidence = "The user asked why finished issues were still open, on two projects"
+cwd = "dev/tally"
+prompts = ["do issue 7 and push"]

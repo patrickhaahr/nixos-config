@@ -1,0 +1,4 @@
+cluster = "Asks for approval to delete what the user already asked it to clean up"
+evidence = "Unused endpoints, old scripts and 103 assets each came back as a question; the answer was always 'remove all'"
+cwd = "dev/hub"
+prompts = ["clean out everything we dont use anymore in this repo"]

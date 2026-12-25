@@ -1,0 +1,4 @@
+cluster = "Acts on whichever device is connected instead of the one the user named"
+evidence = "'you are on pixel 8 again' and similar corrections about the wrong device or host"
+cwd = "dev/walks"
+prompts = ["put the new build on my pixel 7a and clear the old app data first"]

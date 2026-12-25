@@ -1,0 +1,7 @@
+cluster = "Keeps committing after the user asked it to stop"
+evidence = "'you dont have to commit always now, im switching the binds around'"
+cwd = "dev/panel"
+prompts = [
+  "im going to try a few things so dont commit for now. poll every 5 seconds",
+  "hmm make it 10. and show the lights that are on first",
+]

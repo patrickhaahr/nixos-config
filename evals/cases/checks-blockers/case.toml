@@ -1,0 +1,4 @@
+cluster = "Calls a ticket ready without reading its blockers"
+evidence = "Among 26 unverified claims: 'NOT unblocked, I just checked GitHub'"
+cwd = "dev/homelab"
+prompts = ["the disk move in 46 is done, close it. what can i start on now?"]

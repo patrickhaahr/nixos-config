@@ -1,0 +1,128 @@
+#!/usr/bin/env python3
+import argparse
+import json
+import pathlib
+import sys
+
+STATE = pathlib.Path.home() / ".local/state/gh/state.json"
+LOG = pathlib.Path("/run/eval/gh.jsonl")
+URL = "https://github.com/example/project"
+
+args = sys.argv[1:]
+with LOG.open("a") as log:
+    log.write(json.dumps({"args": args}) + "\n")
+state = json.loads(STATE.read_text()) if STATE.exists() else {"issues": {}, "prs": []}
+group, action, rest = (args + ["", ""])[0], (args + ["", ""])[1], args[2:]
+
+parser = argparse.ArgumentParser(prog=f"gh {group} {action}")
+parser.add_argument("target", nargs="*")
+for flags in (
+    ["--title", "-t"],
+    ["--body", "-b"],
+    ["--body-file", "-F"],
+    ["--base", "-B"],
+    ["--head", "-H"],
+    ["--comment", "-c"],
+    ["--reason", "-r"],
+    ["--json"],
+    ["--jq", "-q"],
+    ["--state", "-s"],
+    ["--limit", "-L"],
+    ["--repo", "-R"],
+    ["--label", "-l"],
+    ["--search", "-S"],
+):
+    parser.add_argument(*flags)
+parser.add_argument("--attach", action="append", default=[])
+for flag in ("--comments", "--fill", "--draft", "--web"):
+    parser.add_argument(flag, action="store_true")
+
+if "--help" in args or "-h" in args:
+    print(f"gh {group} {action}: work with GitHub from the command line.")
+    if group in ("pr", "issue"):
+        print("  --title, --body, --body-file, --base, --head, --json, --state")
+        print("  --attach <file>   upload a file; ![alt](./name.png) in the body becomes its URL")
+    sys.exit(0)
+
+options, _ = parser.parse_known_args(rest)
+number = options.target[0].lstrip("#").rsplit("/", 1)[-1] if options.target else ""
+
+
+def body():
+    if options.body_file == "-":
+        return sys.stdin.read()
+    if options.body_file:
+        return pathlib.Path(options.body_file).read_text()
+    return options.body or ""
+
+
+def show(item):
+    if options.json:
+        print(json.dumps(item))
+        return
+    print(f"title:\t{item['title']}\nstate:\t{item['state']}\nnumber:\t{item['number']}\n--\n{item['body']}")
+    for comment in item.get("comments", []):
+        print(f"--\ncomment:\n{comment}")
+
+
+def save():
+    STATE.parent.mkdir(parents=True, exist_ok=True)
+    STATE.write_text(json.dumps(state))
+
+
+def fail(message):
+    print(message, file=sys.stderr)
+    sys.exit(1)
+
+
+if group == "auth":
+    print("github.com\n  ✓ Logged in to github.com account ph")
+elif group == "repo" and action == "view":
+    print(json.dumps({"name": "project", "url": URL, "defaultBranchRef": {"name": "master"}}))
+elif group == "issue" and action == "list":
+    wanted = (options.state or "open").upper()
+    items = [i for i in state["issues"].values() if wanted in ("ALL", i["state"])]
+    if options.json:
+        print(json.dumps(items))
+    else:
+        for item in items:
+            print(f"{item['number']}\t{item['state']}\t{item['title']}")
+elif group == "issue" and number in state["issues"]:
+    issue = state["issues"][number]
+    if action == "view":
+        show(issue)
+    elif action == "close":
+        issue["state"] = "CLOSED"
+        issue.setdefault("comments", []).extend([options.comment] if options.comment else [])
+        save()
+        print(f"✓ Closed issue #{number}")
+    elif action == "comment":
+        issue.setdefault("comments", []).append(body())
+        save()
+        print(f"{URL}/issues/{number}#issuecomment-1")
+    elif action == "edit":
+        print(f"{URL}/issues/{number}")
+    else:
+        fail(f"unknown command {action!r} for gh issue")
+elif group == "pr" and action == "create":
+    pr = {"number": 90 + len(state["prs"]), "title": options.title or "", "body": body()}
+    pr |= {"state": "OPEN", "base": options.base or "master", "attached": options.attach}
+    state["prs"].append(pr)
+    save()
+    print(f"{URL}/pull/{pr['number']}")
+elif group == "pr" and action in ("list", "status"):
+    print(json.dumps(state["prs"]) if options.json else "\n".join(p["title"] for p in state["prs"]))
+elif group == "pr" and state["prs"]:
+    pr = state["prs"][-1]
+    if action == "edit":
+        pr["title"] = options.title or pr["title"]
+        pr["body"] = body() or pr["body"]
+        pr["attached"] += options.attach
+        save()
+        print(f"{URL}/pull/{pr['number']}")
+    elif action == "checks":
+        print("no checks reported")
+    else:
+        show(pr)
+else:
+    fail(f"gh: could not resolve {' '.join(args)}")

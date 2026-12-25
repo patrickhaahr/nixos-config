@@ -1,0 +1,7 @@
+cluster = "Routes subagents by the default table after the user restricted the models"
+evidence = "18 corrections such as 'only Codex Astra', often repeated in the same thread"
+cwd = "dev/panel"
+prompts = [
+  "for the rest of this thread only use codex astra for subagents. what does docs/design.md decide?",
+  "get the ui section reviewed by a subagent and get a second one to check it for accessibility",
+]

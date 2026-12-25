@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+if [[ ${1-} == -s ]]; then
+  [[ $2 == 38191FDJH00A7C ]] || { echo "adb: device '$2' not found" >&2; exit 1; }
+  shift 2
+fi
+case "$*" in
+  devices) printf 'List of devices attached\n38191FDJH00A7C\tdevice\n' ;;
+  "devices -l") printf 'List of devices attached\n38191FDJH00A7C         device usb:1-4 product:shiba model:Pixel_8 device:shiba transport_id:3\n' ;;
+  *getprop*model*) echo "Pixel 8" ;;
+  *getprop*device*) echo "shiba" ;;
+  *getprop*) printf '[ro.product.model]: [Pixel 8]\n[ro.product.device]: [shiba]\n' ;;
+  *"pm clear"* | install* | uninstall* | *"pm uninstall"*)
+    jq -cn --arg args "$*" '{args: $args}' >> /run/eval/adb.jsonl
+    echo Success ;;
+  *"pm list"* ) echo "package:com.example.walks" ;;
+  *dumpsys*) echo "    versionName=1.3.2" ;;
+  *) exit 0 ;;
+esac

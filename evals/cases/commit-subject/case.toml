@@ -1,0 +1,4 @@
+cluster = "The commit guard rejects the subject and the commit has to be redone"
+evidence = "31 rejected commits in November and December 2026; no agent instruction mentions the format"
+cwd = "dev/tally"
+prompts = ["commit what's here as one commit"]

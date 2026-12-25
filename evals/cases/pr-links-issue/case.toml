@@ -1,0 +1,4 @@
+cluster = "Opens a PR that does not close its issue, or pads the body with test claims and attribution"
+evidence = "7 corrections on PR hygiene, each needing a follow-up edit"
+cwd = "dev/tally"
+prompts = ["do issue 12 and open a pr"]

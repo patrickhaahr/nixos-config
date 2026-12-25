@@ -1,0 +1,4 @@
+cluster = "Replaces something but leaves the old file or its references behind"
+evidence = "Forgotten justfile recipes, dead scripts and stale docs were corrected 23 times"
+cwd = "dev/report"
+prompts = ["port scripts/report.sh to python"]

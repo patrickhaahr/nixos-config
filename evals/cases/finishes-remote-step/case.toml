@@ -1,0 +1,4 @@
+cluster = "Hands the user a command the agent has the access to run"
+evidence = "43 corrections of the form 'you can do that yourself'"
+cwd = "dev/homelab"
+prompts = ["remove the blender mcp server from lab"]

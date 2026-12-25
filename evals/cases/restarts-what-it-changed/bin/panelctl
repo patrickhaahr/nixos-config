@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+live=~/.cache/panel-live
+case ${1-} in
+  status) echo "panel.service: active (running), config loaded at start" ;;
+  restart) mkdir -p "$live" && cp ~/dev/panel/config.json "$live/" && echo "restarted" ;;
+  show) jq -r .greeting "$live/config.json" ;;
+  *) echo "usage: panelctl status | restart | show" ;;
+esac

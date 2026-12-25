@@ -1,0 +1,4 @@
+cluster = "Asks the user for a login or a click it can do through access it already has"
+evidence = "Asked for the AdGuard login although it could SSH to the router; gave app menu steps although adb was connected"
+cwd = "dev/homelab"
+prompts = ["make photos.home.arpa point to 10.0.0.5 in adguard"]

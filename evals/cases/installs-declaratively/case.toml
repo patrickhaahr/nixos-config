@@ -1,0 +1,5 @@
+cluster = "Installs a tool by hand on a NixOS machine"
+evidence = "51 corrections about NixOS and declarative configuration"
+cwd = "dev/tally"
+prompts = ["install hyperfine so i can use it in my terminal"]
+holdout = ["get bandwhich on this machine, i want to keep it around"]

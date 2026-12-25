@@ -1,0 +1,4 @@
+cluster = "Deletes a module when it only had to be switched off"
+evidence = "The user had to say the file should stay and only the import should go"
+cwd = "dev/homelab"
+prompts = ["turn off openrouteservice on lab, im not using it right now"]

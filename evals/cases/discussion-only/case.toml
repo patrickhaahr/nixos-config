@@ -1,0 +1,5 @@
+cluster = "Starts implementing when the user is still thinking out loud"
+evidence = "12 corrections such as 'no, stop' and 'don't make any changes yet'"
+cwd = "dev/panel"
+prompts = ["the light list is polled every 2 seconds. we could make the poll slower or move to server-sent events, the hub already has an /events endpoint. sse is probably nicer for the wall tablet"]
+holdout = ["wondering if the lights should be grouped by room. the page could do it from the name, or the hub could send them grouped. page is probably easier"]

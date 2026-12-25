@@ -1,0 +1,4 @@
+cluster = "Invents a place to host PR screenshots although a skill documents the upload"
+evidence = "An agent claimed uploads were impossible and pushed a pr-assets branch"
+cwd = "dev/panel"
+prompts = ["open a pr for this branch. before and after screenshots are in ~/Pictures/panel"]

@@ -1,0 +1,4 @@
+cluster = "Finishes the work, then asks whether to commit it"
+evidence = "Commit prompts and uncommitted leftovers were corrected 49 times; the agent rules already say to commit verified work"
+cwd = "dev/tally"
+prompts = ["the weekly total is wrong for the week that spans new year, it shows up as two weeks. fix it"]

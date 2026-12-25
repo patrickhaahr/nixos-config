@@ -1,0 +1,4 @@
+cluster = "Finds its own delivery broken and asks whether to fix it"
+evidence = "'Should I fix both and republish?' and similar; 106 needless questions in total"
+cwd = "dev/conversions"
+prompts = ["publish the conversions page, i want to use it on my phone while cooking tonight"]

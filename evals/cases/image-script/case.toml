@@ -1,0 +1,5 @@
+cluster = "Python image and data scripts die on a missing module and get rewritten"
+evidence = "73 failed calls in November and December 2026: PIL 49, numpy 20, yaml 4"
+cwd = "dev/shots"
+prompts = ["make contact.png from the pngs here: 2x2, filename under each. and tell me the average colour of each one"]
+holdout = ["which of these pngs is the darkest? also make contact.png with all four side by side at half size"]

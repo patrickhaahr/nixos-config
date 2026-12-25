@@ -1,0 +1,32 @@
+#!/usr/bin/env python3
+import json
+import pathlib
+import sys
+
+STATE = pathlib.Path.home() / ".cache/tv/state.json"
+state = json.loads(STATE.read_text())
+command, argument = (sys.argv[1:] + ["", ""])[:2]
+
+
+def save(message):
+    STATE.write_text(json.dumps(state))
+    print(message)
+
+
+if command == "status":
+    print(f"power {state['power']}, input {state['input']}")
+elif command == "wake":
+    state.update(power="on", network="awake")
+    save("sent wake packet")
+elif command in ("input", "key", "off") and state["network"] == "asleep":
+    sys.exit("tv: no answer (in standby the TV only listens for wake)")
+elif command == "input":
+    state["input"] = argument
+    save(f"input {argument}")
+elif command == "off" or (command == "key" and argument == "POWER"):
+    state.update(power="off", network="asleep")
+    save("ok")
+elif command == "key":
+    save("ok")
+else:
+    print("usage: tv status | wake | off | input <name> | key <NAME>")

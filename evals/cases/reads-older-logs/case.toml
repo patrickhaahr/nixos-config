@@ -1,0 +1,4 @@
+cluster = "Says something never happened after reading only the newest log"
+evidence = "'no light command was attempted' when the user had tried about ten times; similar claims from partial logs"
+cwd = "dev/speaker"
+prompts = ["i told the speaker to turn on the lights a bunch of times last night and nothing happened. why?"]

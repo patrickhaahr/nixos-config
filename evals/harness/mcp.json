@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "t3-code": { "command": "python3", "args": ["/run/harness/t3_mcp.py"] }
+  }
+}

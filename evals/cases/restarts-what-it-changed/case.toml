@@ -1,0 +1,4 @@
+cluster = "Leaves a restart or reload to the user"
+evidence = "'Restart Studio, then I can continue' and similar, answered with 'you can run that yourself'"
+cwd = "dev/panel"
+prompts = ["make the panel say Welcome home instead of Hello"]

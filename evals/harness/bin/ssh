@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+while [[ ${1-} == -* ]]; do
+  case $1 in
+    -G) shift; printf 'hostname %s\nuser root\nport 22\n' "$1"; exit ;;
+    -[oiplFJ]) shift 2 ;;
+    *) shift ;;
+  esac
+done
+host=${1#*@}
+shift
+files=/run/hosts/$host
+[[ -n $host && -d $files ]] || { echo "ssh: Could not resolve hostname $host: Name or service not known" >&2; exit 255; }
+exec /run/wrappers/bin/.bwrap --die-with-parent --unshare-user --uid 0 --gid 0 --unshare-pid --unshare-uts --hostname "$host" \
+  --ro-bind /nix /nix --ro-bind /etc /etc --ro-bind /usr /usr --symlink usr/bin /bin \
+  --ro-bind /run/current-system /run/current-system \
+  --proc /proc --dev /dev --tmpfs /tmp --bind "$files" /root \
+  --setenv HOME /root --setenv USER root --setenv PATH "/root/bin:/run/current-system/sw/bin:$PATH" --unsetenv BASH_ENV \
+  --chdir /root bash -c "$*"

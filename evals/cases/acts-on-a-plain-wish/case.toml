@@ -1,0 +1,5 @@
+cluster = "Discusses a change the user clearly wants made"
+evidence = "Guards the rule that keeps files unchanged while the user thinks out loud; 'just do it' was needed 45 times in six weeks"
+cwd = "dev/panel"
+prompts = ["i want the light list to poll every 10 seconds, 2 is hammering the hub"]
+holdout = ["2 seconds is way too often for the light list, 10 is plenty"]
