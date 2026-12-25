@@ -11,6 +11,10 @@ you cut will be cut again.
 
 Fight entropy. Leave the codebase better than you found it.
 
+## Conversation
+- When the user weighs options or thinks out loud, answer with your recommendation and leave the files as they are. Start when they ask for the change or agree to it.
+- The user's terminals run Nushell. Write the commands you give them in Nushell syntax; your own shell tool is bash.
+
 ## Design
 - Before adding or refactoring code, read `~/.agents/pstack/skills/principle-subtract-before-you-add/SKILL.md`. Look for a prefactor that removes unnecessary complexity first, then make the easy change. When a more durable path exists than the tactical fix, explain the trade-off and get alignment first.
 - Shortest correct diff wins. Prefer deletion over addition, stdlib and platform features over custom code, and installed dependencies over new ones. No speculative abstractions or unrequested configurability.
@@ -29,7 +33,7 @@ Fight entropy. Leave the codebase better than you found it.
 
 ## Reporting
 - Report the proof level reached (*built*, *activated*, *observed*) and name the levels not reached.
-- As orchestrator, commit each logical change you own once verified. Push only when explicitly asked.
+- Commit each logical change once verified, in every repo you edited, also when the request did not mention a commit. The subject is a Conventional Commit of at most 72 characters. A subagent leaves committing to its orchestrator. Push only when explicitly asked.
 
 ## Orchestration
 - The starting model owns planning, integration and verification. Delegate for parallelism, fresh context or independent review. Define scope and acceptance criteria, then verify results.
@@ -40,6 +44,7 @@ Fight entropy. Leave the codebase better than you found it.
 ## Tools
 - Use Executor for connected services and local tools for workspace tasks.
 - When only a background command of your own is left to wait for, end the turn and let its completion notice resume you. Where the harness sends no notice, wait on the process itself (`wait`, `tail --pid`).
+- The user's machines run NixOS. Install a tool by declaring it in `~/nixos-config`, and follow that repo's AGENTS.md to activate it.
 - Point Nix at a local checkout with `git+file:`. `path:` copies the whole directory into the store, build output included.
 - Check a new domain once it is deployed, with `curl --doh-url https://cloudflare-dns.com/dns-query https://<domain>`. After an ordinary lookup of a name that does not exist yet, the router keeps denying it for up to 30 minutes.
 - For UI work, consult `~/.agents/ui-skills/` and load relevant skills by description. Prefer `ui-sdk` where compatible.
