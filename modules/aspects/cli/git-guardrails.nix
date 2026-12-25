@@ -22,6 +22,19 @@ let
     exit 1
   '';
 
+  humanAuthors = ''
+    if ! agents=$(grep -iE '^co-authored-by:.*@(anthropic|cursor|openai)\.com>' "$1"); then
+      exit 0
+    fi
+
+    cat >&2 <<EOF
+    Commit blocked: an agent is named as co-author.
+    $agents
+    Delete the line and commit again. People may still be co-authors.
+    EOF
+    exit 1
+  '';
+
   commitMsgRuntime = pkgs: [
     pkgs.gnugrep
     pkgs.gnused
@@ -31,11 +44,6 @@ in
   perSystem =
     { pkgs, ... }:
     let
-      hook = pkgs.writeShellApplication {
-        name = "git-conventional-commit";
-        runtimeInputs = commitMsgRuntime pkgs;
-        text = conventionalCommit;
-      };
       long = "feat: " + lib.concatStrings (lib.genList (_: "x") 66);
       accepted = [
         "feat: add a thing"
@@ -61,23 +69,56 @@ in
         "feat:  "
         "feat: a literal \\c before a period."
       ];
-      run = expected: message: ''
-        printf '%s\n' ${lib.escapeShellArg message} > msg
-        status=0
-        ${lib.getExe hook} msg 2>/dev/null || status=$?
-        if [ "$status" != ${expected} ]; then
-          echo "expected exit ${expected}, got $status: "${lib.escapeShellArg message} >&2
-          failed=1
-        fi
-      '';
+      commitMsgCheck =
+        name:
+        {
+          text,
+          accepted,
+          rejected,
+        }:
+        let
+          hook = pkgs.writeShellApplication {
+            inherit name text;
+            runtimeInputs = commitMsgRuntime pkgs;
+          };
+          run = expected: message: ''
+            printf '%s\n' ${lib.escapeShellArg message} > msg
+            status=0
+            ${lib.getExe hook} msg 2>/dev/null || status=$?
+            if [ "$status" != ${expected} ]; then
+              echo "expected exit ${expected}, got $status: "${lib.escapeShellArg message} >&2
+              failed=1
+            fi
+          '';
+        in
+        pkgs.runCommand name { } ''
+          failed=0
+          ${lib.concatMapStrings (run "0") accepted}
+          ${lib.concatMapStrings (run "1") rejected}
+          [ "$failed" = 0 ] && touch $out
+        '';
     in
     {
-      checks.git-conventional-commit = pkgs.runCommand "git-conventional-commit" { } ''
-        failed=0
-        ${lib.concatMapStrings (run "0") accepted}
-        ${lib.concatMapStrings (run "1") rejected}
-        [ "$failed" = 0 ] && touch $out
-      '';
+      checks = lib.mapAttrs commitMsgCheck {
+        git-conventional-commit = {
+          text = conventionalCommit;
+          inherit accepted rejected;
+        };
+        git-human-authors = {
+          text = humanAuthors;
+          accepted = [
+            "feat: add a thing"
+            "feat: add a thing\n\nCo-authored-by: Claude Monet <claude@example.com>"
+            "docs: explain why Co-Authored-By: Claude <noreply@anthropic.com> is refused"
+          ];
+          rejected = [
+            "feat: add a thing\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
+            "feat: add a thing\n\nco-authored-by: Codex <noreply@openai.com>"
+            "feat: add a thing\n\nCo-authored-by: Cursor <cursoragent@cursor.com>"
+            "Merge branch 'topic'\n\nCo-Authored-By: Claude <noreply@anthropic.com>"
+          ];
+        };
+      };
     };
 
   flake.modules.homeManager.git-guardrails =
@@ -98,6 +139,12 @@ in
         conventional-commit = {
           event = "commit-msg";
           text = conventionalCommit;
+          args = [ ];
+          runtimeInputs = commitMsgRuntime pkgs;
+        };
+        human-authors = {
+          event = "commit-msg";
+          text = humanAuthors;
           args = [ ];
           runtimeInputs = commitMsgRuntime pkgs;
         };
