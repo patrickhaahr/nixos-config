@@ -58,6 +58,11 @@
           ];
         };
       };
+      zramSwap = {
+        enable = true;
+        memoryPercent = 25;
+        algorithm = "lz4";
+      };
       swapDevices = [
         {
           device = lib.mkForce "/swapfile";
