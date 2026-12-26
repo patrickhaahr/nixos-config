@@ -292,6 +292,7 @@
         "hermes-api.${domain "zaza"}"
         "firecrawl.${domain "zaza"}"
         "seerr-signal.${domain "zaza"}"
+        "yt-studio.${domain "zaza"}"
         "dns.haahr.me"
         "dns.${domain "vivi"}"
       ];

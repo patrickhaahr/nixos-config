@@ -26,6 +26,11 @@
 
     wrapper-modules.url = "github:BirdeeHub/nix-wrapper-modules";
 
+    yt-studio-mcp = {
+      url = "git+file:///home/ph/dev/yt-studio-mcp";
+      flake = false;
+    };
+
     pi-claude-code = {
       url = "github:earendil-works/pi-claude-code";
       flake = false;

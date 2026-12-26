@@ -25,6 +25,7 @@
       self.modules.nixos.homelab-prometheus
       self.modules.nixos.homelab-searxng
       self.modules.nixos.homelab-seerr-signal
+      self.modules.nixos.homelab-yt-studio
       self.modules.nixos.homelab-proxy
       self.modules.nixos.identity-ph-headless
       self.modules.nixos.agent-hermes-host

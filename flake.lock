@@ -907,7 +907,8 @@
         "pi-claude-code": "pi-claude-code",
         "sops-nix": "sops-nix",
         "spicetify-nix": "spicetify-nix",
-        "wrapper-modules": "wrapper-modules"
+        "wrapper-modules": "wrapper-modules",
+        "yt-studio-mcp": "yt-studio-mcp"
       }
     },
     "rust-overlay": {
@@ -1135,6 +1136,22 @@
         "owner": "BirdeeHub",
         "repo": "nix-wrapper-modules",
         "type": "github"
+      }
+    },
+    "yt-studio-mcp": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798255412,
+        "narHash": "sha256-cON9QOecat4C0i4FY8Q37ATRZ39eITLEy7/B2Qvpqzo=",
+        "ref": "refs/heads/main",
+        "rev": "23ed40fd61c0aa9870870a463d43359c0bd6f0fe",
+        "revCount": 25,
+        "type": "git",
+        "url": "file:///home/ph/dev/yt-studio-mcp"
+      },
+      "original": {
+        "type": "git",
+        "url": "file:///home/ph/dev/yt-studio-mcp"
       }
     }
   },
