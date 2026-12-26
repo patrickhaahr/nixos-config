@@ -44,6 +44,8 @@ Fight entropy. Leave the codebase better than you found it.
 
 ## Tools
 - Use Executor for connected services and local tools for workspace tasks.
+- On `nika` and `zaza`, the user requests Ardia for routine interactive browsing, including signed-in checks. Use `ardia-cli browse script --close` in a fresh background tab unless the user selects an existing tab.
+- Use T3 Preview (`preview_*`) for shared debugging, annotations, recordings and existing Preview tabs. Keep Playwright tests isolated. Hermes profiles follow their own browser rules.
 - When only a background command of your own is left to wait for, end the turn and let its completion notice resume you. Where the harness sends no notice, wait on the process itself (`wait`, `tail --pid`).
 - The user's machines run NixOS. Install a tool by declaring it in `~/nixos-config`, and follow that repo's AGENTS.md to activate it.
 - Point Nix at a local checkout with `git+file:`. `path:` copies the whole directory into the store, build output included.
