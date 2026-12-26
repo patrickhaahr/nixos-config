@@ -1,19 +1,15 @@
 { self, inputs, ... }:
 {
   perSystem =
-    {
-      lib,
-      pkgs,
-      system,
-      ...
-    }:
+    { lib, pkgs, ... }:
     let
       inherit
         ((inputs.nixpkgs.lib.nixosSystem {
           modules = [
+            inputs.nixpkgs.nixosModules.readOnlyPkgs
             self.modules.nixos.niri
             {
-              nixpkgs.hostPlatform = system;
+              nixpkgs.pkgs = pkgs;
               desktop = {
                 binds = {
                   "Ctrl+Alt" = {

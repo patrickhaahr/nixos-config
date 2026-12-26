@@ -155,10 +155,11 @@ in
     }:
     let
       openhomeEval = inputs.nixpkgs.lib.nixosSystem {
-        inherit system;
         modules = [
+          inputs.nixpkgs.nixosModules.readOnlyPkgs
           openhomeModule
           {
+            nixpkgs.pkgs = pkgs;
             programs.openhome.enable = true;
             programs.openhome.automations.enable = true;
             networking.hostName = "nika";
