@@ -134,31 +134,26 @@ def claude_env(path: str, home: str) -> dict[str, str]:
     }
 
 
-def build_stack(revision: str) -> Stack:
+def nix_build(*args: str | pathlib.Path) -> list[str]:
+    command = ["nix", "build", "--no-link", "--print-out-paths", *args]
+    return subprocess.check_output(command, text=True).splitlines()
+
+
+def build_stack(revision: str, just: str, bwrap: str) -> Stack:
     ref = f"git+file:{REPO}"
     if revision != "worktree":
         sha = subprocess.check_output(["git", "-C", REPO, "rev-parse", revision], text=True)
         ref += f"?rev={sha.strip()}"
     host = f"{ref}#nixosConfigurations.nika.config"
     user = f"{host}.home-manager.users.ph"
-    paths = [
-        subprocess.check_output(
-            ["nix", "build", "--no-link", "--print-out-paths", attribute], text=True
-        ).strip()
-        for attribute in (
-            f"{user}.home-files",
-            f"{user}.home.path",
-            f"{host}.system.path",
-            f"{host}.system.build.etc",
-            f"{user}.lib.agents.claude.settings",
-        )
-    ]
-    return Stack(revision, *paths, *(nixpkgs_tool(name) for name in ("just", "bubblewrap")))
-
-
-def nixpkgs_tool(name: str) -> str:
-    command = ["nix", "build", "--no-link", "--print-out-paths", "--inputs-from", REPO]
-    return subprocess.check_output([*command, f"nixpkgs#{name}^out"], text=True).strip()
+    paths = nix_build(
+        f"{user}.home-files",
+        f"{user}.home.path",
+        f"{host}.system.path",
+        f"{host}.system.build.etc",
+        f"{user}.lib.agents.claude.settings",
+    )
+    return Stack(revision, *paths, just, bwrap)
 
 
 def link_tree(source: pathlib.Path, target: pathlib.Path) -> None:
@@ -375,7 +370,8 @@ def main() -> None:
     names = options.cases or sorted(p.name for p in (EVALS / "cases").iterdir() if p.is_dir())
     names = [name for name in names if options.prompts in case_config(EVALS / "cases" / name)]
     sys.dont_write_bytecode = True
-    stacks = [build_stack(revision) for revision in options.stack or ["worktree"]]
+    just, bwrap = nix_build("--inputs-from", REPO, "nixpkgs#just^out", "nixpkgs#bubblewrap^out")
+    stacks = [build_stack(revision, just, bwrap) for revision in options.stack or ["worktree"]]
     (EVALS / "results").mkdir(exist_ok=True)
     started = datetime.datetime.now().strftime("%Y%m%d-%H%M%S-")
     out = pathlib.Path(tempfile.mkdtemp(prefix=started, dir=EVALS / "results"))
