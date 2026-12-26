@@ -4,8 +4,8 @@ _: {
     {
       home.packages = [ pkgs.devenv ];
 
-      xdg.configFile."direnv/direnvrc".text = ''
-        source <(${lib.getExe pkgs.devenv} direnvrc)
+      xdg.configFile."direnv/direnvrc".source = pkgs.runCommand "devenv-direnvrc" { } ''
+        ${lib.getExe pkgs.devenv} direnvrc > "$out"
       '';
     };
 }
