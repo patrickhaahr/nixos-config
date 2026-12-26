@@ -379,6 +379,27 @@
         "type": "github"
       }
     },
+    "hjem": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798326704,
+        "narHash": "sha256-s2L8+I5yhrpuFEgYfhFyOSCQ9d4xsAWK8gSEsUSMPxQ=",
+        "owner": "patrickhaahr",
+        "repo": "openhome",
+        "rev": "c4a46615ac04990b09c14dcc7c101ac60192ed74",
+        "type": "github"
+      },
+      "original": {
+        "owner": "patrickhaahr",
+        "ref": "blood",
+        "repo": "openhome",
+        "type": "github"
+      }
+    },
     "home-manager": {
       "inputs": {
         "nixpkgs": [
@@ -892,6 +913,7 @@
         "herdr": "herdr",
         "hermes-agent": "hermes-agent",
         "hex": "hex",
+        "hjem": "hjem",
         "home-manager": "home-manager_2",
         "hunk": "hunk",
         "import-tree": "import-tree_2",

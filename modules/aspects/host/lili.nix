@@ -12,6 +12,7 @@
       homelab-bazarr
       homelab-excalidraw
       homelab-forgejo
+      homelab-hjem
       homelab-homepage
       homelab-immich
       homelab-media-host

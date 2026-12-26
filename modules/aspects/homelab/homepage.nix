@@ -183,6 +183,13 @@
           {
             Home = [
               {
+                Hjem = {
+                  href = "https://hjem.haahr.me";
+                  icon = "mdi-home";
+                  description = "Independent Blood dashboard";
+                };
+              }
+              {
                 OpenHome = {
                   href = "https://openhome.haahr.me";
                   icon = "home-assistant.png";

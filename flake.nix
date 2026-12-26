@@ -79,6 +79,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    hjem = {
+      url = "github:patrickhaahr/openhome/blood";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     openhome = {
       url = "github:patrickhaahr/openhome";
       inputs.nixpkgs.follows = "nixpkgs";

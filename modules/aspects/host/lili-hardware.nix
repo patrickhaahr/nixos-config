@@ -52,6 +52,22 @@
             "restic-backups-lili"
           ];
         };
+        hjem = {
+          disk = "hdd";
+          units = [
+            "hjem-api"
+            "restic-backups-lili"
+          ];
+        };
+        hjem-secrets = {
+          disk = "hdd";
+          units = [
+            "hjem-secrets"
+            "hjem-api"
+            "hjem-mcp"
+            "hjem-dashboard"
+          ];
+        };
         openhome = {
           disk = "hdd";
           units = [
