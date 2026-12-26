@@ -6,4 +6,4 @@ Hermes rewrites its own `config.yaml`, skills and memories at run time (dashboar
 - `seed.nix` copies a skill, script or memory file only where `~/.hermes` lacks it. A fresh host gets the checkpoint back and a live edit survives every switch; refresh the checkpoint by copying the files back into the repo.
 - `HERMES_MANAGED=false` is appended after the upstream `home-manager` value (systemd keeps the last assignment) and `.managed` is written as `false`, opting out of managed mode so the CLI, TUI and dashboard may write `config.yaml`. Never run `hermes update`: the package lives in the Nix store.
 - The gateway and backend restart on every switch, after the units and the config activations, even when the unit text is unchanged, so a switch cannot leave an old process running against new config.
-- Plugins such as talk-desktop are enabled per config file by activation, not through `plugins.enabled`: a managed list would replace the plugins enabled at run time across every profile.
+- Activation adds the tools each profile needs to its own plugin list. A managed list would overwrite runtime choices across profiles. Voice plugins stay under user control.

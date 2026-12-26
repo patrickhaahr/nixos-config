@@ -123,8 +123,6 @@ def apply(home):
         plugins = doc.setdefault("plugins", {})
         enabled = plugins.get("enabled") or []
         plugins["enabled"] = enabled
-        if "talk-desktop" not in enabled:
-            enabled.insert(0, "talk-desktop")
         if path.parent in (home / "profiles/weak", home / "profiles/uwu"):
             guest(doc, path.parent.name)
             enabled[:] = [p for p in enabled if p not in ("sandbox-browser", "signal-document", "ardia")]
