@@ -17,7 +17,14 @@ from mcp.client.streamable_http import streamable_http_client
 HERE = Path(__file__).resolve().parent
 HOST = "studio.test"
 URL = "http://" + HOST + "/mcp"
-BINARY = sys.argv[1]
+COMMAND = sys.argv[1:]
+TOOLS = {
+    "list_channels",
+    "channel_brief",
+    "find_actions",
+    "read_channel",
+    "change_channel",
+}
 
 
 def message(method, **params):
@@ -34,7 +41,19 @@ async def sdk(socket, authorization):
         hello = await client.initialize()
         assert hello.protocolVersion == "2025-11-25"
         assert session_id() is None
-        assert len((await client.list_tools()).tools) == 113
+        tools = {tool.name: tool for tool in (await client.list_tools()).tools}
+        assert tools.keys() == TOOLS
+        assert tools["read_channel"].annotations.readOnlyHint
+        assert not tools["change_channel"].annotations.readOnlyHint
+        assert tools["change_channel"].annotations.destructiveHint
+        for action, tool in (
+            ("get_channel", "read_channel"),
+            ("upload_video", "change_channel"),
+        ):
+            found = await client.call_tool("find_actions", {"query": action})
+            (match,) = found.structuredContent["actions"]
+            assert match["name"] == action and match["tool"] == tool
+            assert "channel" not in match["paramsSchema"]["properties"]
         assert (await client.call_tool("list_channels", {})).structuredContent == {
             "channels": []
         }
@@ -72,9 +91,7 @@ def check(tmp, crash):
     config.mkdir(mode=0o700)
     env = dict(os.environ, HOME=str(tmp), XDG_CONFIG_HOME=str(config))
     counter = tmp / "writes"
-    command = (
-        [sys.executable, HERE / "crash.py", counter] if crash else [BINARY, "serve"]
-    )
+    command = [sys.executable, HERE / "crash.py", counter] if crash else COMMAND
     process = subprocess.Popen(
         [sys.executable, HERE / "gateway.py", HOST, socket, credential, *command],
         env=env,
@@ -216,7 +233,7 @@ def check(tmp, crash):
                     == 202
                 )
                 tools = post(message("tools/list"), protocol).json()["result"]["tools"]
-                assert len(tools) == 113
+                assert len(tools) == len(TOOLS)
                 assert tools == native_tools["tools"]
                 assert (
                     post(message("prompts/list"), protocol).json()["result"]
@@ -226,10 +243,10 @@ def check(tmp, crash):
                     message("tools/call", name="list_channels", arguments={}), protocol
                 ).json()["result"]["structuredContent"] == {"channels": []}
                 print(
-                    "PASS", version, "initialize, 202, 113 tools, empty list_channels"
+                    "PASS", version, "initialize, 202, five tools, empty list_channels"
                 )
             assert (
-                post(message("tools/call", name="missing", arguments={})).json()[
+                post(message("tools/call", name="get_channel", arguments={})).json()[
                     "error"
                 ]["code"]
                 == -32602
@@ -273,7 +290,7 @@ def check(tmp, crash):
             asyncio.run(asyncio.wait_for(sdk(socket, auth), timeout=10))
             print("PASS official Streamable HTTP SDK tools, prompt, ping")
             (original,) = children(process)
-            assert Path(f"/proc/{original}/exe").resolve() == Path(BINARY)
+            assert Path(f"/proc/{original}/exe").resolve() == Path(COMMAND[0])
             os.kill(int(original), signal.SIGKILL)
             for _ in range(100):
                 ids = children(process)

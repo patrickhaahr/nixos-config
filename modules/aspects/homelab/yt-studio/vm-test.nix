@@ -70,7 +70,7 @@
             request = "curl -sS -H 'Host: yt-studio.studio.test' -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' http://127.0.0.1/mcp"
             client = request + " -f -H 'Authorization: Bearer test-only' -d "
 
-            def tool(name: str, **args: str) -> str:
+            def tool(name: str, **args: object) -> str:
                 return client + shlex.quote(json.dumps({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args}}))
 
             def ready() -> None:
@@ -83,14 +83,14 @@
             machine.fail("runuser -u nginx -- cat /run/yt-studio-mcp/everytype.json")
             machine.fail("runuser -u nginx -- cat /srv/yt-studio/clip.mp4")
             machine.fail("runuser -u nobody -- test -w /run/yt-studio-proxy/mcp.sock")
-            start = tool("upload_video", channel="everytype", file="clip.mp4", title="Example", uploadKey="clip")
-            resume = tool("resume_upload", channel="everytype", uploadKey="clip")
+            start = tool("change_channel", channel="everytype", action="upload_video", params={"file":"clip.mp4", "title":"Example", "uploadKey":"clip"})
+            resume = tool("change_channel", channel="everytype", action="resume_upload", params={"uploadKey":"clip"})
             state = " | jq -er .result.structuredContent.data.state"
             pending = machine.succeed(start + state).strip()
             assert pending == "pending", pending
             machine.succeed("systemctl stop yt-studio-mcp; test ! -e /run/yt-studio-mcp && test -s /var/lib/yt-studio-mcp/*-clip.json")
             ready()
-            other = tool("resume_upload", channel="muninfootball", uploadKey="clip")
+            other = tool("change_channel", channel="muninfootball", action="resume_upload", params={"uploadKey":"clip"})
             machine.succeed(other + " | jq -er '.result.content[0].text | fromjson | .code' | grep -x unknown_upload")
             assert machine.succeed(resume + state).strip() == "complete"
             machine.succeed("systemctl stop yt-studio-mcp; rm /srv/yt-studio/clip.mp4")

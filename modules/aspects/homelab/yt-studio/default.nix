@@ -4,6 +4,7 @@ let
   socketDir = "/run/yt-studio-proxy";
   socket = "${socketDir}/mcp.sock";
   media = "/srv/yt-studio";
+  serve = "serve --compact";
   studio = pkgs: pkgs.callPackage "${inputs.yt-studio-mcp}/nix/package.nix" { };
   python =
     pkgs:
@@ -76,7 +77,7 @@ in
             "everytype.json:${home}/.config/${name}/everytype.json"
             "muninfootball.json:${home}/.config/${name}/muninfootball.json"
           ];
-          ExecStart = "${python pkgs}/bin/python ${./gateway.py} ${host} ${socket} %t/${name}/executor-key ${binary} serve --media-dir ${media}";
+          ExecStart = "${python pkgs}/bin/python ${./gateway.py} ${host} ${socket} %t/${name}/executor-key ${binary} ${serve} --media-dir ${media}";
           RuntimeDirectory = name;
           RuntimeDirectoryMode = "0700";
           StateDirectory = name;
@@ -125,7 +126,7 @@ in
           assert (environment.EXECUTOR_APPS_ALLOW_PRIVATE_FETCH or "false") == "false";
           assert builtins.fromJSON environment.EXECUTOR_URL_ALLOW_HTTP_ORIGINS == [ "https://${host}" ];
           pkgs.runCommand "homelab-yt-studio" { } ''
-            timeout 90 ${python pkgs}/bin/python ${./.}/smoke.py ${lib.getExe (studio pkgs)}
+            timeout 90 ${python pkgs}/bin/python ${./.}/smoke.py ${lib.getExe (studio pkgs)} ${serve}
             touch "$out"
           '';
       };
