@@ -62,7 +62,7 @@
 
       home.activation.playwrightBrowsers = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         run mkdir -p ${lib.escapeShellArg browsersPath}
-        run cp -dR --no-preserve=mode --remove-destination ${everyRevision}/. ${lib.escapeShellArg browsersPath}/
+        run ${lib.getExe pkgs.rsync} --recursive --links ${everyRevision}/ ${lib.escapeShellArg browsersPath}/
       '';
 
       systemd.user.slices.${slice} = {
