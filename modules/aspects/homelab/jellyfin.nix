@@ -118,7 +118,9 @@ in
               failures=$STATE_DIRECTORY/failures
               stopped=$STATE_DIRECTORY/stopped
               if timeout -s KILL 5 cat ${lib.escapeShellArg media.sentinel} >/dev/null 2>&1; then
-                echo 0 > "$failures"
+                if [[ -e $failures ]]; then
+                  rm "$failures"
+                fi
                 if [[ -e $stopped ]]; then
                   rm "$stopped"
                   systemctl start jellyfin.service
