@@ -8,6 +8,7 @@
       self.modules.nixos.nika-hardware
       self.modules.nixos.locale-dk
       self.modules.nixos.android-emulator
+      self.modules.nixos.bloodshot
       self.modules.nixos.ardia
       self.modules.nixos.ardia-remote
       self.modules.nixos.blender
