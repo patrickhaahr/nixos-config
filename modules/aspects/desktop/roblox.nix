@@ -52,22 +52,47 @@
         };
       };
 
-    roblox = { pkgs, ... }: {
-      imports = [ self.modules.nixos.roblox-studio ];
-      services.flatpak.enable = true;
-      systemd.services.flatpak-sober = {
-        description = "Install or update the Sober Roblox player from Flathub";
-        wantedBy = [ "multi-user.target" ];
-        wants = [ "network-online.target" ];
-        after = [ "network-online.target" ];
-        path = [ pkgs.flatpak ];
-        serviceConfig.Type = "oneshot";
-        script = ''
-          flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-          flatpak install --system --noninteractive --or-update flathub org.vinegarhq.Sober
-        '';
+    roblox =
+      {
+        config,
+        pkgs,
+        lib,
+        ...
+      }:
+      let
+        display = config.roblox-display;
+      in
+      {
+        imports = [ self.modules.nixos.roblox-display ];
+        roblox-display = {
+          environment = {
+            ADW_DEBUG_COLOR_SCHEME = "prefer-dark";
+            DRI_PRIME = "pci-${lib.replaceStrings [ ":" "." ] [ "_" "_" ] display.gpu}!";
+            PIPEWIRE_REMOTE = "none";
+            PULSE_SERVER = "none";
+          };
+          extraConfig = ''
+            output HEADLESS-1 mode 3200x1800
+            for_window [title="Roblox Studio$"] floating disable, border none
+          '';
+        };
+        home-manager.users.${display.user}.systemd.user.services.roblox-studio.Service.Environment = [
+          "DBUS_SESSION_BUS_ADDRESS=disabled:"
+        ];
+        services.flatpak.enable = true;
+        systemd.services.flatpak-sober = {
+          description = "Install or update the Sober Roblox player from Flathub";
+          wantedBy = [ "multi-user.target" ];
+          wants = [ "network-online.target" ];
+          after = [ "network-online.target" ];
+          path = [ pkgs.flatpak ];
+          serviceConfig.Type = "oneshot";
+          script = ''
+            flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+            flatpak install --system --noninteractive --or-update flathub org.vinegarhq.Sober
+          '';
+        };
       };
-    };
 
     roblox-headless =
       {
@@ -77,18 +102,6 @@
         ...
       }:
       let
-        ready = pkgs.writeShellScript "studio-display-ready" ''
-          set -eu
-          dir="$XDG_RUNTIME_DIR/roblox-display"
-          printf 'DISPLAY=%s\nWAYLAND_DISPLAY=%s\nSWAYSOCK=%s\n' "$DISPLAY" "$WAYLAND_DISPLAY" "$SWAYSOCK" > "$dir/session"
-          ${pkgs.systemd}/bin/systemd-notify --ready
-        '';
-        swayConfig = pkgs.writeText "studio-sway.conf" ''
-          output HEADLESS-1 mode 1920x1080
-          xwayland force
-          default_border none
-          exec ${ready}
-        '';
         hermes = config.home-manager.users.hermes;
         projectSettings = pkgs.writeText "roblox-t3-settings.json" (
           builtins.toJSON {
@@ -96,16 +109,53 @@
               enabled = true;
               transport = {
                 type = "stdio";
-                command = lib.getExe session;
+                command = hermes.lib.roblox.session;
                 args = [ "/run/current-system/sw/bin/roblox-studio-mcp" ];
                 env = [ ];
               };
             };
           }
         );
+      in
+      {
+        imports = [ self.modules.nixos.roblox-display ];
+        roblox-display.user = "hermes";
+        home-manager.users.hermes = {
+          home.activation.robloxMcp = inputs.home-manager.lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+            run ${lib.getExe hermes.lib.agents.mergeJson} "$HOME/.t3/userdata/settings.json" ${projectSettings}
+          '';
+          systemd.user.services.roblox-display.Install.WantedBy = [ "default.target" ];
+        };
+      };
+
+    roblox-display =
+      {
+        config,
+        pkgs,
+        lib,
+        ...
+      }:
+      let
+        cfg = config.roblox-display;
+        ready = pkgs.writeShellScript "studio-display-ready" ''
+          set -eu
+          dir="$XDG_RUNTIME_DIR/roblox-display"
+          printf 'DISPLAY=%s\nWAYLAND_DISPLAY=%s\nSWAYSOCK=%s\n' "$DISPLAY" "$WAYLAND_DISPLAY" "$SWAYSOCK" > "$dir/session"
+          ${pkgs.systemd}/bin/systemd-notify --ready
+        '';
+        swayConfig = pkgs.writeText "studio-sway.conf" (
+          ''
+            output HEADLESS-1 mode 1920x1080
+            xwayland force
+            default_border none
+            exec ${ready}
+          ''
+          + cfg.extraConfig
+        );
         session = pkgs.writeShellApplication {
           name = "roblox-session";
           runtimeInputs = [ pkgs.systemd ];
+          runtimeEnv = cfg.environment;
           text = ''
             systemctl --user start roblox-display.service
             while IFS='=' read -r name value; do
@@ -125,15 +175,34 @@
         };
       in
       {
+        key = "roblox-display";
         imports = [ self.modules.nixos.roblox-studio ];
-        home-manager.users.hermes = {
+        options.roblox-display = {
+          user = lib.mkOption {
+            type = lib.types.str;
+            description = "User who runs Studio on the hidden display.";
+          };
+          gpu = lib.mkOption {
+            type = lib.types.str;
+            description = "PCI address of the graphics card that draws the hidden display.";
+          };
+          environment = lib.mkOption {
+            type = lib.types.attrsOf lib.types.str;
+            default = { };
+            description = "Variables for every command that roblox-session runs.";
+          };
+          extraConfig = lib.mkOption {
+            type = lib.types.lines;
+            default = "";
+            description = "Sway settings read after the shared ones.";
+          };
+        };
+        config.home-manager.users.${cfg.user} = {
+          lib.roblox.session = lib.getExe session;
           home.packages = [
             session
             pkgs.grim
           ];
-          home.activation.robloxMcp = inputs.home-manager.lib.hm.dag.entryAfter [ "linkGeneration" ] ''
-            run ${lib.getExe hermes.lib.agents.mergeJson} "$HOME/.t3/userdata/settings.json" ${projectSettings}
-          '';
           systemd.user.services = {
             roblox-studio = {
               Unit = {
@@ -145,8 +214,6 @@
               Service = {
                 ExecStartPre = "-${lib.getExe session} ${lib.getExe releasePointer}";
                 ExecStart = "${lib.getExe session} ${lib.getExe pkgs.vinegar} run studio";
-                MemoryHigh = "7G";
-                MemoryMax = "8G";
                 CPUQuota = "400%";
                 Restart = "on-failure";
                 RestartSec = 10;
@@ -161,7 +228,7 @@
                 Environment = [
                   "WLR_BACKENDS=headless"
                   "WLR_RENDERER=gles2"
-                  "WLR_RENDER_DRM_DEVICE=/dev/dri/by-path/pci-0000:01:00.0-render"
+                  "WLR_RENDER_DRM_DEVICE=/dev/dri/by-path/pci-${cfg.gpu}-render"
                   "PATH=${
                     lib.makeBinPath [
                       pkgs.xwayland
@@ -174,7 +241,6 @@
                 RestartSec = 5;
                 TimeoutStartSec = 20;
               };
-              Install.WantedBy = [ "default.target" ];
             };
           };
         };

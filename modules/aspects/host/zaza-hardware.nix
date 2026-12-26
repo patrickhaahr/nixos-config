@@ -12,6 +12,7 @@
       imports = [
         (modulesPath + "/installer/scan/not-detected.nix")
         self.modules.nixos.data-disks
+        self.modules.nixos.roblox-display
       ];
       dataDisks.partitions = {
         backup.mountPoint = "/mnt/backup";
@@ -66,6 +67,11 @@
         }
       ];
       systemd.services.systemd-vconsole-setup.restartIfChanged = false;
+      roblox-display.gpu = "0000:01:00.0";
+      home-manager.users.hermes.systemd.user.services.roblox-studio.Service = {
+        MemoryHigh = "7G";
+        MemoryMax = "8G";
+      };
       networking.interfaces.enp2s0.wakeOnLan = {
         enable = true;
         policy = [ "magic" ];

@@ -16,6 +16,7 @@
         self.modules.nixos.desktop-session
         self.modules.nixos.audio-output
         self.modules.nixos.data-disks
+        self.modules.nixos.roblox-display
       ];
       dataDisks.partitions = {
         backup.mountPoint = "/mnt/backup";
@@ -104,6 +105,14 @@
           MemoryMax = "44G";
           MemorySwapMax = "4G";
         };
+      };
+      roblox-display = {
+        user = "ph";
+        gpu = "0000:7c:00.0";
+      };
+      home-manager.users.ph.systemd.user.services.roblox-studio.Service = {
+        MemoryHigh = "14G";
+        MemoryMax = "16G";
       };
       security.lockKernelModules = true;
       services.audio-output = {
