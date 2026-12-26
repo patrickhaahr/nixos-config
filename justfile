@@ -135,7 +135,7 @@ lint *args:
 [group('dev')]
 [no-exit-message]
 fmt:
-    nix fmt {{ flake }}
+    {{ if env('DEVENV_ROOT', '') == justfile_directory() { "treefmt" } else { "nix fmt" } }} {{ flake }}
 
 [group('dev')]
 [no-exit-message]
