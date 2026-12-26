@@ -1,7 +1,20 @@
 _: {
   flake.modules.nixos.agent-hermes-dev-workspace =
-    { lib, pkgs, ... }:
     {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
+    let
+      dev = config.dataDisks.partitions.dev.mountPoint;
+    in
+    {
+      home-manager.users.hermes.xdg.configFile."direnv/lib/bun.sh".text = ''
+        if [[ ! -v BUN_INSTALL_CACHE_DIR && $(pwd -P) == "${dev}/"* ]]; then
+          export BUN_INSTALL_CACHE_DIR="${dev}/.cache/bun"
+        fi
+      '';
 
       systemd.services.hermes-workspace = {
         description = "Hermes dev workspace bootstrap";
