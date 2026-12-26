@@ -1141,11 +1141,11 @@
     "yt-studio-mcp": {
       "flake": false,
       "locked": {
-        "lastModified": 1798261626,
-        "narHash": "sha256-WVGmhcd/pl2oSqbv3SGZA1simuEl5yRY6RyJJosW4z8=",
+        "lastModified": 1798301685,
+        "narHash": "sha256-G47hAwLofMtv5/GDbRBFLX29cF8tECBWJu57G/zoRcs=",
         "ref": "refs/heads/main",
-        "rev": "0808ac4291c7545f4e540f23f9b140a68b3f522b",
-        "revCount": 30,
+        "rev": "eee651366bbc38092e6cf3ac5a11dad0c1497e6b",
+        "revCount": 66,
         "type": "git",
         "url": "file:///home/ph/dev/yt-studio-mcp"
       },
