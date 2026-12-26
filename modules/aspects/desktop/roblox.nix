@@ -148,7 +148,7 @@
                 MemoryHigh = "7G";
                 MemoryMax = "8G";
                 CPUQuota = "400%";
-                Restart = "on-failure";
+                Restart = "on-abort";
                 RestartSec = 10;
               };
             };
