@@ -11,6 +11,7 @@
       self.modules.nixos.nix-features
       self.modules.nixos.nix-ld
       self.modules.nixos.android-emulator
+      self.modules.nixos.bloodshot
       self.modules.nixos.home-manager
       self.modules.nixos.homelab-alerting
       self.modules.nixos.homelab-backup-server
