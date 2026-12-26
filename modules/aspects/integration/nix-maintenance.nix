@@ -25,7 +25,7 @@
       { lib, ... }:
       {
         imports = [ self.modules.nixos.nix-maintenance ];
-        nix.settings.min-free = lib.mkForce (35 * 1024 * 1024 * 1024);
+        nix.settings.min-free = lib.mkForce (25 * 1024 * 1024 * 1024);
         nix.gc.options = lib.mkForce "--delete-older-than 3d";
         services.journald.settings.Journal.SystemMaxUse = "1G";
       };
