@@ -215,7 +215,7 @@
                 ExecStartPre = "-${lib.getExe session} ${lib.getExe releasePointer}";
                 ExecStart = "${lib.getExe session} ${lib.getExe pkgs.vinegar} run studio";
                 CPUQuota = "400%";
-                Restart = "on-failure";
+                Restart = "on-abort";
                 RestartSec = 10;
               };
             };
