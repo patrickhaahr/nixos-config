@@ -74,6 +74,7 @@ in
           Group = name;
           LoadCredential = [
             "executor-key:${home}/.config/yt-studio-mcp-executor.key"
+            "cityofwhy.json:${home}/.config/${name}/cityofwhy.json"
             "everytype.json:${home}/.config/${name}/everytype.json"
             "muninfootball.json:${home}/.config/${name}/muninfootball.json"
           ];
