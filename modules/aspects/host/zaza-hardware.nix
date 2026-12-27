@@ -41,7 +41,7 @@
           systemd-boot.enable = true;
           efi.canTouchEfiVariables = true;
         };
-        kernelPackages = pkgs.linuxPackages_latest;
+        kernelPackages = pkgs.linuxPackages_7_3;
         kernelModules = [ "kvm-intel" ];
         extraModulePackages = [ ];
       };
