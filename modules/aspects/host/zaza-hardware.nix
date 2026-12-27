@@ -66,7 +66,13 @@
           size = 8192;
         }
       ];
-      systemd.services.systemd-vconsole-setup.restartIfChanged = false;
+      systemd.services = {
+        systemd-vconsole-setup = {
+          restartIfChanged = false;
+          serviceConfig.TimeoutStartSec = 30;
+        };
+        reload-systemd-vconsole-setup.enable = false;
+      };
       roblox-display.gpu = "0000:01:00.0";
       home-manager.users.hermes.systemd.user.services.roblox-studio.Service = {
         MemoryHigh = "7G";
