@@ -116,13 +116,11 @@ assert lib.assertMsg (unknown == [ ]) "skill overrides name missing skills: ${to
           "interface-review"
         ]
         ++ select "emilkowalski/skills" [
-          "animate"
-          "animation-performance"
           "choreograph"
           "emil-design-eng"
           "gestures"
+          "improve-animations"
           "pick-ui-library"
-          "review-animations"
         ]
         ++ select "vercel-labs/ui" [ "ui-sdk" ];
     in
