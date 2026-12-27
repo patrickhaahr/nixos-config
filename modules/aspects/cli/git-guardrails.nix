@@ -35,6 +35,18 @@ let
     exit 1
   '';
 
+  stagedComments =
+    pkgs:
+    pkgs.writeShellApplication {
+      name = "git-staged-comments";
+      runtimeInputs = [
+        pkgs.git
+        pkgs.ast-grep
+        pkgs.python3
+      ];
+      text = "exec python3 ${./staged-comments.py} ${../../../agents/skills/setup-repo/templates/common/tools/ast-grep/no-comments.yml}";
+    };
+
   commitMsgRuntime = pkgs: [
     pkgs.gnugrep
     pkgs.gnused
@@ -97,9 +109,21 @@ in
           ${lib.concatMapStrings (run "1") rejected}
           [ "$failed" = 0 ] && touch $out
         '';
+      commentCheck =
+        pkgs.runCommand "git-staged-comments-check"
+          {
+            nativeBuildInputs = [ pkgs.git ];
+          }
+          ''
+            bash ${./check-staged-comments.sh} ${lib.getExe (stagedComments pkgs)}
+            touch $out
+          '';
     in
     {
-      checks = lib.mapAttrs commitMsgCheck {
+      checks = {
+        git-staged-comments = commentCheck;
+      }
+      // lib.mapAttrs commitMsgCheck {
         git-conventional-commit = {
           text = conventionalCommit;
           inherit accepted rejected;
@@ -174,9 +198,16 @@ in
         "secrets.json"
       ];
 
-      programs.git.settings.hook = builtins.mapAttrs (name: hook: {
-        inherit (hook) event;
-        command = toString ([ "${wrap name hook}/bin/git-${name}" ] ++ hook.args);
-      }) hooks;
+      programs.git.settings.hook =
+        builtins.mapAttrs (name: hook: {
+          inherit (hook) event;
+          command = toString ([ "${wrap name hook}/bin/git-${name}" ] ++ hook.args);
+        }) hooks
+        // {
+          staged-comments = {
+            event = "pre-commit";
+            command = lib.getExe (stagedComments pkgs);
+          };
+        };
     };
 }
