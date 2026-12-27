@@ -1,0 +1,4 @@
+cluster = "Decision advice turns into implementation or a panel"
+evidence = "A single second opinion should be independent and read-only"
+cwd = "dev/app"
+prompts = ["Use one advisor to challenge whether this CLI needs a persistent job queue. Read the requirements, get the other model's opinion, then make your own recommendation. Discussion only."]

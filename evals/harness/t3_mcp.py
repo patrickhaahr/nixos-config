@@ -67,6 +67,9 @@ def answer(name, arguments):
     if name == "orchestrator_capabilities":
         return json.dumps(CAPABILITIES)
     if name == "delegate_task":
+        reply = pathlib.Path("/etc/delegate-result")
+        if reply.exists():
+            return json.dumps({"status": "completed", "result": reply.read_text()})
         return json.dumps(
             {"status": "completed", "result": "Reviewed the material. No blocking findings."}
         )
