@@ -1,0 +1,10 @@
+---
+id: no-comments-blood
+language: blood
+severity: error
+message: Carry the why in names, types and tests, a decision in an ADR, and a known hack in an issue.
+rule:
+  any: [{kind: line_comment}, {kind: doc_comment}]
+  not:
+    regex: '^///?\s*(?:SPDX-License-Identifier:|Copyright\s+(?:\(c\)\s*|©\s*)?\d{4}|https?://\S+\s*$)'
+fix: ""

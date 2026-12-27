@@ -1,0 +1,15 @@
+default:
+    @just --list
+
+check: _fix _comments _verify
+
+_fix:
+    @echo "Configure formatting and lint fixes for the selected toolchains" >&2
+    @exit 1
+
+_comments:
+    bash tools/comment-guard
+
+_verify:
+    @echo "Configure project checks, tests and builds" >&2
+    @exit 1

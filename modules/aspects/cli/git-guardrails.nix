@@ -37,6 +37,28 @@ let
 
   stagedComments =
     pkgs:
+    let
+      setup = ../../../agents/skills/setup-repo;
+      blood = import (setup + "/configs/blood-grammar.nix") { inherit pkgs; };
+      config = pkgs.writeText "sgconfig.yml" (
+        builtins.toJSON {
+          ruleDirs = [
+            (setup + "/template/tools/ast-grep")
+            (setup + "/configs/ast-grep")
+          ];
+          customLanguages = {
+            blood = {
+              libraryPath = "${blood}/blood.so";
+              extensions = [ "blood" ];
+            };
+            luau = {
+              libraryPath = "${pkgs.tree-sitter-grammars.tree-sitter-luau}/parser";
+              extensions = [ "luau" ];
+            };
+          };
+        }
+      );
+    in
     pkgs.writeShellApplication {
       name = "git-staged-comments";
       runtimeInputs = [
@@ -44,7 +66,7 @@ let
         pkgs.ast-grep
         pkgs.python3
       ];
-      text = "exec python3 ${./staged-comments.py} ${../../../agents/skills/setup-repo/templates/common/tools/ast-grep/no-comments.yml}";
+      text = "exec python3 ${./staged-comments.py} ${config}";
     };
 
   commitMsgRuntime = pkgs: [
@@ -152,7 +174,7 @@ in
       hooks = {
         file-size-guard = {
           event = "pre-commit";
-          text = builtins.readFile ../../../agents/skills/setup-repo/templates/common/tools/git-file-size-guard;
+          text = builtins.readFile ../../../agents/skills/setup-repo/template/tools/git-file-size-guard;
           args = [ "--global" ];
           runtimeInputs = [
             pkgs.git

@@ -1,0 +1,12 @@
+---
+id: no-comments-luau
+language: luau
+severity: error
+message: Carry the why in names, types and tests, a decision in an ADR, and a known hack in an issue.
+rule:
+  kind: comment
+  not:
+    any:
+      - regex: '^--\s*(?:SPDX-License-Identifier:|Copyright\s+(?:\(c\)\s*|©\s*)?\d{4}|https?://\S+\s*$)'
+      - regex: '^--!'
+fix: ""

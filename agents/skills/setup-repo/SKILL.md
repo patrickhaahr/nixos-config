@@ -6,47 +6,14 @@ disable-model-invocation: true
 
 # Setup repo
 
-Templates live next to this file in `templates/`: `common/` for every repo, plus one stack directory (`typescript/`, `rust/`, `python/` or `csharp/`). Copy them; do not retype them.
+## Compose the repository
 
-Copy `tools/ast-grep/no-comments.yml` whole, even its sections for languages the repo lacks: ast-grep skips a language with no section, so a deleted one lets that language's comments through unseen. Add a section for a missing language; never delete one.
-
-Every repo ends with the same contract:
-- `.envrc` runs `use devenv`, so agent shells get the tools without wrapping commands.
-- `just check` is the full gate and applies safe fixes first (format, lint autofix, comment-baseline lowering), then lints, typechecks, tests and builds. The devenv pre-commit hook runs it and fails when it rewrites a file: stage everything and commit again. CI, when a repo has it, runs `just check && git diff --exit-code`.
-- `just dev`, `just test-one <name>`, and `just build` where the stack ships a release build; bare `just` lists them.
-- `tools/git-file-size-guard` runs as a pre-commit hook and blocks files over 5000 tokens.
-- `tools/comment-guard` runs in `just check` and ratchets comments: each file may hold at most its count of comment lines in `tools/comment-baseline` (absent means zero), and `just check` only lowers it. It skips paths marked `linguist-vendored`, `linguist-generated` or `-comment-guard` in `.gitattributes`.
-
-## New TypeScript repo
-1. Create the project with the framework the user names, using its own scaffolder with bun as the package manager (e.g. `bunx @tanstack/cli create <name> --package-manager bun --no-toolchain`). No framework named: `bun init -y`.
-2. `cp -r <skill>/templates/common/. <skill>/templates/typescript/. .`
-3. `bun add -d oxfmt oxlint oxlint-tsgolint @types/bun`, and make sure `package.json` has a `dev` script.
-4. Add the scaffold's generated paths (route trees, framework caches) to `ignorePatterns` in `.oxfmtrc.json` and `.oxlintrc.json`, and mark the committed ones `linguist-generated` in `.gitattributes`.
-5. Vendor the anti-slop Oxlint plugin by following `~/.agents/skills/install-anti-slop/SKILL.md`; it is manual-only, so read the file instead of invoking it. Mark `tools/oxlint/anti-slop/**` `linguist-vendored` in `.gitattributes`.
-6. React UI: add `react` and `jsx-a11y` to the Oxlint plugins. Tailwind: set up `@shadcn/lint` for Oxlint by following https://github.com/shadcn-ui/lint/blob/main/SETUP.md.
-7. Append `.devenv/` and `.direnv/` to `.gitignore`, then `direnv allow`.
-8. Delete the scaffold's comments with `ast-grep scan --update-all <its source paths>`, then `just check` must pass.
-
-## New Rust repo
-1. `cp -r <skill>/templates/common/. <skill>/templates/rust/. .`, then set `name` in `Cargo.toml`.
-2. In a workspace, move the `[lints.*]` tables to `[workspace.lints.*]` in the root manifest and add `lints.workspace = true` to each member.
-3. Append `.devenv/`, `.direnv/` and `target/` to `.gitignore`, then `direnv allow`.
-4. `just check` must pass.
-
-## New Python repo
-1. `uv init --app --package --python 3.15 <name>`, `cd <name>`, then `uv add --dev pytest`. Ruff and basedpyright come from devenv; never `uv add` them.
-2. `cp -r <skill>/templates/common/. <skill>/templates/python/. .`, then set `app` in the `justfile` to the `[project.scripts]` name.
-3. Append `.devenv/`, `.direnv/` and `.ruff_cache/` to `.gitignore`, then `direnv allow`.
-4. Delete the scaffold's comments with `ast-grep scan --update-all src`, then `just check` must pass.
-
-## New C# repo
-1. `cp -r <skill>/templates/common/. <skill>/templates/csharp/. .`, then `dotnet new sln -n <Name>`, `dotnet new console -o src/<Name>`, and set `app` in the `justfile` to `src/<Name>`.
-2. `dotnet new install TUnit.Templates`, `dotnet new TUnit -o tests/<Name>.Tests`, `dotnet sln add src/<Name> tests/<Name>.Tests` and `dotnet add tests/<Name>.Tests reference src/<Name>`. Replace the template's sample tests, which break the analyzers, with one test of the app.
-3. `dotnet new gitignore`, append `.devenv/` and `.direnv/`, then `direnv allow`.
-4. Delete the scaffold's comments with `ast-grep scan --update-all src tests`, then `just check` must pass.
-
-## Other stacks
-Copy `common/` alone and write the `justfile` and `devenv.nix` by hand, wrapping the stack's own CLI so the contract above holds. Mark vendored engine or SDK directories `linguist-vendored`.
+1. Inspect manifests, workspaces, source trees, CI and project instructions. Identify each owned component, its path and how it ships. Ignore vendored and generated code when choosing toolchains.
+2. Read the matching sections of [toolchains.md](toolchains.md). Use the requested framework's scaffolder first. For an unfamiliar stack inspect its native CLI and working projects, then apply the same contract. No new template is needed.
+3. For a new repository copy the contents of `template/` once, including dotfiles. Merge any scaffold files. Select only applicable native files from `configs/`. Add the selected tools to one root devenv.nix and keep one set of hooks. Preserve `use devenv` in .envrc, ignore .direnv/ and .devenv/, review the shell and run `direnv allow`.
+4. Replace both failing placeholder recipes. Put safe fixes in `_fix` and lint, type checking, tests and appropriate builds in `_verify`. Keep one root comment scan between them. For multiple components use scoped recipes and order prerequisites before consumers. Provide `just dev`, `just test-one <name>` and `just build` for release targets. Route ambiguous names by component, for example `api:<name>` and `web:<name>`.
+5. Keep all built-in comment rules. For custom parsers follow [custom comment parsers](toolchains.md#custom-comment-parsers). Mark generated and vendored paths in .gitattributes. Remove scaffold comments only from new owned sources. Confirm each language rejects a real comment and accepts a comment marker inside a string.
+6. Run `just check` and the focused test command. Check that real tests were discovered per suite. Empty suites are acceptable only during initial scaffolding. Never persist success overrides for missing tests. Keep local verification free of publication and deployment. CI runs `just check && git diff --exit-code`. The pre-commit hooks run the size guard and check. Review rewrites before staging only owned changes.
 
 ## Align an existing repo
 Compare instead of copying blindly:

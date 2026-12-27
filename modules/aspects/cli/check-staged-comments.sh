@@ -23,3 +23,17 @@ git add "new file.ts"
 printf '// comment\n' >> "new file.ts"
 git add "new file.ts"
 if "$guard"; then exit 1; fi
+git restore --staged "new file.ts"
+printf '%s\n' '--!strict' 'local s = "-- text"' > sample.luau
+git add sample.luau
+"$guard"
+printf '%s\n' '-- comment' >> sample.luau
+git add sample.luau
+if "$guard"; then exit 1; fi
+git restore --staged sample.luau
+printf '%s\n' '// SPDX-License-Identifier: MIT' 'namespace demo' 'fn main() {' '    let url = "https://example.com"' '}' > sample.blood
+git add sample.blood
+"$guard"
+printf '// comment\n' >> sample.blood
+git add sample.blood
+if "$guard"; then exit 1; fi

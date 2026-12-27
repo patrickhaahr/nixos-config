@@ -19,7 +19,7 @@ def exempt(path):
 
 def scan(root, rules):
     result = subprocess.run(
-        ["ast-grep", "scan", "--rule", rules, "--json=stream", "."],
+        ["ast-grep", "scan", "--custom-languages", "allow", "--config", rules, "--json=stream", "."],
         cwd=root, capture_output=True,
     )
     if result.returncode not in (0, 1) or (result.returncode and not result.stdout):
@@ -45,7 +45,7 @@ def check(root, rules):
         if status.startswith((b"R", b"C")):
             path = next(changes)
         suffix = pathlib.Path(os.fsdecode(path)).suffix
-        if suffix not in {".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".py", ".sh", ".bash",
+        if suffix not in {".blood", ".luau", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".py", ".sh", ".bash",
                           ".nix", ".cs", ".c", ".h", ".cpp", ".hpp", ".cc", ".cxx", ".rs"}:
             continue
         if not staged.startswith(b"100") or exempt(path):
