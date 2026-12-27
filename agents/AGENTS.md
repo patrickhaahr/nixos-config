@@ -44,7 +44,8 @@ Fight entropy. Leave the codebase better than you found it.
 
 ## Tools
 - Use Executor for connected services and local tools for workspace tasks.
-- The user requests Ardia wherever available for routine interactive browsing, including signed-in checks. Use `ardia-cli browse script --close` in a fresh background tab unless the user selects an existing tab.
+- The user requests Ardia wherever available for routine interactive browsing, including signed-in checks. Use a fresh background tab unless the user selects an existing tab. Use `ardia-cli browse script --close` for reads.
+- For uploads and other operations that depend on the tab, omit `--close` and avoid `withTab` and `withTabs`. Keep the tab open without refreshing or navigating until the service confirms acceptance or failure. On timeout, reattach with `attachTab` and check the original operation and destination. Never resubmit an uncertain request. Close only your own tab after confirmation.
 - Use T3 Preview (`preview_*`) for shared debugging, annotations, recordings and existing Preview tabs. Keep Playwright tests isolated. Hermes profiles follow their own browser rules.
 - When only a background command of your own is left to wait for, end the turn and let its completion notice resume you. Where the harness sends no notice, wait on the process itself (`wait`, `tail --pid`).
 - The user's machines run NixOS. Install a tool by declaring it in `~/nixos-config`, and follow that repo's AGENTS.md to activate it.
