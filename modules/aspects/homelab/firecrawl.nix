@@ -5,7 +5,7 @@
     { config, ... }:
     let
       apiPort = 3002;
-      firecrawlImage = "ghcr.io/firecrawl/firecrawl:latest@sha256:5623387f26458d55a15963feb3f40198f617cdfc0353918ab5060fe4dc9b432e";
+      firecrawlImage = "ghcr.io/firecrawl/firecrawl:latest@sha256:5ea949a60c33ac44b646cb620c8a28ba8a24262b2afc86abce5c81cbe81bce1c";
 
       common.environmentFiles = [ config.sops.templates."firecrawl.env".path ];
 

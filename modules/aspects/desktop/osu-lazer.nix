@@ -3,11 +3,11 @@
     home.packages = [
       (pkgs.appimageTools.wrapType2 {
         pname = "osu-tachyon";
-        version = "2026.1219.1";
+        version = "2026.1223.0";
         extraPkgs = _: [ pkgs.icu ];
         src = pkgs.fetchurl {
-          url = "https://github.com/ppy/osu/releases/download/2026.1219.1-tachyon/osu.AppImage";
-          hash = "sha256-AcZ7BizE6IAhHAy3mCkCQLSxDRtAy/XfBGQhiWlO/fk=";
+          url = "https://github.com/ppy/osu/releases/download/2026.1223.0-tachyon/osu.AppImage";
+          hash = "sha256-Pt6B9dINLUPNqW+CoPsMkKLQs7VqYMFGQy5E+i3ZVng=";
         };
         meta = {
           description = "osu!lazer tachyon (cutting-edge) stream";

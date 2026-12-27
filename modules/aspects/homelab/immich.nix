@@ -52,8 +52,8 @@
           settings = {
             server.externalDomain = "https://immich.haahr.me";
             storageTemplate.enabled = true;
-            machineLearning.urls = [ "https://immich-ml.${machineLearningHost}" ];
           };
+          environment.IMMICH_MACHINE_LEARNING_URL = lib.mkForce "https://immich-ml.${machineLearningHost}";
         };
 
         postgresqlBackup = {
@@ -91,7 +91,7 @@
         "0700";
 
       virtualisation.oci-containers.containers.immich-machine-learning = {
-        image = "ghcr.io/immich-app/immich-machine-learning:v3.4.3-cuda@sha256:e4b1e10e9b93e00f54f352d993af68902eae5284577736e64e72606e2c749165";
+        image = "ghcr.io/immich-app/immich-machine-learning:v4.0.1-cuda@sha256:2706febbca9f005b4eddb8c0e4dac827f627e510a6c68d8212acb24775cfd92f";
         ports = [ "127.0.0.1:${toString port}:3003" ];
         volumes = [ "/var/lib/immich-machine-learning:/cache" ];
         extraOptions = [ "--device=nvidia.com/gpu=all" ];
@@ -116,7 +116,16 @@
       backupLocation = config.services.postgresqlBackup.location;
       machineLearningImage =
         self.nixosConfigurations.zaza.config.virtualisation.oci-containers.containers.immich-machine-learning.image;
+      machineLearningUrl = "https://immich-ml.${self.nixosConfigurations.zaza.config.homelab.domain}";
+      strayMachineLearningUrls = lib.filterAttrs (_: url: url != machineLearningUrl) (
+        lib.genAttrs [ "IMMICH_MACHINE_LEARNING_URL" "IMMICH_CONFIG_MACHINE_LEARNING_URLS" ] (
+          name: config.services.immich.environment.${name} or machineLearningUrl
+        )
+      );
       failures = lib.filter (failure: failure != "") [
+        (lib.optionalString (strayMachineLearningUrls != { })
+          "lili's Immich environment overrides zaza's machine learning: ${builtins.toJSON strayMachineLearningUrls}"
+        )
         (lib.optionalString
           (!lib.hasInfix ":v${config.services.immich.package.version}-cuda@" machineLearningImage)
           "zaza's machine-learning image ${machineLearningImage} is not lili's Immich ${config.services.immich.package.version}"
