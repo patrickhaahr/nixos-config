@@ -19,12 +19,12 @@ A **slice** is a list of files from `tools/comment-baseline` (vendored and gener
 Done when every file in the scope with a baseline count belongs to one slice.
 
 ## 3. Work the slices
-One slice: follow [slice.md](slice.md) yourself. Several: dispatch one subagent per slice (volume work: Sonnet), all in parallel, each told to read `slice.md` in this skill's directory and given its slice files. Check each reply against its diff: every deletion is labelled, only comments left the code, and decision records and excuses name real lines.
+One slice: follow [slice.md](slice.md) yourself. Several: dispatch one subagent per slice (use the economy pool in ~/.agents/models.md), all in parallel, each told to read `slice.md` in this skill's directory and given its slice files. Check each reply against its diff: every deletion is labelled, only comments left the code, and decision records and excuses name real lines.
 
 Done when every slice has returned its four sections and its files hold only keeps.
 
 ## 4. Move
-- **Decision records**: into the repo's ADR directory (`docs/adr/` when none exists) in the **domain-modeling** skill's format. Group by theme across slices, extend an existing ADR on that theme, drop records existing docs already state, and phrase each as a constraint plus its reason. Many themes: dispatch one drafting subagent per area (judgment work: Opus) and number the drafts yourself.
+- **Decision records**: into the repo's ADR directory (`docs/adr/` when none exists) in the `~/.agents/skills/domain-modeling/SKILL.md` skill's format. Group by theme across slices, extend an existing ADR on that theme, drop records existing docs already state, and phrase each as a constraint plus its reason. Many themes: dispatch one drafting subagent per area (use the general pool) and number the drafts yourself.
 - **Excuses**: one `gh issue create` per fix, merging slices that report the same fix.
 
 ADRs and issues travel beyond the code: keep secrets, private hostnames and personal data out.
@@ -32,7 +32,7 @@ ADRs and issues travel beyond the code: keep secrets, private hostnames and pers
 Done when every decision record is in an ADR and every excuse in an issue.
 
 ## 5. Review the ADRs
-Dispatch one fresh reviewer per area (judgment work: Opus; never an ADR's author), each given the new ADRs and appends for its area. A reviewer checks every claim against the code, fixes wrong claims in place, deletes bullets that other docs already cover, removes private data, and reports code that contradicts an ADR. File each contradiction as an issue.
+Dispatch one fresh reviewer per area (use the general pool; never an ADR's author), each given the new ADRs and appends for its area. A reviewer checks every claim against the code, fixes wrong claims in place, deletes bullets that other docs already cover, removes private data, and reports code that contradicts an ADR. File each contradiction as an issue.
 
 Done when every new ADR and append has been reviewed and every contradiction is an issue.
 

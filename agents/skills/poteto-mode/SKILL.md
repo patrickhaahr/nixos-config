@@ -1,23 +1,18 @@
 ---
 name: poteto-mode
-description: Implement tickets, features, fixes and refactors with pstack. Use for Poteto mode, engineering playbooks, swarm, arena, reflect, architecture, adversarial review or verification.
+description: Guide ticket implementation and substantial engineering. Use on request for Poteto mode or named pstack workflows.
 ---
 
-# Poteto mode in T3
+# Poteto mode
 
-Use `~/.agents/pstack` as the plugin root. Read its `skills/poteto-mode/SKILL.md` and the matching playbook. Resolve every pstack skill, including principles, to `~/.agents/pstack/skills/<name>/SKILL.md`. Read the relevant files yourself as needed, even when their upstream slash commands are manual. List that directory for other workflows. For a single named skill, go straight to its file. For setup or routing changes, edit the declarative `agents/models.md` in the Nix configuration instead of running setup-pstack.
+The parent owns acceptance, integration and proof. Workers follow their brief and project instructions directly. Stop at planning when requested.
 
-## Local conventions
+1. Read the ticket, dependencies and affected code. Define the observable result and the check that could disprove it. For bugs reproduce the failure first, isolate its cause and repeat the same interaction after fixing it. For refactors pin existing behavior.
+2. Choose the smallest coherent change. Implement focused work yourself. Delegate only independent work that benefits from parallelism or fresh context. Give each worker a scope, write owner, acceptance criteria and relevant checks. Route through `~/.agents/models.md`. Workers report evidence and gaps without restarting the workflow.
+3. Run final project checks yourself including applicable formatting, lint, comment guard, type checks, tests and build. Inspect the diff for scope, suppressions, workarounds and complexity. Tests should fail on the original defect and assert observable behavior independently of implementation.
+4. For substantial changes get one independent correctness review. For high-risk changes identify failure modes, test recovery and integration, and add specialists only for distinct unresolved risks. Assess findings yourself.
+5. Exercise the affected flow on the actual surface where available. Use project harnesses and T3 tools. Recheck affected behavior after integration or fixes. Compare the tested revision with the final diff. Report the revision, evidence and gaps. Follow local Git and deployment rules. Use writing-pr for PR prose.
 
-- User scope, host rules, permissions and repository instructions govern every playbook and worker. A playbook step grants no authority to commit, publish, message, merge, deploy or delete. Use T3 tools for PRs, browser and device work, and thread history. For verification, start with the project’s own checks. Reproduce the affected interaction on the actual surface and repeat it after the fix. Report missing capabilities and unverified outcomes.
-- Follow `~/.agents/models.md` for every delegation. It replaces setup-pstack, Cursor Task defaults, model names in prompts, and all role and panel settings. Panel lists give one seat per model. Keep reviewers independent of the author.
-- The parent runs the playbook. Children complete their brief without restarting the playbook. Start each pstack brief by directing the child to read `~/.agents/pstack/skills/poteto-mode/worker.md` first. Include the paths to this entry point, the upstream mode and the relevant prompt under `~/.agents/pstack/agents/` (`poteto-agent.md` or `comment-sicko.md`). Resolve paths on the child's host.
-- Use the shared `writing-pr` skill for PR prose. Keep project-specific verification in the project. Apply durable changes to managed skills through their source repository.
+## Optional tools
 
-## Working from tickets
-
-Read the spec, ticket, blockers and acceptance criteria. Take unblocked work in dependency order. Keep shared writes with one owner. Use `how` for unfamiliar code, `why` for history, `architect` for design, `blast-radius` for downstream risk and `interrogate` for contested decisions.
-
-Use `swarm` for independent partitions, `arena` for competing implementations against the same criteria, and `reflect` to investigate repeated workflow failures. Use `create-verification-skill` or `maintain-verification-skill` for recurring project checks.
-
-Verify each unit against its acceptance criteria. After integration, compare the tested revision with the final revision and rerun affected checks after changes. Report the exact revision or working tree tested and any remaining gaps.
+Only for a requested pstack workflow, open the named file directly under `~/.agents/pstack/skills/<name>/SKILL.md` or `poteto-mode/playbooks/<name>.md` in that skills directory. Use these as references. Local scope, permissions, routing and verification take precedence. Skip automatic panels, delegated implementation, principle reads, style passes and extra reports. Use arena for requested competing approaches, swarm for requested parallel partitions and reflect for repeated failures.

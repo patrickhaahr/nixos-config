@@ -1,11 +1,4 @@
 {
-  "apollographql/skills": {
-    "hash": "sha256-bkXy51mfMEoynDzcc3v6hCbQTtruXkEXMVcbYwCNyq0=",
-    "paths": [
-      "skills/rust-best-practices"
-    ],
-    "rev": "7bb6475737811c4e20d6cee177d582b091ad44e0"
-  },
   "cathrynlavery/diagram-design": {
     "hash": "sha256-QbiXfJ7bc7ISZc3DT/3RBCjlPFRxIbw8EhjZpKF1Rqg=",
     "paths": [
@@ -71,9 +64,8 @@
     "rev": "71195e36024ebd2e66c5beac946e81eafd5abc43"
   },
   "mattpocock/skills": {
-    "hash": "sha256-Ar2vNqUiRe+ckbAIdWUuygX84Nx7gTITavMJoKSdJn4=",
+    "hash": "sha256-hsxcw9F7srdTnauZ0PeC+XOgcEZann6jeA3TSLIO8w8=",
     "paths": [
-      "skills/engineering/code-review",
       "skills/engineering/codebase-design",
       "skills/engineering/diagnosing-bugs",
       "skills/engineering/domain-modeling",
@@ -88,13 +80,6 @@
       "skills/productivity/writing-for-agents"
     ],
     "rev": "c00d7366b32ef2322bdf338c32962d7599c189d9"
-  },
-  "openclaw/openclaw": {
-    "hash": "sha256-wIJXDFUQIxbbKB1UICmyZwE51WZsIJMlT7PmwMfrL1g=",
-    "paths": [
-      ".agents/skills/test-audit"
-    ],
-    "rev": "9eac1c010f9e7c79c59d719dfc339f0c1a3a3b42"
   },
   "vercel-labs/ui": {
     "hash": "sha256-VYZ8jCPbxURdbJAw8AJr8biNcqjFYxtfSskfe8OhHVM=",

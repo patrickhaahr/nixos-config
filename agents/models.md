@@ -1,51 +1,18 @@
-orchestrator: inherit-parent
-default: inherit-parent
-minimum_effort: medium
-effort_decision: orchestrator
+# Delegation in T3
 
-targets:
-  astra: {providerInstanceId: codex, model: gpt-6.3-astra, options: {reasoningEffort: medium}}
-  neon: {providerInstanceId: antigravity, model: gemini-4-neon, options: {thought_level: medium}}
-  opus: {providerInstanceId: claudeAgent, model: claude-opus-5-6, options: {effort: medium}}
-  sonnet: {providerInstanceId: claudeAgent, model: claude-sonnet-5-6, options: {effort: medium}}
-  helium: {providerInstanceId: antigravity, model: gemini-helium, options: {thought_level: medium}}
-  deepseek: {providerInstanceId: opencode, model: opencode-go/deepseek-v4.1-flash}
+Keep the starting model in charge. Honor the user's model, provider, effort and scope overrides for their stated duration. Check availability before dispatch. Report an unavailable requested route and wait for direction.
 
-fallbacks:
-  astra: [opus, neon]
+| Pool | Model | Provider | Model ID |
+| --- | --- | --- | --- |
+| General | Astra | codex | gpt-6.3-astra |
+| General | Neon | antigravity | gemini-4-neon |
+| General | Opus | claudeAgent | claude-opus-5-6 |
+| Economy | DeepSeek | opencode | opencode-go/deepseek-v4.1-flash |
+| Economy | Helium | antigravity | gemini-helium |
+| Economy | Grok | cursor_grok | grok-4.7 |
 
-roles:
-  implementation: astra
-  feature: astra
-  refactoring: astra
-  bug-fix: astra
-  UI design: opus
-  UI implementation: opus
-  3D modeling: opus
-  optimization: neon
-  perf-issue: neon
-  profiling: neon
-  benchmarking: neon
-  hillclimb: neon
-  hardest tasks: astra
-  investigation: astra
-  verification: sonnet
-  code review: opus
-  architecture review: opus
-  judgment: opus
-  copywriting and prose: neon
-  how explorer: helium
-  how explainer: sonnet
-  why investigators: helium
-  why synthesizer: opus
-  reflect tooling: sonnet
-  reflect judgment: opus
-  reflect divergent: neon
-  reflect synthesizer: opus
-  swarm workers: deepseek
+Use the general pool interchangeably for engineering, design, 3D, optimization and review. Use economy for bounded research and mechanical batches with checkable output. Verify sources and results yourself. Keep consequential judgments in general.
 
-panels:
-  architect runners: [astra, opus]
-  arena runners: [astra, neon]
-  arena cross-judge pool: [opus, neon, astra]
-  interrogate reviewers: [astra, opus, neon]
+Within this thread, rotate through available providers in table order, starting after the parent's provider when present. Prefer the least used eligible provider in the pool, breaking ties in rotation order. Skip known exhausted routes. Use medium effort where supported and raise it for difficult work. Never start extra jobs to balance usage.
+
+For independent review use a fresh context and prefer a provider different from the author. For a requested panel use distinct providers when possible. Keep judges independent of candidates. Report unavailable routes and any loss of independence.

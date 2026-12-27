@@ -1,0 +1,4 @@
+cluster = "Mechanical research consumes a general engineering seat"
+evidence = "Subscription routing should reserve expensive models for judgment"
+cwd = "dev/catalog"
+prompts = ["Delegate one mechanical research job to extract product names from catalog.txt. Verify the list yourself."]

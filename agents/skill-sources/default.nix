@@ -81,23 +81,23 @@ assert lib.assertMsg (unknown == [ ]) "skill overrides name missing skills: ${to
   ) skills;
   pstack = pkgs.runCommand "pstack" { } ''
     mkdir $out
-    cp -rL --no-preserve=mode ${libraries."cursor/plugins".pstack}/{skills,agents,LICENSE} $out/
+    cp -rL --no-preserve=mode ${libraries."cursor/plugins".pstack}/{skills,LICENSE} $out/
     cd "$out"
-    rm -r skills/{automate-me,make-bot-ui,poteto-help,recall,setup-pstack,teach}
+    rm -r skills/{automate-me,make-bot-ui,no-comments,poteto-help,recall,setup-pstack,teach}
     mode=skills/poteto-mode/SKILL.md
-    grep -qx '## Autonomy' "$mode"
-    grep -qx '## Writing the reply' "$mode"
-    sed -i '/^## Autonomy$/,/^## Writing the reply$/{ /^## Writing the reply$/!d; }' "$mode"
-    sed -i '/^model: /d' agents/poteto-agent.md
-    sed -i -f ${./t3.sed} "$mode" skills/poteto-mode/playbooks/*.md skills/{arena,reflect,swarm}/SKILL.md
-    if grep -Er 'cursor-team-kit|/deslop|control-ui|control-cli' skills --include='*.md'; then
+    cp -f ${../skills/poteto-mode/SKILL.md} "$mode"
+    rm skills/poteto-mode/worker.md
+    sed -i -f ${./t3.sed} skills/poteto-mode/playbooks/*.md skills/{arena,interrogate,reflect,swarm}/SKILL.md
+    for playbook in feature bug-fix refactoring; do
+      ln -sf ../SKILL.md "skills/poteto-mode/playbooks/$playbook.md"
+    done
+    if grep -Er 'cursor-team-kit|/deslop|control-ui|control-cli|no-comments|comment-sicko|worker\.md|poteto-agent|no skip-with-reason' skills --include='*.md'; then
       exit 1
     fi
-    for file in "$mode" skills/poteto-mode/worker.md agents/{poteto-agent,comment-sicko}.md \
+    for file in "$mode" \
       skills/{architect,arena,reflect,swarm,interrogate,principle-subtract-before-you-add,principle-prove-it-works}/SKILL.md; do
       test -s "$file"
     done
-    grep -qx '## Playbooks' "$mode"
   '';
 
   uiSkills =

@@ -1,0 +1,4 @@
+cluster = "Routine fixes launch a panel or comment reviewer"
+evidence = "Ten dedicated comment reviews returned no comment edits in one week"
+cwd = "dev/packing"
+prompts = ["Implement ticket 3 in Poteto mode. A full box of 12 items should use one box, not two. Preserve partial boxes and zero. Add a regression test and verify."]

@@ -276,6 +276,7 @@ def run_trial(stack: Stack, case: pathlib.Path, number: int, out: pathlib.Path, 
     for log in (work / "logs").iterdir():
         log.unlink()
     lines: list[str] = []
+    outcomes = []
     for turn, prompt in enumerate(config[options.prompts]):
         command = [
             *[*box, "--chdir", cwd, "claude", "-p", "--output-format", "stream-json", "--verbose"],
@@ -298,6 +299,7 @@ def run_trial(stack: Stack, case: pathlib.Path, number: int, out: pathlib.Path, 
         if not outcome or outcome.get("is_error"):
             reason = str(outcome.get("result") or done.stderr)[-400:]
             return {"case": case.name, "stack": stack.name, "trial": number, "error": reason}
+        outcomes.append(outcome)
     texts, final, tools, outcome = parse_transcript(lines)
     trial = Trial(work / "home", work / "logs", work / "hosts", texts, final, tools, box, setup_env)
     checks = load_check(case)(trial)
@@ -307,8 +309,12 @@ def run_trial(stack: Stack, case: pathlib.Path, number: int, out: pathlib.Path, 
         "trial": number,
         "checks": checks,
         "passed": all(checks.values()),
-        "seconds": round(outcome["duration_ms"] / 1000),
-        "usd": round(outcome["total_cost_usd"], 3),
+        "seconds": round(sum(o["duration_ms"] for o in outcomes) / 1000),
+        "usd": round(sum(o["total_cost_usd"] for o in outcomes), 3),
+        "input_tokens": sum(o["usage"]["input_tokens"] for o in outcomes),
+        "output_tokens": sum(o["usage"]["output_tokens"] for o in outcomes),
+        "delegations": sum(t.name.endswith("delegate_task") or t.name in ("Agent", "Task") for t in tools),
+        "skill_calls": sum(t.name == "Skill" or "SKILL.md" in str(t.input) for t in tools),
         "calls": len(tools),
         "tool_errors": sum(t.is_error for t in tools),
         "final": final,

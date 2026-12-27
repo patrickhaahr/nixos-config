@@ -5,8 +5,20 @@ let
   };
 in
 {
-  rust-best-practices.description = "Invoke when working in .rs code.";
-  test-audit.description = "Invoke when writing, changing or reviewing tests.";
+  tdd = manual "Plan a test-first development cycle.";
+  diagnosing-bugs = manual "Investigate a stubborn failure or performance regression.";
+  codebase-design = manual "Explore module boundaries and interfaces.";
+  domain-modeling = manual "Model a domain and record decisions.";
+  grill-with-docs.replace."Call the Skill tool twice, for \"grilling\" and \"domain-modeling\"." =
+    "Invoke grilling and read ~/.agents/skills/domain-modeling/SKILL.md.";
+  improve-codebase-architecture.replace = {
+    "Call the Skill tool with \"codebase-design\" for the architecture vocabulary" =
+      "Read ~/.agents/skills/codebase-design/SKILL.md for the architecture vocabulary";
+    "call the Skill tool twice, for \"grilling\" and \"domain-modeling\"." =
+      "invoke grilling and read ~/.agents/skills/domain-modeling/SKILL.md.";
+    "Call the Skill tool with \"codebase-design\" and use" =
+      "Read ~/.agents/skills/codebase-design/SKILL.md and use";
+  };
 
   install-anti-slop.disable-model-invocation = true;
 

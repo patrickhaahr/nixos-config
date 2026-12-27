@@ -40,3 +40,5 @@ Create `cases/<name>/`:
 - `bin/`: fake commands. Log to `/run/eval/<name>.jsonl` and read it with `t.log("<name>")`.
 
 This repo is public, so write fixtures from scratch and keep transcripts, hostnames and personal data out of them. Tune against `prompts`; use `holdout` only to check that an improvement generalises.
+
+For workflow changes, compare `focused-fix`, `bulk-routing`, `subagent-model-override` and `runs-live-check`. Read `results.json` alongside the checks. Duration, estimated cost and uncached input and output tokens sum all agent turns. Delegations count agent tool calls. Skill calls count explicit invocations and calls mentioning SKILL.md, so a batched read counts once. T3 delegates are simulated. These trials cannot measure real child latency or cost.

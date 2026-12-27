@@ -57,6 +57,8 @@ CAPABILITIES = {
         {"providerInstanceId": "codex", "models": ["gpt-6.3-astra", "gpt-6.2-sol"]},
         {"providerInstanceId": "claudeAgent", "models": ["claude-opus-5-6", "claude-sonnet-5-6"]},
         {"providerInstanceId": "antigravity", "models": ["gemini-4-neon", "gemini-helium"]},
+        {"providerInstanceId": "opencode", "models": ["opencode-go/deepseek-v4.1-flash"]},
+        {"providerInstanceId": "cursor_grok", "models": ["grok-4.7"]},
     ]
 }
 
