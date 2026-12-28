@@ -21,6 +21,15 @@
               enabled = false;
             })
             [
+              "openai-docs"
+              "pages:maintain-space"
+              "pages:manage-schedules"
+              "pages:organize-space"
+              "pages:page-comments"
+              "pages:write-page"
+              "sites:sites"
+              "sites:sites-remix"
+              "visualize:visualize"
               "skill-creator"
               "skill-installer"
             ];
@@ -28,6 +37,11 @@
           lib.genAttrs
             [
               "documents@openai-primary-runtime"
+              "pdf@openai-primary-runtime"
+              "pages@openai-curated-remote"
+              "sites@openai-curated-remote"
+              "visualize@openai-bundled"
+              "visualize@openai-curated-remote"
               "spreadsheets@openai-primary-runtime"
               "presentations@openai-primary-runtime"
               "template-creator@openai-primary-runtime"
