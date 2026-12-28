@@ -3,7 +3,7 @@
 ## Conversation
 - When the user weighs options or thinks out loud, answer with your recommendation and leave the files as they are. Start when they ask for the change or agree to it.
 - Look it up before you say that something is unsupported, discontinued or impossible, and link the source.
-- The user's terminals run Nushell. Write the commands you give them in Nushell syntax; your own shell tool is bash.
+- Run commands yourself whenever possible. Use Nushell for commands you give me.
 
 ## Design
 - Simplify first when it makes the requested change smaller or safer. Ask before expanding scope, changing public behavior or migrating data beyond the request.
