@@ -42,15 +42,8 @@
     ],
     "rev": "45a7e47ad18b692e0df94df5619bc38b482f3d51"
   },
-  "kitlangton/skills": {
-    "hash": "sha256-OAG3JMZjB5NVnuEn9McboxhqQ7sWbuT+9m0YjFIm/WU=",
-    "paths": [
-      "skills/effect"
-    ],
-    "rev": "71195e36024ebd2e66c5beac946e81eafd5abc43"
-  },
   "mattpocock/skills": {
-    "hash": "sha256-hsxcw9F7srdTnauZ0PeC+XOgcEZann6jeA3TSLIO8w8=",
+    "hash": "sha256-6bx1NwqzNgXLGhnWAgzaoc4swUdDfOwiz8irGQkeSjs=",
     "paths": [
       "skills/engineering/codebase-design",
       "skills/engineering/diagnosing-bugs",
@@ -59,13 +52,11 @@
       "skills/productivity/grilling",
       "skills/engineering/improve-codebase-architecture",
       "skills/engineering/research",
-      "skills/engineering/retro",
-      "skills/engineering/tdd",
       "skills/engineering/to-spec",
       "skills/engineering/to-tickets",
       "skills/productivity/writing-for-agents"
     ],
-    "rev": "c00d7366b32ef2322bdf338c32962d7599c189d9"
+    "rev": "a4351dd7ce7ab86cc94a183efb05abaccbae2470"
   },
   "vercel-labs/ui": {
     "hash": "sha256-VYZ8jCPbxURdbJAw8AJr8biNcqjFYxtfSskfe8OhHVM=",

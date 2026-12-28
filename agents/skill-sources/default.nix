@@ -54,7 +54,15 @@ let
         path = pathlib.Path(sys.argv[1])
         _, front, body = path.read_text().split("---\n", 2)
         meta = yaml.safe_load(front)
-        meta.update(json.loads(sys.argv[2]))
+        settings = json.loads(sys.argv[2])
+        meta.update(settings)
+        policy = path.parent / "agents/openai.yaml"
+        if "disable-model-invocation" in settings and policy.exists():
+            data = yaml.safe_load(policy.read_text())
+            data.setdefault("policy", {})["allow_implicit_invocation"] = (
+                not settings["disable-model-invocation"]
+            )
+            policy.write_text(yaml.safe_dump(data, sort_keys=False))
         for old, new in json.loads(sys.argv[3]).items():
             if body.count(old) != 1:
                 sys.exit(f"{path}: replace target must occur once: {old!r}")
