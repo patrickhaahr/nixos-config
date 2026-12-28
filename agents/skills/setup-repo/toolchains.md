@@ -22,7 +22,7 @@ Apply only matching sections. Paths below assume one component at the root. Run 
 ## C#
 
 - Set `languages.dotnet = { enable = true; package = pkgs.dotnetCorePackages.sdk_10_0; };`. Copy `.editorconfig`, `Directory.Build.props` and `global.json` to the solution root.
-- Use `dotnet new sln -n <Name>`, `dotnet new console -o src/<Name>` for consoles, and `dotnet new gitignore`. Install `TUnit.Templates` if needed. Run `dotnet new TUnit -o tests/<Name>.Tests`, add both projects with `dotnet sln add` and reference the app with `dotnet add tests/<Name>.Tests reference src/<Name>`. Replace sample tests with a behavior test.
+- Use `dotnet new sln -n <Name>`, `dotnet new console -o src/<Name>` for consoles, and `dotnet new gitignore`. Install `TUnit.Templates` if needed. Run `dotnet new TUnit -o tests/<Name>.Tests`, add both projects with `dotnet sln add` and reference the app with `dotnet add tests/<Name>.Tests reference src/<Name>`. Replace sample tests with a property or integration test.
 - Run `dotnet format`, then `dotnet build` and `dotnet test --no-build`. Use `dotnet run --project src/<Name>`, `dotnet publish src/<Name> -c Release` and `dotnet test --treenode-filter "/*/*/*/<name>"`.
 
 ## Blood

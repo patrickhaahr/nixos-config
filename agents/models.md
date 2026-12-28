@@ -19,6 +19,6 @@ For independent review use a fresh context and prefer a provider different from 
 
 ## Advisor
 
-Before committing to a consequential choice with competing approaches, substantial added complexity or repeated failures, consult one fresh general model from another provider. Use two for an explicit panel or an unusually consequential decision with distinct risks. Respect explicit model limits. Give the goal, constraints and evidence first. Ask for the strongest objection, a simpler alternative and a check that distinguishes them. Keep the brief read-only. Decide on the merits without waiting for consensus.
+Consult an advisor when requested or when a costly-to-reverse decision remains unresolved after forming your own recommendation. Use one fresh general model from another provider by default. Honor model overrides and use a panel only on request. Give the goal, constraints and evidence first. Ask for the strongest objection, a simpler alternative and a check that distinguishes them. Keep the brief read-only. Decide on the merits without waiting for consensus.
 
 For tightly coupled implementation, keeping the parent's provider is fine. Prefer other providers for independent approaches and after repeated failures.

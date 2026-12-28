@@ -17,7 +17,7 @@ Read each block with the code it sits on and give it one label:
 
 **Keeps** sit outside the labels and stay:
 
-- Doc comments the program reads: clap `--help`, schema descriptions, Rust doctests. Shrink them by moving the text into attributes (`#[arg(help = "...")]`, `#[schemars(description = "...")]`) or the doctest into a unit test, with the output unchanged.
+- Doc comments the program reads: clap `--help`, schema descriptions, Rust doctests. Shrink them by moving the text into attributes (`#[arg(help = "...")]`, `#[schemars(description = "...")]`) or the doctest into a property or integration test, with the output unchanged.
 - Licence notices the guard's pattern missed.
 - Files a tool checksums, such as applied migrations.
 
