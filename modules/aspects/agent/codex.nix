@@ -14,6 +14,16 @@
         agents.max_concurrent_threads_per_session = 20;
         analytics.enabled = false;
         feedback.enabled = false;
+        skills.config =
+          map
+            (name: {
+              inherit name;
+              enabled = false;
+            })
+            [
+              "skill-creator"
+              "skill-installer"
+            ];
         plugins =
           lib.genAttrs
             [
@@ -63,6 +73,12 @@
                         into[key] = value
 
 
+            disabled = managed["skills"]["config"]
+            names = {entry["name"] for entry in disabled}
+            existing = doc.get("skills", {}).get("config", [])
+            managed["skills"]["config"] = [
+                entry for entry in existing if entry.get("name") not in names
+            ] + disabled
             merge(doc, managed)
             rendered = tomlkit.dumps(doc)
             if not target.exists() or rendered != target.read_text():
