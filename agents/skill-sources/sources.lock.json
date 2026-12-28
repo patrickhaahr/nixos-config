@@ -1,11 +1,4 @@
 {
-  "cathrynlavery/diagram-design": {
-    "hash": "sha256-QbiXfJ7bc7ISZc3DT/3RBCjlPFRxIbw8EhjZpKF1Rqg=",
-    "paths": [
-      "skills/diagram-design"
-    ],
-    "rev": "987b52658a9dd4f1677a9fdd44c26c41d259bda4"
-  },
   "cloudflare/security-audit-skill": {
     "hash": "sha256-A5AhhR12P2vW/9zQ2iVEblhhpkz3SRlS0yEIdShzvL0=",
     "paths": [
@@ -27,13 +20,6 @@
       "pstack"
     ],
     "rev": "3f7f415a493a0d5d42c8a178469f0146e8e7f6a1"
-  },
-  "dmmulroy/anti-slop": {
-    "hash": "sha256-BCkC5XfJqfTaKocH3tQitxDH+jWYx210wNLCSH7LilA=",
-    "paths": [
-      "skills/install-anti-slop"
-    ],
-    "rev": "63dbb09f73438e550a6991dc6d778f979ffbf183"
   },
   "emilkowalski/skills": {
     "hash": "sha256-kSEfc5L8/wNdAiFDckWlRMDeLMItQC9yZ7TM5ISk8Gw=",
@@ -87,10 +73,5 @@
       "packages/core/skills"
     ],
     "rev": "cd76faa793df87139be5474ddc0b8337d61fb25a"
-  },
-  "zarazhangrui/frontend-slides": {
-    "hash": "sha256-qp2oCn5+YbMZrWCnN7zt/ee1nm/vBGsdb+AIUjIldyY=",
-    "paths": [],
-    "rev": "9906a34d640d2111f724544cbc50f7f130569ae1"
   }
 }

@@ -17,6 +17,7 @@
 - Project knowledge goes in the repo's AGENTS.md; a topic too long for it becomes a repo skill in `.agents/skills/` behind a pointer, with `.claude/skills` symlinked to `../.agents/skills`.
 
 ## Tests
+- On repo setup or the first implementation in a codebase, the parent must create or reuse and run a repo-local verification SKILL.md following `~/.agents/skills/poteto-mode/verification.md`, even when `just check` exists. For later changes run the affected project verification and repair stale coverage.
 - Do not add unit tests, even to existing unit suites. Write only property-based tests for algorithms, integration tests for real IO boundaries and end-to-end tests for user flows. For a property, assert an invariant across generated inputs or an exhaustive range. A list of examples does not qualify.
 - Reproduce bugs before fixing them. When practical, add a failing regression test in one of those forms first. For refactors verify behavior before and after.
 - Keep pure logic separate from IO so it can be tested without mocks.
@@ -26,6 +27,7 @@
 - Commit each verified logical change in every repo you edit unless told otherwise. Include only your changes and preserve unrelated staged and unstaged work. Use a Conventional Commit subject of at most 72 characters. Subagents leave commits to the orchestrator. Push only when explicitly asked.
 
 ## Orchestration
+- For repository scaffolding use setup-repo. For stubborn bugs or performance regressions use diagnosing-bugs. Code reviewers including delegated reviewers read ~/.agents/skills/code-review/SKILL.md.
 - The starting model owns planning, integration and verification. Delegate for parallelism, fresh context or independent review. Define scope and acceptance criteria, then verify results.
 - Route workers and panels via `~/.agents/models.md`. Honor user overrides. Never delegate just to use a subscription.
 - Time-box every QA or playtest run to 30 minutes, and name the few flows that matter in its brief. When the time is up, the tester reports what it covered and what is left.

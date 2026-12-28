@@ -1,11 +1,9 @@
 {
-  "cathrynlavery/diagram-design".diagram-design = "skills/diagram-design";
   "cloudflare/security-audit-skill".security-audit = "skills/security-audit";
   "coreyhaines31/marketingskills" = {
     ai-seo = "skills/ai-seo";
     seo-audit = "skills/seo-audit";
   };
-  "dmmulroy/anti-slop".install-anti-slop = "skills/install-anti-slop";
   "janestreet/agent_skills".socratic-tutor = "socratic-tutor";
   "kitlangton/skills".effect = "skills/effect";
   "mattpocock/skills" = {
@@ -22,6 +20,5 @@
     to-tickets = "skills/engineering/to-tickets";
     writing-for-agents = "skills/productivity/writing-for-agents";
   };
-  "zarazhangrui/frontend-slides".frontend-slides = "";
 
 }

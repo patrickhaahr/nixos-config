@@ -4,9 +4,9 @@ Apply only matching sections. Paths below assume one component at the root. Run 
 
 ## TypeScript
 
-- Add `pkgs.bun`. Use the requested framework scaffolder with Bun, otherwise `bun init -y`. Add development dependencies with `bun add -d typescript oxfmt oxlint oxlint-tsgolint @types/bun`.
-- Copy `.oxfmtrc.json` and `.oxlintrc.json`. Exclude generated trees and framework caches in both. Read `~/.agents/skills/install-anti-slop/SKILL.md` to vendor the Oxlint plugin. Mark `tools/oxlint/anti-slop/**` as `linguist-vendored`. For React add `react` and `jsx-a11y`. For Tailwind follow [shadcn lint setup](https://github.com/shadcn-ui/lint/blob/main/SETUP.md).
-- Fix with `bunx oxfmt` and `bunx oxlint --type-aware --fix --deny-warnings`. Check with `bunx tsc --noEmit`, `bun test` and `bun run build` when shipping a build. Provide the corresponding scripts and tsconfig. Use `bun run dev` and `bun test <pattern>`.
+- Add `pkgs.bun` and `pkgs.nodejs_24`. Use the requested framework scaffolder with Bun, otherwise `bun init -y`. Add development dependencies with `bun add -d typescript oxfmt @cloudflare/oxlint-config oxlint@^1.97.0 tsrs@^7.1.0 @types/bun`.
+- Copy `.oxfmtrc.json` and `oxlint.config.ts`. Exclude generated trees and framework caches in both. Merge existing rules and exclusions into the Cloudflare preset config and keep a single active config. For React add `react` and `jsx-a11y`. For Tailwind follow [shadcn lint setup](https://github.com/shadcn-ui/lint/blob/main/SETUP.md).
+- Fix with `bun x oxfmt` and `bun x oxlint --type-aware --fix --deny-warnings`. Check with `bun x tsc --noEmit`, `bun test` and `bun run build` when shipping a build. Provide the corresponding scripts and tsconfig. Use `bun run dev` and `bun test <pattern>`.
 
 ## Rust
 

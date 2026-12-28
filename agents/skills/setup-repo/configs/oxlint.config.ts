@@ -1,18 +1,21 @@
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript", "unicorn", "oxc"],
-  "ignorePatterns": [
+import cloudflare from "@cloudflare/oxlint-config"
+import { defineConfig } from "oxlint"
+
+export default defineConfig({
+  extends: [cloudflare],
+  env: cloudflare.env,
+  ignorePatterns: [
+    ...cloudflare.ignorePatterns,
     ".devenv/**",
     ".direnv/**",
     "dist/**",
-    "tools/oxlint/anti-slop/**",
     ".agents/**",
     ".claude/**",
     ".codex/**",
     ".opencode/**",
     ".pi/**"
   ],
-  "rules": {
+  rules: {
     "typescript/no-explicit-any": "error",
     "typescript/no-unsafe-argument": "error",
     "typescript/no-unsafe-assignment": "error",
@@ -24,5 +27,5 @@
     "typescript/strict-boolean-expressions": "error",
     "typescript/switch-exhaustiveness-check": "error",
     "oxc/no-accumulating-spread": "error"
-  }
-}
+  },
+})

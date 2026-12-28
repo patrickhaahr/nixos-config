@@ -31,6 +31,7 @@
 - References: https://dendrix.oeiuwq.com/Dendritic.html, https://dendrix.oeiuwq.com/Dendrix-Conventions.html
 
 ## Verification
+- Follow [.agents/skills/verify-nixos/SKILL.md](.agents/skills/verify-nixos/SKILL.md) for host and agent checks.
 - After every implementation, run `just verify <host>` from the repository root. It formats, runs Statix and `nix flake check`, and dry-runs the host build. Use `just check` when no host is relevant.
 - When running on zaza alongside Studio, another build or a memory-heavy agent, use `just --jobs 1 verify <host>` to keep the two Nix evaluations from overlapping. Keep parallel verification on nika, including when the target is zaza.
 - After changing what agents get (`agents/`, `modules/aspects/agent/`, the `sudo` wrapper, their CLI tools), run the affected cases in `evals/` against `--stack master --stack worktree`. When an agent failure keeps coming back, add a case first. See `evals/README.md`.

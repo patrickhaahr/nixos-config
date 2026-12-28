@@ -10,7 +10,6 @@
     ".devenv/**",
     ".direnv/**",
     "dist/**",
-    "tools/oxlint/anti-slop/**",
     ".agents/**",
     ".claude/**",
     ".codex/**",
