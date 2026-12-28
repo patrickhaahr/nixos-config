@@ -9,7 +9,7 @@ disable-model-invocation: true
 `tools/comment-guard` is a ratchet: `tools/comment-baseline` counts the comment lines each file still holds, and counts only fall. The **scope** is the paths the user names, else the whole repo. One run drives the scope to the floor without losing what the comments knew.
 
 ## 1. Guard
-No `tools/comment-guard` yet: read `~/.agents/skills/setup-repo/SKILL.md` (manual-only, so read the file), copy `sgconfig.yml`, `tools/ast-grep/` and `tools/comment-guard` from its `template/`, and follow its "Align an existing repo" section.
+No `tools/comment-guard` yet: read `~/.agents/skills/setup-repo/SKILL.md`, copy `sgconfig.yml`, `tools/ast-grep/` and `tools/comment-guard` from its `template/`, and follow its "Align an existing repo" section.
 
 Done when `just check` runs the guard and `tools/comment-baseline` exists.
 
